@@ -30,16 +30,13 @@ const FILTERS: ReadonlyArray<{ id: FilterKind; labelKey: 'games.filter.all' | 'g
   { id: 'daily', labelKey: 'games.filter.daily' },
 ];
 
+const AZ_MONTHS = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avq', 'sen', 'okt', 'noy', 'dek'];
+
+// Chromium/Edge ship no Azerbaijani month names in ICU ("26 M11 27"), so AZ is formatted by hand.
 function formatGameDate(timestampMs: number, lang: 'az' | 'en'): string {
-  try {
-    return new Intl.DateTimeFormat(lang === 'az' ? 'az-Latn-AZ' : 'en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: '2-digit',
-    }).format(new Date(timestampMs));
-  } catch {
-    return new Date(timestampMs).toISOString().slice(0, 10);
-  }
+  const d = new Date(timestampMs);
+  if (lang === 'az') return `${d.getDate()} ${AZ_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
 }
 
 export function GamesPage() {

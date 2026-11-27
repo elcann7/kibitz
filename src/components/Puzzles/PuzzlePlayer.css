@@ -14,7 +14,8 @@
 
 .puzzle-board-frame {
   width: 100%;
-  max-width: min(calc(100vh - 156px), 62vw);
+  /* header + tabs + progress sit above the board (~212px) */
+  max-width: min(calc(100vh - 240px), 62vw);
 }
 
 .puzzle-panel {
