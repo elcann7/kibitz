@@ -1,14 +1,38 @@
-import { Link, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
 import type { TranslationKey } from '../i18n';
+import { ConnectAccountForm } from '../components/ConnectAccountForm';
+import { PastePgnDialog } from '../components/PastePgnDialog';
 import './PlaceholderPages.css';
 
 export function TodayPage() {
   const { t } = useI18n();
+  const navigate = useNavigate();
+  const initialized = useAppStore((s) => s.initialized);
+  const username = useAppStore((s) => s.settings.username);
+  const [pgnOpen, setPgnOpen] = useState(false);
 
-  const steps: ReadonlyArray<{ labelKey: TranslationKey; phase: number; to: string }> = [
-    { labelKey: 'today.stepReview', phase: 2, to: '/games' },
+  if (initialized && !username.trim()) {
+    return (
+      <>
+        <ConnectAccountForm
+          onConnected={() => navigate('/games')}
+          onOpenPastePgn={() => setPgnOpen(true)}
+        />
+        <PastePgnDialog
+          open={pgnOpen}
+          onClose={() => setPgnOpen(false)}
+          onImported={(id) => navigate(`/review/${encodeURIComponent(id)}`)}
+        />
+      </>
+    );
+  }
+
+  const steps: ReadonlyArray<{ labelKey: TranslationKey; phase?: number; to: string }> = [
+    { labelKey: 'today.stepReview', to: '/games' },
     { labelKey: 'today.stepPuzzles', phase: 3, to: '/puzzles' },
     { labelKey: 'today.stepOpenings', phase: 4, to: '/openings' },
     { labelKey: 'today.stepMistakes', phase: 3, to: '/puzzles' },
@@ -40,16 +64,22 @@ export function TodayPage() {
                 {t(step.labelKey)}
               </Link>
             </div>
-            <span className="placeholder-meta">
-              {t('common.comingInPhase', { phase: step.phase })}
-            </span>
+            {step.phase ? (
+              <span className="placeholder-meta">
+                {t('common.comingInPhase', { phase: step.phase })}
+              </span>
+            ) : (
+              <Link to={step.to} className="btn btn-sm btn-primary">
+                {t('games.action.review')}
+              </Link>
+            )}
           </li>
         ))}
       </ol>
 
       <div className="placeholder-actions">
-        <Link to="/dev/board" className="btn btn-primary">
-          <span>{t('today.openBoardSandbox')}</span>
+        <Link to="/games" className="btn btn-primary">
+          <span>{t('nav.games')}</span>
           <ArrowRight size={15} strokeWidth={1.75} />
         </Link>
         <Link to="/settings" className="btn">
@@ -83,22 +113,6 @@ function GenericPlaceholder({ titleKey, subtitleKey, phase, extraMeta }: Generic
         </span>
       </section>
     </div>
-  );
-}
-
-export function GamesPage() {
-  return <GenericPlaceholder titleKey="games.title" subtitleKey="games.subtitle" phase={2} />;
-}
-
-export function ReviewPage() {
-  const { id } = useParams<{ id?: string }>();
-  return (
-    <GenericPlaceholder
-      titleKey="review.title"
-      subtitleKey="review.subtitle"
-      phase={2}
-      extraMeta={id ? `#${id}` : undefined}
-    />
   );
 }
 

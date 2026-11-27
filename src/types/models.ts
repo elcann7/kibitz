@@ -1,3 +1,5 @@
+import type { Classification, Color, PlyInput, PlyResult, PositionEval } from '../engine/types';
+
 export type Language = 'az' | 'en';
 
 export type ThemeMode = 'dark' | 'light';
@@ -10,19 +12,9 @@ export type EngineDepth = 14 | 16 | 18 | 20;
 
 export type PlayerColor = 'white' | 'black';
 
-export type MoveClass =
-  | 'brilliant'
-  | 'great'
-  | 'best'
-  | 'excellent'
-  | 'good'
-  | 'book'
-  | 'inaccuracy'
-  | 'mistake'
-  | 'miss'
-  | 'blunder';
+export type MoveClass = Classification;
 
-export type GameStatus = 'queued' | 'analysing' | 'ready' | 'error';
+export type GameStatus = 'idle' | 'queued' | 'analysing' | 'ready' | 'error';
 
 export type GameResult = 'win' | 'loss' | 'draw';
 
@@ -32,6 +24,7 @@ export interface GameRecord {
   id: string;
   url?: string;
   pgn: string;
+  /** Unix timestamp in milliseconds when the game ended. */
   endTime: number;
   timeClass: TimeClass;
   timeControl: string;
@@ -49,36 +42,34 @@ export interface GameRecord {
   openingName?: string;
   status: GameStatus;
   analysisProgress: number;
+  analysisError?: string;
+  /** Accuracy for the player's side (0..100). */
   accuracy?: number;
+  whiteAccuracy?: number;
+  blackAccuracy?: number;
   importedAt: number;
   source: 'chess.com' | 'pgn';
 }
 
-export interface EngineEvalSnapshot {
-  cp?: number;
-  mate?: number;
-  bestMove: string;
-  pv: string[];
-  secondCp?: number;
-  depth: number;
-}
-
 export interface AnalysedMoveRecord {
+  /** 0-based ply index. */
   ply: number;
+  /** 1-based full-move number. */
   moveNumber: number;
   color: PlayerColor;
   san: string;
   uci: string;
   fenBefore: string;
   fenAfter: string;
-  evalBefore: EngineEvalSnapshot;
-  evalAfter: EngineEvalSnapshot;
-  winProbBefore: number;
-  winProbAfter: number;
-  loss: number;
+  /** Stored verbatim so explain() can be re-run when UI language changes. */
+  input: PlyInput;
+  result: PlyResult;
+  /** Per-ply accuracy (0..100). */
   accuracy: number;
-  classification: MoveClass;
-  motifs: string[];
+  classification: Classification;
+  phase: 'opening' | 'middlegame' | 'endgame';
+  openingName?: string;
+  /** Remaining clock in seconds from PGN `%clk`, if present. */
   clockSeconds?: number;
 }
 
@@ -87,10 +78,17 @@ export type ClassCountMap = Record<MoveClass, number>;
 export interface AnalysisRecord {
   gameId: string;
   depth: number;
-  whiteAccuracy: number;
-  blackAccuracy: number;
+  initialFen: string;
+  firstMover: Color;
+  initialEval: PositionEval;
+  /** White win% for every position (length = moves.length + 1). */
+  winsWhite: number[];
+  whiteAccuracy: number | null;
+  blackAccuracy: number | null;
   whiteCounts: ClassCountMap;
   blackCounts: ClassCountMap;
+  openingEco?: string;
+  openingName?: string;
   moves: AnalysedMoveRecord[];
   createdAt: number;
 }
@@ -98,11 +96,7 @@ export interface AnalysisRecord {
 export interface EvalCacheRecord {
   fen: string;
   depth: number;
-  cp?: number;
-  mate?: number;
-  bestMove: string;
-  pv: string[];
-  secondCp?: number;
+  eval: PositionEval;
   updatedAt: number;
 }
 
@@ -153,6 +147,10 @@ export interface SettingsRecord {
   puzzleRd: number;
   lastSyncAt?: number;
   lastSyncEtag?: string;
+  /** Map of chess.com archive URL -> ETag header for conditional GETs. */
+  archiveEtags?: Record<string, string>;
+  /** Lowercased username for which initial 2-month backfill already ran. */
+  initialImportUsername?: string;
 }
 
 export interface OutpostExportBundle {

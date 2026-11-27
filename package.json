@@ -5,12 +5,15 @@
   "type": "module",
   "license": "GPL-3.0-only",
   "scripts": {
+    "predev": "node scripts/copy-stockfish.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copy-stockfish.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "oxlint -c .oxlintrc.json src",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:openings": "node scripts/build-openings.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",
@@ -22,6 +25,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7",
+    "stockfish": "^19.0.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

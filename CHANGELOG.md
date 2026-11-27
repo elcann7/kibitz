@@ -1,5 +1,21 @@
 # Changelog
 
+## Phase 2 — Games + Engine + Review (2026-11-27)
+
+### Built
+- **Stockfish 19 Web Worker & Analysis Pipeline:** Added `stockfish@19` dependency and `scripts/copy-stockfish.mjs` (wired to `predev`/`prebuild`) serving `stockfish-19-lite.js/.wasm` (when `crossOriginIsolated`) with single-threaded fallback `stockfish-19-lite-single.js/.wasm` from `public/stockfish/`. Built `src/engine/stockfish.ts` (UCI handshake, `Threads` / `Hash 64` / `MultiPV 2`, White-POV score conversion, terminal position bypass, Dexie `evalCache` lookup/write, cancellation, and idle/unmount termination), `src/engine/analyseGame.ts` (integrating lead-owned `classifyPly`, `gamePhase`, `gameAccuracy`, and `positionWinWhite`), and `src/engine/analysisQueue.ts` (serial queue with live progress events, cancel, and startup resume).
+- **Openings & Book Detection:** Added `scripts/build-openings.mjs` fetching Lichess `a.tsv`–`e.tsv` into `src/data/openings.json` (3,865 ECO entries with 4-field EPDs) and `src/data/openings.ts` for Book detection (`moveNumber <= 15`) and deepest opening name matching.
+- **Dexie v2 Schema:** Bumped `OutpostDB` in `src/db/index.ts` to version 2 and updated `src/types/models.ts` so `analyses` stores full `PlyInput` + `PlyResult` + `winsWhite` + per-ply `%clk` clock seconds (allowing `explain()` to re-render immediately on language switch) and `evalCache` stores `PositionEval`.
+- **chess.com Archive Sync & PGN Import:** Built `src/services/chesscom.ts` and `src/services/useChessComSync.ts` fetching finished games only via `/pub/player/{u}/games/archives` (current month + previous month on first import, max 50 games, serial requests, `uuid` deduplication, ETag/`If-None-Match` with browser CORS fallback, HTTP 429 exponential backoff, 20 s Page Visibility polling). Built `src/services/pgn.ts` preserving `%clk` comments per ply, plus `PastePgnDialog` and first-run `ConnectAccountForm` (on Today and reachable from Games; no default username shipped).
+- **Games Screen (`SPEC §6.2`):** Implemented `src/pages/GamesPage.tsx` with the games table (date, side swatch, opponent + rating, result, time control, opening name, accuracy, live analysis status/progress, cancel/analyse/review actions), time-class filters, manual sync, and Paste PGN trigger.
+- **Review Screen (`SPEC §6.3`):** Implemented `src/pages/ReviewPage.tsx` with Summary view first (both players' accuracies in large Plex Mono, per-class counts table with `ClassBadge`, no fake ratings), vertical `EvalBar`, interactive `Board` with played/best arrows and animated destination-square `ClassBadge`, Coach panel rendering live `explain()` headlines and Source Serif sentences on AZ/EN toggle, `Show best` / `Retry` (with quick Stockfish check accepting engine best or `<= 2` win% loss) / `Next` controls, clickable SVG `EvalGraph` with class-coloured markers, two-column move list with badges, and full keyboard shortcuts (`←`/`→`, `Home`/`End`, `b`, `r`, `f`).
+- **Tests:** Added unit tests for UCI White-POV parsing/MultiPV/terminal checks (`src/engine/stockfish.test.ts`), openings lookup/book detection (`src/data/openings.test.ts`), PGN replay & `%clk` extraction (`src/services/pgn.test.ts`), and chess.com game mapping (`src/services/chesscom.test.ts`).
+
+### Known Missing (Planned for Later Phases)
+- Lichess puzzle dataset, puzzle player, Glicko-2-lite rating, and personal mistake puzzles (Phase 3).
+- Validated opening courses JSON, Learn & Drill modes, and SM-2 spaced repetition (Phase 4).
+- Live Today checklist metrics/stats, Progress rating chart & weakness profile, README screenshots, and removal of temporary `/dev/board` sandbox (Phase 5).
+
 ## Phase 1 — Foundation (2026-11-27)
 
 ### Built

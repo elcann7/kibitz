@@ -90,6 +90,12 @@
   /* Board theme default: Olive */
   --board-light: #ebe7d9;
   --board-dark: #7e9460;
+
+  /* Eval bar fills (neutral warm contrast in both themes) */
+  --eval-white: #ece8e1;
+  --eval-black: #2b2926;
+  --eval-white-ink: #1e1d1b;
+  --eval-black-ink: #ece8e1;
 }
 
 [data-theme='light'] {

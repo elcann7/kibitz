@@ -2,15 +2,16 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/Layout/AppShell';
 import {
-  GamesPage,
   OpeningsPage,
   ProgressPage,
   PuzzlesPage,
-  ReviewPage,
   TodayPage,
 } from './pages/PlaceholderPages';
+import { GamesPage } from './pages/GamesPage';
+import { ReviewPage } from './pages/ReviewPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { DevBoardPage } from './pages/DevBoardPage';
+import { useChessComPoller } from './services/useChessComSync';
 import { useAppStore } from './store/useAppStore';
 
 export function App() {
@@ -19,6 +20,8 @@ export function App() {
   useEffect(() => {
     void hydrate();
   }, [hydrate]);
+
+  useChessComPoller();
 
   return (
     <BrowserRouter>

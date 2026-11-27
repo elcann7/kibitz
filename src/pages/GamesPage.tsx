@@ -1,0 +1,400 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { liveQuery } from 'dexie';
+import {
+  FileText,
+  Loader2,
+  Play,
+  RefreshCw,
+  Square,
+  UserPlus,
+} from 'lucide-react';
+import { db } from '../db';
+import { analysisQueue, type QueueSnapshot } from '../engine/analysisQueue';
+import { syncChessComGames, ChessComApiError } from '../services/chesscom';
+import { formatTimeControl } from '../services/pgn';
+import { useAppStore } from '../store/useAppStore';
+import { useI18n } from '../i18n/useI18n';
+import { ConnectAccountForm } from '../components/ConnectAccountForm';
+import { PastePgnDialog } from '../components/PastePgnDialog';
+import type { GameRecord, TimeClass } from '../types/models';
+import './GamesPage.css';
+
+type FilterKind = 'all' | Exclude<TimeClass, 'other'>;
+
+const FILTERS: ReadonlyArray<{ id: FilterKind; labelKey: 'games.filter.all' | 'games.filter.rapid' | 'games.filter.blitz' | 'games.filter.bullet' | 'games.filter.daily' }> = [
+  { id: 'all', labelKey: 'games.filter.all' },
+  { id: 'rapid', labelKey: 'games.filter.rapid' },
+  { id: 'blitz', labelKey: 'games.filter.blitz' },
+  { id: 'bullet', labelKey: 'games.filter.bullet' },
+  { id: 'daily', labelKey: 'games.filter.daily' },
+];
+
+function formatGameDate(timestampMs: number, lang: 'az' | 'en'): string {
+  try {
+    return new Intl.DateTimeFormat(lang === 'az' ? 'az-Latn-AZ' : 'en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: '2-digit',
+    }).format(new Date(timestampMs));
+  } catch {
+    return new Date(timestampMs).toISOString().slice(0, 10);
+  }
+}
+
+export function GamesPage() {
+  const { t, lang } = useI18n();
+  const navigate = useNavigate();
+
+  const initialized = useAppStore((s) => s.initialized);
+  const username = useAppStore((s) => s.settings.username);
+  const syncState = useAppStore((s) => s.syncState);
+  const syncError = useAppStore((s) => s.syncError);
+  const setSyncStatus = useAppStore((s) => s.setSyncStatus);
+
+  const [games, setGames] = useState<GameRecord[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [queueSnap, setQueueSnap] = useState<QueueSnapshot>(() => analysisQueue.getSnapshot());
+  const [filter, setFilter] = useState<FilterKind>('all');
+  const [pgnOpen, setPgnOpen] = useState(false);
+  const [showConnectForm, setShowConnectForm] = useState(false);
+
+  useEffect(() => {
+    const sub = liveQuery(() =>
+      db.games.orderBy('endTime').reverse().toArray(),
+    ).subscribe({
+      next: (rows) => {
+        setGames(rows);
+        setLoaded(true);
+      },
+      error: () => {
+        setLoaded(true);
+      },
+    });
+    return () => sub.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    return analysisQueue.subscribe(setQueueSnap);
+  }, []);
+
+  const filteredGames = useMemo(() => {
+    if (filter === 'all') return games;
+    return games.filter((g) => g.timeClass === filter);
+  }, [games, filter]);
+
+  const handleManualSync = async () => {
+    const trimmed = username.trim();
+    if (!trimmed || syncState === 'checking') return;
+    setSyncStatus('checking', undefined, null);
+    try {
+      await syncChessComGames(trimmed);
+      setSyncStatus('idle', Date.now(), null);
+    } catch (err) {
+      if (err instanceof ChessComApiError) {
+        setSyncStatus('error', undefined, String(err.status));
+      } else {
+        setSyncStatus(
+          'error',
+          undefined,
+          err instanceof Error ? err.message : 'Sync failed',
+        );
+      }
+    }
+  };
+
+  const syncErrorText = (() => {
+    if (!syncError) return null;
+    if (syncError === '404') {
+      return t('games.error404', { username: username.trim() });
+    }
+    if (syncError === '429') {
+      return t('games.error429');
+    }
+    return t('games.errorGeneric');
+  })();
+
+  // First run with no username and no imported games: centred connect form (also reachable from Games)
+  const shouldShowOnboarding =
+    initialized && loaded && ((!username.trim() && games.length === 0) || showConnectForm);
+
+  if (shouldShowOnboarding) {
+    return (
+      <>
+        <ConnectAccountForm
+          onConnected={() => setShowConnectForm(false)}
+          onOpenPastePgn={() => {
+            setShowConnectForm(false);
+            setPgnOpen(true);
+          }}
+        />
+        <PastePgnDialog
+          open={pgnOpen}
+          onClose={() => setPgnOpen(false)}
+          onImported={(id) => navigate(`/review/${encodeURIComponent(id)}`)}
+        />
+      </>
+    );
+  }
+
+  return (
+    <div className="games-page">
+      <header className="games-header">
+        <div className="games-header__titles">
+          <div className="games-header__title-row">
+            <h1 className="games-header__title">{t('games.title')}</h1>
+            <span className="games-header__count font-mono">
+              {t('games.count', { count: filteredGames.length })}
+            </span>
+          </div>
+          <p className="games-header__subtitle">{t('games.subtitle')}</p>
+        </div>
+
+        <div className="games-header__actions">
+          {!username.trim() ? (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setShowConnectForm(true)}
+            >
+              <UserPlus size={15} strokeWidth={1.5} />
+              <span>{t('games.changeUser')}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => void handleManualSync()}
+              disabled={syncState === 'checking'}
+            >
+              <RefreshCw
+                size={15}
+                strokeWidth={1.5}
+                className={syncState === 'checking' ? 'games-spin' : undefined}
+              />
+              <span>
+                {syncState === 'checking' ? t('games.syncing') : t('games.syncNow')}
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => setPgnOpen(true)}
+          >
+            <FileText size={15} strokeWidth={1.5} />
+            <span>{t('games.pastePgn')}</span>
+          </button>
+        </div>
+      </header>
+
+      {syncErrorText && (
+        <div className="games-banner games-banner--error" role="status">
+          {syncErrorText}
+        </div>
+      )}
+
+      <div className="games-toolbar">
+        <div className="games-filters" role="tablist" aria-label={t('games.col.timeControl')}>
+          {FILTERS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={filter === item.id}
+              className={
+                filter === item.id
+                  ? 'games-filter-btn games-filter-btn--active'
+                  : 'games-filter-btn'
+              }
+              onClick={() => setFilter(item.id)}
+            >
+              {t(item.labelKey)}
+            </button>
+          ))}
+        </div>
+
+        {username.trim() && (
+          <div className="games-account-tag font-mono">
+            <span>{username.trim()}</span>
+            <button
+              type="button"
+              className="games-account-change"
+              onClick={() => setShowConnectForm(true)}
+            >
+              {t('games.changeUser')}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {filteredGames.length === 0 ? (
+        <section className="games-empty">
+          <p className="games-empty__text">{t('games.empty')}</p>
+        </section>
+      ) : (
+        <div className="games-table-wrap">
+          <table className="games-table">
+            <thead>
+              <tr>
+                <th>{t('games.col.date')}</th>
+                <th>{t('games.col.color')}</th>
+                <th>{t('games.col.opponent')}</th>
+                <th>{t('games.col.result')}</th>
+                <th className="games-col-tc">{t('games.col.timeControl')}</th>
+                <th className="games-col-opening">{t('games.col.opening')}</th>
+                <th className="games-col-acc">{t('games.col.accuracy')}</th>
+                <th className="games-col-status">{t('games.col.status')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredGames.map((game) => {
+                const isActive = queueSnap.activeGameId === game.id;
+                const isQueued = queueSnap.queuedIds.includes(game.id);
+                const liveProgress = queueSnap.progressByGameId[game.id] ?? game.analysisProgress;
+
+                const effectiveStatus = isActive
+                  ? 'analysing'
+                  : isQueued
+                    ? 'queued'
+                    : game.status;
+
+                const reviewPath = `/review/${encodeURIComponent(game.id)}`;
+
+                return (
+                  <tr
+                    key={game.id}
+                    className="games-row"
+                    onClick={() => navigate(reviewPath)}
+                  >
+                    <td className="games-cell-date font-mono">
+                      {formatGameDate(game.endTime, lang)}
+                    </td>
+                    <td className="games-cell-side">
+                      <span
+                        className={
+                          game.playerColor === 'white'
+                            ? 'side-swatch side-swatch--white'
+                            : 'side-swatch side-swatch--black'
+                        }
+                        title={
+                          game.playerColor === 'white'
+                            ? t('common.white')
+                            : t('common.black')
+                        }
+                        aria-label={
+                          game.playerColor === 'white'
+                            ? t('common.white')
+                            : t('common.black')
+                        }
+                      />
+                    </td>
+                    <td className="games-cell-opponent">
+                      <span className="games-opponent-name">{game.opponentUsername}</span>
+                      {game.opponentRating > 0 && (
+                        <span className="games-opponent-rating font-mono">
+                          ({game.opponentRating})
+                        </span>
+                      )}
+                    </td>
+                    <td className="games-cell-result">
+                      <span className={`result-tag result-tag--${game.result}`}>
+                        {t(`games.result.${game.result}`)}
+                      </span>
+                    </td>
+                    <td className="games-col-tc font-mono">
+                      {formatTimeControl(game.timeControl)}
+                    </td>
+                    <td className="games-col-opening">
+                      <span className="games-opening-name" title={game.openingName ?? undefined}>
+                        {game.openingName ?? '—'}
+                      </span>
+                    </td>
+                    <td className="games-col-acc font-mono">
+                      {typeof game.accuracy === 'number'
+                        ? `${game.accuracy.toFixed(1)}%`
+                        : '—'}
+                    </td>
+                    <td
+                      className="games-col-status"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="games-status-cell">
+                        {effectiveStatus === 'ready' && (
+                          <Link to={reviewPath} className="btn btn-sm btn-primary">
+                            {t('games.action.review')}
+                          </Link>
+                        )}
+
+                        {effectiveStatus === 'analysing' && (
+                          <div className="games-progress-group">
+                            <span className="games-status-text games-status-text--active font-mono">
+                              <Loader2 size={13} strokeWidth={1.75} className="games-spin" />
+                              <span>
+                                {t('games.status.analysing', {
+                                  progress: Math.round(liveProgress),
+                                })}
+                              </span>
+                            </span>
+                            <button
+                              type="button"
+                              className="games-icon-btn"
+                              onClick={() => void analysisQueue.cancel(game.id)}
+                              title={t('games.action.cancel')}
+                              aria-label={t('games.action.cancel')}
+                            >
+                              <Square size={12} strokeWidth={2} />
+                            </button>
+                          </div>
+                        )}
+
+                        {effectiveStatus === 'queued' && (
+                          <div className="games-progress-group">
+                            <span className="games-status-text font-mono">
+                              {t('games.status.queued')}
+                            </span>
+                            <button
+                              type="button"
+                              className="games-icon-btn"
+                              onClick={() => void analysisQueue.cancel(game.id)}
+                              title={t('games.action.cancel')}
+                              aria-label={t('games.action.cancel')}
+                            >
+                              <Square size={12} strokeWidth={2} />
+                            </button>
+                          </div>
+                        )}
+
+                        {(effectiveStatus === 'idle' || effectiveStatus === 'error') && (
+                          <button
+                            type="button"
+                            className="btn btn-sm"
+                            onClick={() => void analysisQueue.enqueue(game.id, true)}
+                          >
+                            <Play size={12} strokeWidth={1.75} />
+                            <span>
+                              {effectiveStatus === 'error'
+                                ? t('games.action.retry')
+                                : t('games.action.analyse')}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <PastePgnDialog
+        open={pgnOpen}
+        onClose={() => setPgnOpen(false)}
+        onImported={(id) => navigate(`/review/${encodeURIComponent(id)}`)}
+      />
+    </div>
+  );
+}

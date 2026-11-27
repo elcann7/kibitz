@@ -28,6 +28,22 @@ export class OutpostDB extends Dexie {
       srsCards: 'id, kind, refId, courseId, lineId, dueAt',
       settings: 'id',
     });
+
+    // Version 2: analyses store PlyInput + PlyResult + winsWhite; evalCache stores PositionEval.
+    this.version(2)
+      .stores({
+        games: 'id, endTime, status, timeClass, openingEco, importedAt, source',
+        analyses: 'gameId, createdAt',
+        evalCache: 'fen, depth, updatedAt',
+        puzzleProgress: 'id, source, gameId, rating, *themes, nextDueAt, lastAttemptAt',
+        srsCards: 'id, kind, refId, courseId, lineId, dueAt',
+        settings: 'id',
+      })
+      .upgrade(async (tx) => {
+        // Clear any pre-Phase-2 evalCache or analyses that lack PositionEval / PlyInput structure.
+        await tx.table('evalCache').clear();
+        await tx.table('analyses').clear();
+      });
   }
 }
 

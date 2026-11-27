@@ -1,0 +1,174 @@
+import { ArrowLeft, ArrowRight, RotateCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CLASS_LABEL } from '../../coach/explain';
+import { ClassBadge } from '../ClassBadge';
+import { useI18n } from '../../i18n/useI18n';
+import type { Classification } from '../../engine/types';
+import type { AnalysisRecord, GameRecord } from '../../types/models';
+import './ReviewSummary.css';
+
+interface ReviewSummaryProps {
+  game: GameRecord;
+  analysis: AnalysisRecord;
+  onStartReview: () => void;
+  onReanalyse: () => void;
+}
+
+const CLASS_ORDER: readonly Classification[] = [
+  'brilliant',
+  'great',
+  'best',
+  'excellent',
+  'good',
+  'book',
+  'inaccuracy',
+  'mistake',
+  'miss',
+  'blunder',
+];
+
+function formatAcc(value: number | null): string {
+  if (value === null || !Number.isFinite(value)) return '—';
+  return `${value.toFixed(1)}`;
+}
+
+export function ReviewSummary({
+  game,
+  analysis,
+  onStartReview,
+  onReanalyse,
+}: ReviewSummaryProps) {
+  const { t } = useI18n();
+
+  return (
+    <div className="review-summary">
+      <div className="review-summary__top">
+        <Link to="/games" className="review-summary__back">
+          <ArrowLeft size={15} strokeWidth={1.5} />
+          <span>{t('review.backToGames')}</span>
+        </Link>
+        <span className="review-summary__depth font-mono">
+          {t('review.depthTag', { depth: analysis.depth })}
+        </span>
+      </div>
+
+      <header className="review-summary__header">
+        <h1 className="review-summary__title">{t('review.summaryTitle')}</h1>
+        {analysis.openingName && (
+          <p className="review-summary__opening">
+            {analysis.openingEco ? (
+              <span className="font-mono review-summary__eco">{analysis.openingEco}</span>
+            ) : null}
+            <span>{analysis.openingName}</span>
+          </p>
+        )}
+      </header>
+
+      {/* Both players' accuracy (large Plex Mono numbers, no fake ratings) */}
+      <section className="review-summary__accuracies" aria-label={t('review.accuracy')}>
+        <div
+          className={
+            game.playerColor === 'white'
+              ? 'review-summary__side review-summary__side--you'
+              : 'review-summary__side'
+          }
+        >
+          <div className="review-summary__player-row">
+            <span className="side-swatch side-swatch--white" aria-hidden="true" />
+            <span className="review-summary__player-name">{game.whiteUsername}</span>
+            {game.whiteRating > 0 && (
+              <span className="review-summary__player-rating font-mono">
+                {game.whiteRating}
+              </span>
+            )}
+          </div>
+          <div className="review-summary__acc-value font-mono">
+            {formatAcc(analysis.whiteAccuracy)}
+            <span className="review-summary__acc-unit">%</span>
+          </div>
+          <div className="review-summary__acc-label">{t('review.accuracy')}</div>
+        </div>
+
+        <div
+          className={
+            game.playerColor === 'black'
+              ? 'review-summary__side review-summary__side--you'
+              : 'review-summary__side'
+          }
+        >
+          <div className="review-summary__player-row">
+            <span className="side-swatch side-swatch--black" aria-hidden="true" />
+            <span className="review-summary__player-name">{game.blackUsername}</span>
+            {game.blackRating > 0 && (
+              <span className="review-summary__player-rating font-mono">
+                {game.blackRating}
+              </span>
+            )}
+          </div>
+          <div className="review-summary__acc-value font-mono">
+            {formatAcc(analysis.blackAccuracy)}
+            <span className="review-summary__acc-unit">%</span>
+          </div>
+          <div className="review-summary__acc-label">{t('review.accuracy')}</div>
+        </div>
+      </section>
+
+      {/* Counts table per class with ClassBadge */}
+      <section className="review-summary__counts">
+        <table className="summary-table">
+          <thead>
+            <tr>
+              <th className="summary-table__col-side">{t('common.white')}</th>
+              <th className="summary-table__col-class" aria-label="Classification" />
+              <th className="summary-table__col-side">{t('common.black')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CLASS_ORDER.map((cls) => {
+              const wCount = analysis.whiteCounts[cls] ?? 0;
+              const bCount = analysis.blackCounts[cls] ?? 0;
+              return (
+                <tr key={cls} className="summary-table__row">
+                  <td
+                    className={
+                      wCount > 0
+                        ? 'summary-table__num font-mono'
+                        : 'summary-table__num summary-table__num--zero font-mono'
+                    }
+                  >
+                    {wCount}
+                  </td>
+                  <td className="summary-table__class-cell">
+                    <ClassBadge classification={cls} size="list" />
+                    <span className="summary-table__class-name">{CLASS_LABEL[cls]}</span>
+                  </td>
+                  <td
+                    className={
+                      bCount > 0
+                        ? 'summary-table__num font-mono'
+                        : 'summary-table__num summary-table__num--zero font-mono'
+                    }
+                  >
+                    {bCount}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </section>
+
+      <div className="review-summary__actions">
+        <button type="button" className="btn btn-primary" onClick={onStartReview}>
+          <span>{t('review.startReview')}</span>
+          <ArrowRight size={15} strokeWidth={1.75} />
+        </button>
+
+        <button type="button" className="btn" onClick={onReanalyse}>
+          <RotateCw size={14} strokeWidth={1.5} />
+          <span>{t('review.reanalyse')}</span>
+        </button>
+      </div>
+    </div>
+  );
+}

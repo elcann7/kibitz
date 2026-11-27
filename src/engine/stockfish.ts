@@ -1,0 +1,530 @@
+import { Chess } from 'chess.js';
+import { db } from '../db';
+import { sideToMove } from './winprob';
+import type { Color, EngineLine, PositionEval, Score } from './types';
+
+export interface ParsedUciInfo {
+  depth: number;
+  multipv: number;
+  score: Score;
+  pv: string[];
+  isBound: boolean;
+}
+
+/**
+ * Parses a single UCI `info` line, converting the score to WHITE's point of view
+ * (negating when `turn === 'b'`). Returns null if the line lacks depth, score, or pv.
+ */
+export function parseUciInfoLine(line: string, turn: Color): ParsedUciInfo | null {
+  if (!line.startsWith('info ')) return null;
+  const depthMatch = line.match(/\bdepth\s+(\d+)\b/);
+  const scoreMatch = line.match(/\bscore\s+(cp|mate)\s+(-?\d+)\b/);
+  const pvMatch = line.match(/\bpv\s+(.+)$/);
+  if (!depthMatch || !scoreMatch || !pvMatch) return null;
+
+  const depth = Number(depthMatch[1]);
+  const scoreKind = scoreMatch[1] as 'cp' | 'mate';
+  const rawVal = Number(scoreMatch[2]);
+  if (!Number.isFinite(depth) || !Number.isFinite(rawVal)) return null;
+
+  const multipvMatch = line.match(/\bmultipv\s+(\d+)\b/);
+  const multipv = multipvMatch ? Number(multipvMatch[1]) : 1;
+  const isBound = /\b(upperbound|lowerbound)\b/.test(line);
+
+  // UCI reports scores from the side-to-move's perspective; convert to White POV.
+  const sign = turn === 'b' ? -1 : 1;
+  const score: Score = {
+    type: scoreKind,
+    value: rawVal === 0 ? 0 : rawVal * sign,
+  };
+
+  const pv = pvMatch[1]!
+    .trim()
+    .split(/\s+/)
+    .filter((tok) => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(tok));
+  if (pv.length === 0) return null;
+
+  return { depth, multipv, score, pv, isBound };
+}
+
+/**
+ * Checks whether a FEN is terminal (checkmate, stalemate, or draw by rule).
+ * Terminal positions must never be sent to Stockfish.
+ */
+export function detectTerminalPosition(fen: string): PositionEval | null {
+  const chess = new Chess(fen);
+  if (chess.isCheckmate()) {
+    return { fen, depth: 0, lines: [], terminal: 'checkmate' };
+  }
+  if (chess.isStalemate()) {
+    return { fen, depth: 0, lines: [], terminal: 'stalemate' };
+  }
+  if (chess.isDraw()) {
+    return { fen, depth: 0, lines: [], terminal: 'draw' };
+  }
+  return null;
+}
+
+/**
+ * Selects the final MultiPV lines from collected UCI info lines:
+ * prefers exact scores at the highest completed depth that has MultiPV 1.
+ */
+export function buildPositionEvalFromInfos(
+  fen: string,
+  requestedDepth: number,
+  multiPv: number,
+  infos: readonly ParsedUciInfo[],
+  bestMoveFallback: string | null,
+): PositionEval {
+  const exactByDepth = new Map<number, Map<number, EngineLine>>();
+  const anyByDepth = new Map<number, Map<number, EngineLine>>();
+
+  for (const info of infos) {
+    const line: EngineLine = {
+      uci: info.pv[0]!,
+      score: info.score,
+      pv: info.pv,
+    };
+
+    let anyMap = anyByDepth.get(info.depth);
+    if (!anyMap) {
+      anyMap = new Map();
+      anyByDepth.set(info.depth, anyMap);
+    }
+    anyMap.set(info.multipv, line);
+
+    if (!info.isBound) {
+      let exactMap = exactByDepth.get(info.depth);
+      if (!exactMap) {
+        exactMap = new Map();
+        exactByDepth.set(info.depth, exactMap);
+      }
+      exactMap.set(info.multipv, line);
+    }
+  }
+
+  const pickBestDepthMap = (
+    source: Map<number, Map<number, EngineLine>>,
+  ): { depth: number; map: Map<number, EngineLine> } | null => {
+    const depths = [...source.keys()].sort((a, b) => b - a);
+    for (const d of depths) {
+      const m = source.get(d)!;
+      if (m.has(1)) return { depth: d, map: m };
+    }
+    return null;
+  };
+
+  const chosen = pickBestDepthMap(exactByDepth) ?? pickBestDepthMap(anyByDepth);
+
+  let finalDepth = requestedDepth;
+  const lines: EngineLine[] = [];
+
+  if (chosen) {
+    finalDepth = chosen.depth;
+    const indices = [...chosen.map.keys()].sort((a, b) => a - b).slice(0, multiPv);
+    for (const idx of indices) {
+      const item = chosen.map.get(idx);
+      if (item) lines.push(item);
+    }
+
+    // If MultiPV > 1 and the highest depth only emitted multipv 1 (e.g. early mate cutoff),
+    // borrow multipv 2 from the highest earlier depth that had a distinct move.
+    if (multiPv > 1 && lines.length < multiPv) {
+      const depths = [...exactByDepth.keys()].sort((a, b) => b - a);
+      for (const d of depths) {
+        if (d >= chosen.depth) continue;
+        const prevMap = exactByDepth.get(d);
+        const second = prevMap?.get(2);
+        if (second && second.uci !== lines[0]?.uci) {
+          lines.push(second);
+          break;
+        }
+      }
+    }
+  } else if (bestMoveFallback && bestMoveFallback !== '(none)') {
+    lines.push({
+      uci: bestMoveFallback,
+      score: { type: 'cp', value: 0 },
+      pv: [bestMoveFallback],
+    });
+  }
+
+  return {
+    fen,
+    depth: finalDepth,
+    lines,
+  };
+}
+
+export function isMultiThreadSupported(): boolean {
+  return typeof window !== 'undefined' && Boolean(window.crossOriginIsolated);
+}
+
+export function getStockfishScriptUrl(): string {
+  return isMultiThreadSupported()
+    ? '/stockfish/stockfish-19-lite.js'
+    : '/stockfish/stockfish-19-lite-single.js';
+}
+
+export interface EvaluateOptions {
+  depth: number;
+  threads?: number;
+  multiPv?: number;
+  useCache?: boolean;
+  signal?: AbortSignal;
+}
+
+class AbortError extends Error {
+  constructor(message = 'Engine evaluation aborted') {
+    super(message);
+    this.name = 'AbortError';
+  }
+}
+
+interface QueuedTask {
+  fen: string;
+  depth: number;
+  threads: number;
+  multiPv: number;
+  useCache: boolean;
+  signal?: AbortSignal;
+  resolve: (value: PositionEval) => void;
+  reject: (err: unknown) => void;
+}
+
+const IDLE_TERMINATE_MS = 60_000;
+const HASH_MB = 64;
+
+/**
+ * Stockfish 19 Web Worker wrapper with UCI handshake, MultiPV 2, Dexie evalCache,
+ * serial request queue, cancellation, and automatic idle termination.
+ */
+export class StockfishEngine {
+  private worker: Worker | null = null;
+  private readyPromise: Promise<void> | null = null;
+  private configuredThreads = 1;
+  private configuredMultiPv = 2;
+  private idleTimer: ReturnType<typeof setTimeout> | null = null;
+  private queue: QueuedTask[] = [];
+  private activeTask: QueuedTask | null = null;
+  private lineListener: ((line: string) => void) | null = null;
+  private idleTimeoutMs: number;
+
+  constructor(idleTimeoutMs = IDLE_TERMINATE_MS) {
+    this.idleTimeoutMs = idleTimeoutMs;
+  }
+
+  public evaluate(fen: string, options: EvaluateOptions): Promise<PositionEval> {
+    const { depth, threads = 1, multiPv = 2, useCache = true, signal } = options;
+
+    if (signal?.aborted) {
+      return Promise.reject(new AbortError());
+    }
+
+    const terminal = detectTerminalPosition(fen);
+    if (terminal) {
+      return Promise.resolve(terminal);
+    }
+
+    return new Promise<PositionEval>((resolve, reject) => {
+      const task: QueuedTask = {
+        fen,
+        depth,
+        threads: Math.max(1, threads),
+        multiPv: Math.max(1, multiPv),
+        useCache,
+        signal,
+        resolve,
+        reject,
+      };
+
+      if (signal) {
+        const onAbort = () => {
+          const idx = this.queue.indexOf(task);
+          if (idx >= 0) {
+            this.queue.splice(idx, 1);
+            reject(new AbortError());
+          } else if (this.activeTask === task) {
+            this.send('stop');
+          }
+        };
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+
+      this.queue.push(task);
+      void this.pump();
+    });
+  }
+
+  public cancelAll(): void {
+    while (this.queue.length > 0) {
+      const task = this.queue.shift()!;
+      task.reject(new AbortError());
+    }
+    if (this.activeTask && this.worker) {
+      this.send('stop');
+    }
+  }
+
+  public terminate(): void {
+    this.terminateWithReason(new AbortError('Engine terminated'));
+  }
+
+  private terminateWithReason(reason: Error): void {
+    this.clearIdleTimer();
+    const pending = [...this.queue];
+    this.queue = [];
+    for (const task of pending) {
+      task.reject(reason);
+    }
+    if (this.activeTask) {
+      const running = this.activeTask;
+      this.activeTask = null;
+      running.reject(reason);
+    }
+    this.lineListener = null;
+    this.readyPromise = null;
+    if (this.worker) {
+      this.worker.terminate();
+      this.worker = null;
+    }
+  }
+
+  private clearIdleTimer(): void {
+    if (this.idleTimer !== null) {
+      clearTimeout(this.idleTimer);
+      this.idleTimer = null;
+    }
+  }
+
+  private scheduleIdleTerminate(): void {
+    this.clearIdleTimer();
+    if (this.idleTimeoutMs <= 0) return;
+    this.idleTimer = setTimeout(() => {
+      if (!this.activeTask && this.queue.length === 0) {
+        this.terminate();
+      }
+    }, this.idleTimeoutMs);
+  }
+
+  private send(command: string): void {
+    this.worker?.postMessage(command);
+  }
+
+  private async ensureWorker(threads: number, multiPv: number): Promise<void> {
+    this.clearIdleTimer();
+    const targetThreads = isMultiThreadSupported() ? Math.max(1, threads) : 1;
+
+    if (!this.worker) {
+      const scriptUrl = getStockfishScriptUrl();
+      const worker = new Worker(scriptUrl);
+      this.worker = worker;
+      this.configuredThreads = targetThreads;
+      this.configuredMultiPv = multiPv;
+
+      worker.onmessage = (event: MessageEvent<unknown>) => {
+        const raw = typeof event.data === 'string' ? event.data : String(event.data ?? '');
+        const lines = raw.split(/\r?\n/);
+        for (const l of lines) {
+          const trimmed = l.trim();
+          if (trimmed && this.lineListener) {
+            this.lineListener(trimmed);
+          }
+        }
+      };
+
+      worker.onerror = (err) => {
+        const message = err.message || 'Stockfish worker error';
+        this.terminateWithReason(new Error(message));
+      };
+
+      this.readyPromise = (async () => {
+        await this.sendAndWait('uci', (l) => l === 'uciok');
+        if (isMultiThreadSupported()) {
+          this.send(`setoption name Threads value ${targetThreads}`);
+        }
+        this.send(`setoption name Hash value ${HASH_MB}`);
+        this.send(`setoption name MultiPV value ${multiPv}`);
+        await this.sendAndWait('isready', (l) => l === 'readyok');
+      })();
+
+      await this.readyPromise;
+      return;
+    }
+
+    if (this.readyPromise) {
+      await this.readyPromise;
+    }
+
+    let optionsChanged = false;
+    if (isMultiThreadSupported() && this.configuredThreads !== targetThreads) {
+      this.send(`setoption name Threads value ${targetThreads}`);
+      this.configuredThreads = targetThreads;
+      optionsChanged = true;
+    }
+    if (this.configuredMultiPv !== multiPv) {
+      this.send(`setoption name MultiPV value ${multiPv}`);
+      this.configuredMultiPv = multiPv;
+      optionsChanged = true;
+    }
+    if (optionsChanged) {
+      await this.sendAndWait('isready', (l) => l === 'readyok');
+    }
+  }
+
+  private sendAndWait(command: string, predicate: (line: string) => boolean): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      if (!this.worker) {
+        reject(new Error('Stockfish worker is not running'));
+        return;
+      }
+      this.lineListener = (line) => {
+        if (predicate(line)) {
+          this.lineListener = null;
+          resolve();
+        }
+      };
+      this.send(command);
+    });
+  }
+
+  private async pump(): Promise<void> {
+    if (this.activeTask) return;
+    const task = this.queue.shift();
+    if (!task) {
+      this.scheduleIdleTerminate();
+      return;
+    }
+
+    if (task.signal?.aborted) {
+      task.reject(new AbortError());
+      void this.pump();
+      return;
+    }
+
+    this.activeTask = task;
+
+    try {
+      const result = await this.runTask(task);
+      if (this.activeTask === task) {
+        this.activeTask = null;
+        if (task.signal?.aborted) {
+          task.reject(new AbortError());
+        } else {
+          task.resolve(result);
+        }
+      }
+    } catch (err) {
+      if (this.activeTask === task) {
+        this.activeTask = null;
+        task.reject(err);
+      }
+    } finally {
+      void this.pump();
+    }
+  }
+
+  private async runTask(task: QueuedTask): Promise<PositionEval> {
+    // 1. Check Dexie evalCache first
+    if (task.useCache) {
+      try {
+        const cached = await db.evalCache.get(task.fen);
+        if (cached && cached.depth >= task.depth) {
+          const legalCount = new Chess(task.fen).moves().length;
+          const expectedLines = Math.min(task.multiPv, legalCount);
+          if (cached.eval.terminal || cached.eval.lines.length >= expectedLines) {
+            return cached.eval;
+          }
+        }
+      } catch {
+        // Ignore IndexedDB cache read failure and compute directly
+      }
+    }
+
+    if (task.signal?.aborted) {
+      throw new AbortError();
+    }
+
+    // 2. Ensure worker is booted and configured
+    await this.ensureWorker(task.threads, task.multiPv);
+
+    if (task.signal?.aborted) {
+      throw new AbortError();
+    }
+
+    // 3. Execute UCI search
+    const turn = sideToMove(task.fen);
+    const infos: ParsedUciInfo[] = [];
+
+    const bestMove = await new Promise<string | null>((resolve, reject) => {
+      if (!this.worker) {
+        reject(new Error('Stockfish worker terminated'));
+        return;
+      }
+      this.lineListener = (line) => {
+        if (line.startsWith('info ')) {
+          const parsed = parseUciInfoLine(line, turn);
+          if (parsed) infos.push(parsed);
+          return;
+        }
+        if (line.startsWith('bestmove ')) {
+          this.lineListener = null;
+          const match = line.match(/^bestmove\s+(\S+)/);
+          resolve(match?.[1] ?? null);
+        }
+      };
+
+      this.send(`position fen ${task.fen}`);
+      this.send(`go depth ${task.depth}`);
+    });
+
+    if (task.signal?.aborted) {
+      throw new AbortError();
+    }
+
+    const positionEval = buildPositionEvalFromInfos(
+      task.fen,
+      task.depth,
+      task.multiPv,
+      infos,
+      bestMove,
+    );
+
+    // 4. Write to Dexie evalCache (only store MultiPV >= 2 results or higher depth)
+    if (task.useCache) {
+      try {
+        const existing = await db.evalCache.get(task.fen);
+        const shouldStore =
+          !existing ||
+          positionEval.depth > existing.depth ||
+          (positionEval.depth === existing.depth &&
+            positionEval.lines.length > existing.eval.lines.length);
+        if (shouldStore) {
+          await db.evalCache.put({
+            fen: task.fen,
+            depth: positionEval.depth,
+            eval: positionEval,
+            updatedAt: Date.now(),
+          });
+        }
+      } catch {
+        // Ignore cache write errors
+      }
+    }
+
+    return positionEval;
+  }
+}
+
+/** Shared singleton engine for background game analysis. */
+export const analysisEngine = new StockfishEngine(60_000);
+
+/** Dedicated short-lived engine for interactive Retry checks in Review. */
+export const quickCheckEngine = new StockfishEngine(15_000);
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', () => {
+    analysisEngine.terminate();
+    quickCheckEngine.terminate();
+  });
+}

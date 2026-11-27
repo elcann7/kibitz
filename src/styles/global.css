@@ -165,6 +165,25 @@ select:disabled {
   outline-offset: 1px;
 }
 
+/* Shared side swatch (White / Black square indicator) */
+.side-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.side-swatch--white {
+  background-color: var(--board-light);
+}
+
+.side-swatch--black {
+  background-color: var(--bg);
+}
+
 /* Scrollbars */
 ::-webkit-scrollbar {
   width: 8px;

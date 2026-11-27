@@ -1,0 +1,325 @@
+import { db, loadSettings, saveSettingsPatch } from '../db';
+import { analysisQueue } from '../engine/analysisQueue';
+import { parsePgnGame, inferTimeClass } from './pgn';
+import type { GameRecord, GameResult, PlayerColor, TimeClass } from '../types/models';
+
+const CHESS_COM_BASE = 'https://api.chess.com/pub';
+const MAX_GAMES_PER_IMPORT = 50;
+
+export interface ChessComPlayerSide {
+  rating?: number;
+  result?: string;
+  username?: string;
+}
+
+export interface ChessComApiGame {
+  url?: string;
+  uuid?: string;
+  pgn?: string;
+  time_control?: string;
+  end_time?: number;
+  rated?: boolean;
+  time_class?: string;
+  rules?: string;
+  eco?: string;
+  white?: ChessComPlayerSide;
+  black?: ChessComPlayerSide;
+}
+
+interface ChessComArchivesResponse {
+  archives?: string[];
+}
+
+interface ChessComMonthResponse {
+  games?: ChessComApiGame[];
+}
+
+export class ChessComApiError extends Error {
+  public readonly status: number;
+  public readonly retryAfterSec?: number;
+
+  constructor(message: string, status: number, retryAfterSec?: number) {
+    super(message);
+    this.name = 'ChessComApiError';
+    this.status = status;
+    this.retryAfterSec = retryAfterSec;
+  }
+}
+
+export interface SyncResult {
+  importedCount: number;
+  queuedIds: string[];
+  totalChecked: number;
+  notModified: boolean;
+}
+
+function mapTimeClass(raw: string | undefined, timeControl: string): TimeClass {
+  if (raw === 'bullet' || raw === 'blitz' || raw === 'rapid' || raw === 'daily') {
+    return raw;
+  }
+  return inferTimeClass(timeControl);
+}
+
+const WIN_RESULTS = new Set(['win']);
+const DRAW_RESULTS = new Set([
+  'agreed',
+  'repetition',
+  'stalemate',
+  'insufficient',
+  '50move',
+  'timevsinsufficient',
+]);
+
+function mapPlayerResult(sideResult: string | undefined): GameResult {
+  if (!sideResult) return 'draw';
+  const r = sideResult.toLowerCase();
+  if (WIN_RESULTS.has(r)) return 'win';
+  if (DRAW_RESULTS.has(r)) return 'draw';
+  return 'loss';
+}
+
+/**
+ * Converts a finished chess.com archive game JSON object into a local GameRecord.
+ * Returns null for non-standard chess variants, missing PGNs, or games with no moves.
+ */
+export function mapChessComGameToRecord(
+  raw: ChessComApiGame,
+  username: string,
+  autoAnalyse: boolean,
+): GameRecord | null {
+  if (raw.rules && raw.rules !== 'chess') return null;
+  if (!raw.pgn || !raw.end_time) return null;
+
+  const whiteUser = raw.white?.username ?? 'White';
+  const blackUser = raw.black?.username ?? 'Black';
+  const norm = username.trim().toLowerCase();
+
+  let playerColor: PlayerColor;
+  if (whiteUser.toLowerCase() === norm) {
+    playerColor = 'white';
+  } else if (blackUser.toLowerCase() === norm) {
+    playerColor = 'black';
+  } else {
+    playerColor = 'white';
+  }
+
+  let parsed;
+  try {
+    parsed = parsePgnGame(raw.pgn);
+  } catch {
+    return null;
+  }
+  if (parsed.plies.length === 0) return null;
+
+  const id = raw.uuid?.trim() || raw.url?.trim() || `cc-${raw.end_time}-${whiteUser}-${blackUser}`;
+  const whiteRating = Number(raw.white?.rating) || Number(parsed.headers.WhiteElo) || 0;
+  const blackRating = Number(raw.black?.rating) || Number(parsed.headers.BlackElo) || 0;
+  const playerSide = playerColor === 'white' ? raw.white : raw.black;
+  const oppSide = playerColor === 'white' ? raw.black : raw.white;
+  const timeControl = raw.time_control ?? parsed.headers.TimeControl ?? '-';
+
+  return {
+    id,
+    url: raw.url,
+    pgn: raw.pgn,
+    endTime: raw.end_time * 1000,
+    timeClass: mapTimeClass(raw.time_class, timeControl),
+    timeControl,
+    rated: Boolean(raw.rated),
+    playerColor,
+    whiteUsername: whiteUser,
+    whiteRating,
+    blackUsername: blackUser,
+    blackRating,
+    opponentUsername: oppSide?.username ?? (playerColor === 'white' ? blackUser : whiteUser),
+    opponentRating: playerColor === 'white' ? blackRating : whiteRating,
+    result: mapPlayerResult(playerSide?.result),
+    termination: playerSide?.result ?? parsed.headers.Termination,
+    openingEco: parsed.opening?.eco ?? parsed.headers.ECO,
+    openingName: parsed.opening?.name,
+    status: autoAnalyse ? 'queued' : 'idle',
+    analysisProgress: 0,
+    importedAt: Date.now(),
+    source: 'chess.com',
+  };
+}
+
+interface ConditionalJsonResult<T> {
+  notModified: boolean;
+  data: T | null;
+  etag?: string;
+}
+
+let corsBlocksIfNoneMatch = false;
+
+async function fetchJsonConditional<T>(
+  url: string,
+  etag?: string,
+  signal?: AbortSignal,
+): Promise<ConditionalJsonResult<T>> {
+  const sendWithConditional = Boolean(etag) && !corsBlocksIfNoneMatch;
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+  };
+  if (sendWithConditional && etag) {
+    headers['If-None-Match'] = etag;
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: 'GET',
+      headers,
+      signal,
+    });
+  } catch (err) {
+    // Some browsers reject If-None-Match preflight against api.chess.com because
+    // Access-Control-Allow-Headers only lists Origin. Retry once as a simple CORS request.
+    if (sendWithConditional && !signal?.aborted) {
+      corsBlocksIfNoneMatch = true;
+      res = await fetch(url, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal,
+      });
+    } else {
+      throw err;
+    }
+  }
+
+  if (res.status === 304) {
+    return { notModified: true, data: null, etag };
+  }
+
+  if (res.status === 429) {
+    const retryHeader = res.headers.get('Retry-After');
+    const retryAfterSec = retryHeader ? Number(retryHeader) : undefined;
+    throw new ChessComApiError(
+      'Rate limited by chess.com API (429)',
+      429,
+      Number.isFinite(retryAfterSec) ? retryAfterSec : undefined,
+    );
+  }
+
+  if (res.status === 404) {
+    throw new ChessComApiError('Player not found on chess.com', 404);
+  }
+
+  if (!res.ok) {
+    throw new ChessComApiError(`chess.com API error (${res.status})`, res.status);
+  }
+
+  const nextEtag = res.headers.get('ETag') ?? undefined;
+  const data = (await res.json()) as T;
+  return { notModified: false, data, etag: nextEtag };
+}
+
+/**
+ * Syncs finished games for a chess.com username using serial requests only:
+ * 1) GET /pub/player/{u}/games/archives
+ * 2) GET latest month archive (and previous month on first import for this username)
+ * Max 50 games per import, deduped by `uuid`, respecting ETag/If-None-Match.
+ */
+export async function syncChessComGames(
+  usernameRaw: string,
+  options?: { forceFullInitial?: boolean; signal?: AbortSignal },
+): Promise<SyncResult> {
+  const username = usernameRaw.trim().toLowerCase();
+  if (!username) {
+    return { importedCount: 0, queuedIds: [], totalChecked: 0, notModified: true };
+  }
+
+  const settings = await loadSettings();
+  const etags: Record<string, string> = { ...(settings.archiveEtags ?? {}) };
+  const isFirstImport =
+    Boolean(options?.forceFullInitial) || settings.initialImportUsername !== username;
+
+  const archivesUrl = `${CHESS_COM_BASE}/player/${encodeURIComponent(username)}/games/archives`;
+  // Only send archives ETag when not doing first import (we need URLs to fetch previous month)
+  const archivesRes = await fetchJsonConditional<ChessComArchivesResponse>(
+    archivesUrl,
+    undefined,
+    options?.signal,
+  );
+  const archives = archivesRes.data?.archives ?? [];
+
+  if (archives.length === 0) {
+    await saveSettingsPatch({
+      lastSyncAt: Date.now(),
+      initialImportUsername: username,
+    });
+    return { importedCount: 0, queuedIds: [], totalChecked: 0, notModified: false };
+  }
+
+  // Serial requests: newest month first, plus previous month on first import.
+  const targetUrls: string[] = [];
+  const latestUrl = archives[archives.length - 1];
+  if (latestUrl) targetUrls.push(latestUrl);
+  if (isFirstImport && archives.length >= 2) {
+    const prevUrl = archives[archives.length - 2];
+    if (prevUrl) targetUrls.push(prevUrl);
+  }
+
+  const rawGames: ChessComApiGame[] = [];
+  let allNotModified = true;
+
+  for (const url of targetUrls) {
+    const knownEtag = isFirstImport ? undefined : etags[url];
+    const monthRes = await fetchJsonConditional<ChessComMonthResponse>(
+      url,
+      knownEtag,
+      options?.signal,
+    );
+    if (monthRes.etag) {
+      etags[url] = monthRes.etag;
+    }
+    if (!monthRes.notModified && monthRes.data?.games) {
+      allNotModified = false;
+      rawGames.push(...monthRes.data.games);
+    }
+  }
+
+  // Sort newest first and cap at MAX_GAMES_PER_IMPORT finished games.
+  rawGames.sort((a, b) => (b.end_time ?? 0) - (a.end_time ?? 0));
+  const capped = rawGames.slice(0, MAX_GAMES_PER_IMPORT);
+
+  const existingIds = new Set(await db.games.toCollection().primaryKeys());
+  const newRecords: GameRecord[] = [];
+
+  for (const raw of capped) {
+    const candidateId = raw.uuid?.trim() || raw.url?.trim();
+    if (candidateId && existingIds.has(candidateId)) continue;
+
+    const record = mapChessComGameToRecord(raw, username, settings.autoAnalyse);
+    if (!record) continue;
+    if (existingIds.has(record.id)) continue;
+
+    existingIds.add(record.id);
+    newRecords.push(record);
+  }
+
+  if (newRecords.length > 0) {
+    await db.games.bulkPut(newRecords);
+  }
+
+  await saveSettingsPatch({
+    lastSyncAt: Date.now(),
+    archiveEtags: etags,
+    initialImportUsername: username,
+  });
+
+  const queuedIds: string[] = [];
+  if (settings.autoAnalyse) {
+    for (const rec of newRecords) {
+      queuedIds.push(rec.id);
+      await analysisQueue.enqueue(rec.id);
+    }
+  }
+
+  return {
+    importedCount: newRecords.length,
+    queuedIds,
+    totalChecked: capped.length,
+    notModified: allNotModified,
+  };
+}

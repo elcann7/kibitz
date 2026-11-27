@@ -1,0 +1,349 @@
+.games-page {
+  max-width: 1120px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.games-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.games-header__titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.games-header__title-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.games-header__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
+  font-weight: 500;
+}
+
+.games-header__count {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.games-header__subtitle {
+  color: var(--muted);
+  font-size: var(--text-body);
+}
+
+.games-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.games-banner {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  font-size: var(--text-body);
+}
+
+.games-banner--error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.games-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.games-filters {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  padding: 2px;
+  gap: 2px;
+}
+
+.games-filter-btn {
+  height: 28px;
+  padding: 0 var(--space-3);
+  border-radius: calc(var(--radius-control) - 2px);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  transition:
+    background-color var(--dur-ui) var(--ease-out),
+    color var(--dur-ui) var(--ease-out);
+}
+
+.games-filter-btn:hover {
+  color: var(--text);
+}
+
+.games-filter-btn--active {
+  background-color: var(--surface-2);
+  color: var(--text);
+}
+
+.games-account-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.games-account-change {
+  color: var(--accent);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.games-account-change:hover {
+  text-decoration: underline;
+}
+
+.games-empty {
+  padding: var(--space-8) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background-color: var(--surface);
+  text-align: center;
+}
+
+.games-empty__text {
+  color: var(--muted);
+}
+
+.games-table-wrap {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background-color: var(--surface);
+  overflow-x: auto;
+}
+
+.games-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--text-body);
+}
+
+.games-table th {
+  padding: var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.games-table td {
+  padding: var(--space-3) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.games-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.games-row {
+  cursor: pointer;
+  transition: background-color var(--dur-ui) var(--ease-out);
+}
+
+.games-row:hover {
+  background-color: var(--surface-2);
+}
+
+.games-cell-date {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.games-cell-side {
+  width: 36px;
+}
+
+.side-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.side-swatch--white {
+  background-color: var(--board-light);
+}
+
+.side-swatch--black {
+  background-color: var(--bg);
+}
+
+.games-cell-opponent {
+  white-space: nowrap;
+}
+
+.games-opponent-name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.games-opponent-rating {
+  margin-left: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.result-tag {
+  display: inline-block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.result-tag--win {
+  color: var(--success);
+}
+
+.result-tag--loss {
+  color: var(--danger);
+}
+
+.result-tag--draw {
+  color: var(--muted);
+}
+
+.games-col-tc {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.games-col-opening {
+  max-width: 240px;
+}
+
+.games-opening-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.games-col-acc {
+  text-align: right;
+  white-space: nowrap;
+  font-size: var(--text-mono);
+}
+
+.games-col-status {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.games-status-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.games-progress-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.games-status-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.games-status-text--active {
+  color: var(--accent);
+}
+
+.games-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.games-icon-btn:hover {
+  background-color: var(--surface-2);
+  color: var(--text);
+}
+
+.games-spin {
+  animation: games-rotate 1s linear infinite;
+}
+
+@keyframes games-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .games-col-opening,
+  .games-col-tc {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .games-cell-date,
+  .games-col-acc {
+    display: none;
+  }
+
+  .games-table th,
+  .games-table td {
+    padding: var(--space-2) var(--space-2);
+  }
+
+  .games-opponent-rating {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .games-spin {
+    animation: none;
+  }
+}
