@@ -1,0 +1,601 @@
+{
+  "id": "gambits-white",
+  "title": {
+    "az": "Ağlarla Gambitlər və Tələlərin İfşası",
+    "en": "Gambits for White & Refuting Traps"
+  },
+  "description": {
+    "az": "Evans Gambit, Danish Gambit, Scotch Gambit, Smith-Morra Gambit, King's Gambit, eləcə də Stafford Gambit və Englund Gambit-in təhlükəsiz təkzibi.",
+    "en": "Evans, Danish, Scotch, Smith-Morra, and King's Gambits for White, plus safe refutations of the Stafford and Englund Gambits."
+  },
+  "side": "w",
+  "chapters": [
+    {
+      "id": "evans-gambit",
+      "title": {
+        "az": "Evans Gambit",
+        "en": "Evans Gambit"
+      },
+      "lines": [
+        {
+          "id": "gambit-evans-accepted",
+          "name": {
+            "az": "Evans Gambit Accepted",
+            "en": "Evans Gambit Accepted"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bc4",
+            "Bc5",
+            "b4",
+            "Bxb4",
+            "c3",
+            "Ba5",
+            "d4",
+            "exd4",
+            "O-O",
+            "Nge7",
+            "cxd4",
+            "d5"
+          ],
+          "isGambit": true,
+          "notes": {
+            "6": {
+              "az": "b4 Gambit gedişi c5 filinə hücum edib c3 + d4 üçün Tempo qazanır.",
+              "en": "Sacrifice the b-pawn with b4 to gain Tempo on the bishop for c3 and d4."
+            },
+            "8": {
+              "az": "c3 ilə fili yenə qovur və d4 irəliləyişini dəstəkləyirsən.",
+              "en": "Hit the bishop again with c3 while preparing d4."
+            },
+            "10": {
+              "az": "d4 ilə mərkəzi açır və bütün fiqurların üçün xətlər yaradırsan.",
+              "en": "Break open the centre with d4 to unleash your pieces."
+            },
+            "12": {
+              "az": "Piyadanı dərhal geri almağa tələsmə — Castling edib f7 və mərkəzə hücuma hazırlaş.",
+              "en": "Castle first instead of rushing to recapture—development is everything in a Gambit."
+            }
+          }
+        },
+        {
+          "id": "gambit-evans-declined",
+          "name": {
+            "az": "Evans Gambit Declined (4...Bb6)",
+            "en": "Evans Gambit Declined (4...Bb6)"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bc4",
+            "Bc5",
+            "b4",
+            "Bb6",
+            "a4",
+            "a6",
+            "Nc3",
+            "Nf6",
+            "Nd5"
+          ],
+          "isGambit": true,
+          "notes": {
+            "6": {
+              "az": "b4 ilə fili qovursan; rəqib Gambit-i qəbul etməzsə vəzir cinahında məkan qazanırsan.",
+              "en": "Offer the b-pawn; if Black declines, you still gain space on the queenside."
+            },
+            "8": {
+              "az": "a4 ilə a5 irəliləyişini və b6 filini sıxışdırmağı təhdid edirsən.",
+              "en": "Push a4 to threaten a5, harassing the b6 bishop."
+            },
+            "12": {
+              "az": "Nd5 ilə f6 atına və b6 filinə təzyiq göstərirsən.",
+              "en": "Plant the knight on d5, pressuring both f6 and b6."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "danish-gambit",
+      "title": {
+        "az": "Danish Gambit",
+        "en": "Danish Gambit"
+      },
+      "lines": [
+        {
+          "id": "gambit-danish-accepted",
+          "name": {
+            "az": "Danish Gambit Accepted",
+            "en": "Danish Gambit Accepted"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "d4",
+            "exd4",
+            "c3",
+            "dxc3",
+            "Bc4",
+            "cxb2",
+            "Bxb2",
+            "d5",
+            "Bxd5",
+            "Nf6"
+          ],
+          "isGambit": true,
+          "notes": {
+            "4": {
+              "az": "c3 Gambit gedişi ilə c3 və b2 piyadalarını sürətli inkişaf qarşılığında feda edirsən.",
+              "en": "Offer a second pawn with c3 to trade material for rapid piece development."
+            },
+            "6": {
+              "az": "Bc4 ilə f7-ni nişan alır və b2 piyadasını almağa icazə verirsən.",
+              "en": "Develop the bishop toward f7 and invite ...cxb2."
+            },
+            "8": {
+              "az": "İki filin də açıq diaqonallarda qara şaha baxır — sürətli hücum hazırdır.",
+              "en": "Recapture on b2; both bishops now slice across the board at Black's kingside."
+            },
+            "11": {
+              "az": "Qaralar ...d5 və ...Nf6 ilə materialın bir hissəsini qaytarıb balansı bərpa edir. Bu, Danish-in ən etibarlı müdafiəsidir; ağ inkişaf üstünlüyü ilə oynamağa davam edir, amma əlavə material yoxdur.",
+              "en": "With ...d5 and ...Nf6 Black returns material and equalises. This is the most reliable defence to the Danish; White keeps a lead in development but no extra material."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "scotch-gambit",
+      "title": {
+        "az": "Scotch Gambit",
+        "en": "Scotch Gambit"
+      },
+      "lines": [
+        {
+          "id": "gambit-scotch-bc5",
+          "name": {
+            "az": "Scotch Gambit: vs 4...Bc5",
+            "en": "Scotch Gambit: vs 4...Bc5"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "d4",
+            "exd4",
+            "Bc4",
+            "Bc5",
+            "c3",
+            "Nf6",
+            "cxd4",
+            "Bb4+",
+            "Bd2",
+            "Bxd2+",
+            "Nbxd2",
+            "d5",
+            "exd5",
+            "Nxd5"
+          ],
+          "isGambit": true,
+          "notes": {
+            "6": {
+              "az": "d4-ü vurmaq əvəzinə 4.Bc4 ilə dərhal f7-yə yönəlirsən — bu Scotch Gambit-dir.",
+              "en": "Skip Nxd4 and develop 4.Bc4 immediately to target f7."
+            },
+            "8": {
+              "az": "c3 ilə mərkəzi piyada duosunu qurmağa çalışırsan.",
+              "en": "Play c3 to rebuild a strong e4+d4 pawn centre."
+            },
+            "12": {
+              "az": "Bd2 ilə Check-i bağlayır və əlavə fiqur inkişafı qazanırsan.",
+              "en": "Block the check with Bd2 while developing smoothly."
+            },
+            "14": {
+              "az": "Nbxd2 ilə e4-ü qoruyur və rahat Castling-ə hazırlaşırsan.",
+              "en": "Recapture with the b1 knight to defend e4."
+            }
+          }
+        },
+        {
+          "id": "gambit-scotch-nf6",
+          "name": {
+            "az": "Scotch Gambit: vs 4...Nf6",
+            "en": "Scotch Gambit: vs 4...Nf6"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "d4",
+            "exd4",
+            "Bc4",
+            "Nf6",
+            "e5",
+            "d5",
+            "Bb5",
+            "Ne4",
+            "Nxd4",
+            "Bd7",
+            "Bxc6",
+            "bxc6",
+            "O-O"
+          ],
+          "isGambit": true,
+          "notes": {
+            "8": {
+              "az": "e5 ilə f6 atına hücum edib Qaraları d5 oynamağa məcbur edirsən.",
+              "en": "Push e5 to kick the knight and force Black's response."
+            },
+            "10": {
+              "az": "Bb5 ilə c6 atını Pin edirsən; artıq d4 piyadasını geri almağa hazırsan.",
+              "en": "Pin the c6 knight with Bb5 before recapturing on d4."
+            },
+            "12": {
+              "az": "d4-ü geri alırsan və e4 atını dəyişməyə hazırlaşırsan.",
+              "en": "Win back the d4 pawn with a central knight."
+            },
+            "16": {
+              "az": "Castling edərək cütləşmiş c-piyadalarına qarşı rahat oyun alırsan.",
+              "en": "Castle kingside with a healthy structure against Black's doubled c-pawns."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "smith-morra",
+      "title": {
+        "az": "Smith-Morra Gambit",
+        "en": "Smith-Morra Gambit"
+      },
+      "lines": [
+        {
+          "id": "gambit-smith-morra",
+          "name": {
+            "az": "Smith-Morra Gambit Accepted",
+            "en": "Smith-Morra Gambit Accepted"
+          },
+          "moves": [
+            "e4",
+            "c5",
+            "d4",
+            "cxd4",
+            "c3",
+            "dxc3",
+            "Nxc3",
+            "Nc6",
+            "Nf3",
+            "d6",
+            "Bc4",
+            "e6",
+            "O-O",
+            "Nf6",
+            "Qe2"
+          ],
+          "isGambit": true,
+          "notes": {
+            "4": {
+              "az": "c3 Gambit gedişi c və d xətlərini açmaq üçün bir piyada verir.",
+              "en": "Sacrifice a pawn with c3 to open the c- and d-files for your rooks."
+            },
+            "6": {
+              "az": "c3-ü atla vuraraq d5 xanasına nəzarət edir və sürətlə inkişaf edirsən.",
+              "en": "Recapture with the knight to develop with Tempo and control d5."
+            },
+            "10": {
+              "az": "Bc4 ilə f7 və e6 xanalarına təzyiq göstərirsən.",
+              "en": "Aim the bishop at f7 and e6 along the open diagonal."
+            },
+            "14": {
+              "az": "Qe2 gedişi Rd1 hazırlayır və qara vəzirə qarşı d-xəttində təzyiq yaradır.",
+              "en": "Place the queen on e2 to clear d1 for the rook and support e5."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kings-gambit",
+      "title": {
+        "az": "King's Gambit",
+        "en": "King's Gambit"
+      },
+      "lines": [
+        {
+          "id": "gambit-kings-bishops",
+          "name": {
+            "az": "King's Gambit Accepted: Bishop's Gambit (3.Bc4)",
+            "en": "King's Gambit Accepted: Bishop's Gambit (3.Bc4)"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "f4",
+            "exf4",
+            "Bc4",
+            "Qh4+",
+            "Kf1",
+            "d6",
+            "Nf3",
+            "Bg4",
+            "d4",
+            "g5"
+          ],
+          "isGambit": true,
+          "notes": {
+            "2": {
+              "az": "King's Gambit: f4 ilə mərkəzi e5 piyadasını yayındırıb f-xəttini açırsan.",
+              "en": "Offer the f-pawn with f4 to deflect Black's e5 pawn and open the f-file."
+            },
+            "4": {
+              "az": "3.Bc4 ilə f7-yə hücum edir və ...Qh4+ şahına hazırlıqlısan.",
+              "en": "Develop 3.Bc4 to eye f7; you are ready to meet ...Qh4+ calmly."
+            },
+            "6": {
+              "az": "Şahı f1-ə çəkmək normaldır; sonra Nf3 ilə vəzirə Tempo ilə hücum edəcəksən.",
+              "en": "Step to f1 safely—next move Nf3 hits the Black queen with Tempo."
+            },
+            "8": {
+              "az": "Nf3 ilə vəziri qovub inkişafda irəli keçirsən.",
+              "en": "Develop the knight and gain Tempo against the exposed Black queen."
+            },
+            "10": {
+              "az": "d4 ilə tam piyada mərkəzi qurur və f4 piyadasını geri almağa hazırlaşırsan.",
+              "en": "Seize the centre with d4 and prepare to win back the f4 pawn."
+            }
+          }
+        },
+        {
+          "id": "gambit-kings-classical",
+          "name": {
+            "az": "King's Gambit Accepted: 3.Nf3",
+            "en": "King's Gambit Accepted: 3.Nf3"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "f4",
+            "exf4",
+            "Nf3",
+            "g5",
+            "h4",
+            "g4",
+            "Ne5",
+            "Nf6",
+            "Bc4",
+            "d5",
+            "exd5",
+            "Bd6",
+            "d4"
+          ],
+          "isGambit": true,
+          "notes": {
+            "4": {
+              "az": "3.Nf3 ...Qh4+ şahının qarşısını alır və mərkəzə nəzarət edir.",
+              "en": "Prevent ...Qh4+ with 3.Nf3 while developing toward the centre."
+            },
+            "6": {
+              "az": "h4 ilə Qaraların g5–f4 piyada zəncirini dərhal parçalayırsan.",
+              "en": "Undermine Black's kingside pawn chain right away with h4."
+            },
+            "8": {
+              "az": "Kieseritzky Attack: atı mərkəzi e5 xanasına yerləşdirib g4 və f7-yə təzyiq edirsən.",
+              "en": "Jump into e5 to attack g4 and f7 at the same time."
+            },
+            "10": {
+              "az": "Bc4 ilə f7-yə ikili hücum yaradırsan.",
+              "en": "Target f7 with the c4 bishop, teaming up with the e5 knight."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "refute-stafford",
+      "title": {
+        "az": "Stafford Gambit-i İfşa Et",
+        "en": "Refute the Stafford Gambit"
+      },
+      "lines": [
+        {
+          "id": "refute-stafford-d3",
+          "name": {
+            "az": "Stafford Gambit: Safe 5.d3 Refutation",
+            "en": "Stafford Gambit: Safe 5.d3 Refutation"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nf6",
+            "Nxe5",
+            "Nc6",
+            "Nxc6",
+            "dxc6",
+            "d3",
+            "Bc5",
+            "Be2",
+            "h5",
+            "c3",
+            "Ng4",
+            "d4"
+          ],
+          "isTrap": true,
+          "notes": {
+            "4": {
+              "az": "Qaralar e5 piyadasını pulsuz verir; 3.Nxe5 vurub 3...Nc6 Stafford Gambit-ini sınağa çəkirsən.",
+              "en": "Take the free e5 pawn; Black's 3...Nc6 is the tricky Stafford Gambit."
+            },
+            "8": {
+              "az": "5.Nc3?! ...Bc5 6.Bc4?? Ng4! tələsinə açıqdır. 5.d3 ilə c1 filinin yolunu aç və e4-ü möhkəm qoru.",
+              "en": "Play 5.d3 instead of rushing Nc3—it guards e4 solidly and keeps traps away."
+            },
+            "10": {
+              "az": "5.Be2?! yox, 6.Be2! Bu ...Ng4 zərbəsini və ...Bg4 Pin-ini dərhal zərərsizləşdirir.",
+              "en": "6.Be2 shuts down Black's ...Ng4 and ...Bg4 tricks completely."
+            },
+            "12": {
+              "az": "c3 ilə gələcək d4 irəliləyişini hazırlayır və ...Qd4 hücumunu kəsirsən.",
+              "en": "Play c3 to block ...Qd4 ideas and prepare the central d4 push."
+            },
+            "14": {
+              "az": "d4! c5 filinə hücum edib ...Ng4 atını dəstəksiz qoyursan — Ağlar təmiz bir piyada öndədir.",
+              "en": "Push d4 to attack the c5 bishop and win comfortably a clean pawn up."
+            }
+          }
+        },
+        {
+          "id": "refute-stafford-f3",
+          "name": {
+            "az": "Stafford Gambit: Stopping ...Nxe4 Traps",
+            "en": "Stafford Gambit: Stopping ...Nxe4 Traps"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nf6",
+            "Nxe5",
+            "Nc6",
+            "Nxc6",
+            "dxc6",
+            "f3",
+            "Nh5",
+            "g3",
+            "Bd6",
+            "d4",
+            "O-O",
+            "Be3"
+          ],
+          "isTrap": true,
+          "notes": {
+            "8": {
+              "az": "5.f3! Qaraların ...Nxe4 və ...Ng4 tələlərini kökündən kəsən ən etibarlı üsuldur.",
+              "en": "5.f3 is an ultra-solid refutation that takes away both ...Nxe4 and ...Ng4 tricks."
+            },
+            "10": {
+              "az": "...Nh5-ə qarşı g3 ilə ...Qh4+ şah tələsini bağlayırsan.",
+              "en": "Meet ...Nh5 with g3 to stop the ...Qh4+ Mate threat dead in its tracks."
+            },
+            "12": {
+              "az": "d4 ilə mərkəzi tutur və əlavə piyada ilə rahat inkişaf edirsən.",
+              "en": "Claim the centre with d4 while staying a full pawn ahead."
+            },
+            "14": {
+              "az": "Be3 ilə inkişafı tamamlayıb Qd2 + Nc3 + O-O-O planlayırsan.",
+              "en": "Develop Be3, preparing Qd2, Nc3, and queenside Castling."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "refute-englund",
+      "title": {
+        "az": "Englund Gambit-i İfşa Et",
+        "en": "Refute the Englund Gambit"
+      },
+      "lines": [
+        {
+          "id": "refute-englund-bf4",
+          "name": {
+            "az": "Englund Gambit: Refuting the Qb4+ Trap",
+            "en": "Englund Gambit: Refuting the Qb4+ Trap"
+          },
+          "moves": [
+            "d4",
+            "e5",
+            "dxe5",
+            "Nc6",
+            "Nf3",
+            "Qe7",
+            "Bf4",
+            "Qb4+",
+            "Bd2",
+            "Qxb2",
+            "Nc3",
+            "Bb4",
+            "Rb1",
+            "Qa3",
+            "Nd5",
+            "Bxd2+",
+            "Qxd2"
+          ],
+          "isTrap": true,
+          "notes": {
+            "6": {
+              "az": "Bf4 ilə e5 piyadasını qoruyursan; Qaralar 4...Qb4+ tələsinə ümid edir.",
+              "en": "Defend e5 with Bf4—Black is hoping for the 4...Qb4+ trick."
+            },
+            "8": {
+              "az": "Bd2 ilə Check-i bağla və b2 piyadasını burax! 5.Nc3?? Qxb2 səhvindən uzaq dur.",
+              "en": "Block with Bd2 and allow ...Qxb2! Never fall into 5.Nc3?? Qxb2."
+            },
+            "10": {
+              "az": "Tələnin açarı: 6.Bc3?? Bb4! oynama; 6.Nc3! c4/b5/d5 xanalarını tutur və a1 topunu qoruyur.",
+              "en": "Crucial move: play 6.Nc3! (never 6.Bc3?? Bb4!)—your rook is safe and the queen is a target."
+            },
+            "12": {
+              "az": "Rb1 ilə qara vəziri sıxışdırırsan.",
+              "en": "Attack the exposed Black queen with Rb1."
+            },
+            "14": {
+              "az": "Nd5! Hem b4 filini, həm də c7-də Fork təhdid edir — Qaralar dağılır.",
+              "en": "Jump into d5, attacking the b4 bishop and threatening a deadly c7 Fork!"
+            }
+          }
+        },
+        {
+          "id": "refute-englund-simple",
+          "name": {
+            "az": "Englund Gambit: Simple 4.Nc3 Setup",
+            "en": "Englund Gambit: Simple 4.Nc3 Setup"
+          },
+          "moves": [
+            "d4",
+            "e5",
+            "dxe5",
+            "Nc6",
+            "Nf3",
+            "Qe7",
+            "Nc3",
+            "Nxe5",
+            "e4",
+            "Nxf3+",
+            "Qxf3",
+            "d6",
+            "Bd3",
+            "Nf6",
+            "O-O"
+          ],
+          "isTrap": true,
+          "notes": {
+            "6": {
+              "az": "4.Qb4+ tələsindən tam qaçmaq istəyirsənsə, 4.Nc3 oyna və e5 piyadasını geri qaytar.",
+              "en": "To sidestep the ...Qb4+ trap completely, play 4.Nc3 and focus on rapid development."
+            },
+            "8": {
+              "az": "e4 ilə mərkəzi tam ələ keçirir və f1 filinin yolunu açırsan.",
+              "en": "Claim the centre with e4 while Black spent moves capturing back."
+            },
+            "10": {
+              "az": "Vəzirlə vuraraq f3 xanasına çıxır və təzyiq yaradırsan.",
+              "en": "Recapture with the queen, keeping active lines open."
+            },
+            "14": {
+              "az": "Castling edərək böyük məkan və inkişaf üstünlüyü ilə rahat oynayırsan.",
+              "en": "Castle kingside with a clear lead in space and development."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

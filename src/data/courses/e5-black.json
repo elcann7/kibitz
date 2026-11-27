@@ -1,0 +1,325 @@
+{
+  "id": "e5-black",
+  "title": {
+    "az": "Qaralarla 1.e4 e5",
+    "en": "1.e4 e5 for Black"
+  },
+  "description": {
+    "az": "Italian Game (Two Knights Defence), Scotch Game, erkən Qh5/Bc4 (Scholar's Mate) müdafiəsi, King's Gambit-i qəbul və Ruy Lopez Morphy Defence.",
+    "en": "1.e4 e5 repertoire: Two Knights Defence vs Italian, Scotch Game, Scholar's Mate defence, accepting the King's Gambit, and Ruy Lopez Morphy Defence."
+  },
+  "side": "b",
+  "chapters": [
+    {
+      "id": "vs-italian",
+      "title": {
+        "az": "Italian Game-ə Qarşı (Two Knights Defence)",
+        "en": "vs Italian Game (Two Knights Defence)"
+      },
+      "lines": [
+        {
+          "id": "e5-two-knights-ng5",
+          "name": {
+            "az": "Two Knights Defence: 5...Na5",
+            "en": "Two Knights Defence: 5...Na5"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5", "d5", "exd5", "Na5", "Bb5+", "c6", "dxc6", "bxc6", "Be2", "h6", "Nf3", "e4"],
+          "notes": {
+            "5": {
+              "az": "Two Knights Defence: ...Nf6 ilə dərhal e4 piyadasına hücum edirsən.",
+              "en": "Play 3...Nf6 to immediately counterattack the e4 pawn."
+            },
+            "7": {
+              "az": "4.Ng5 f7-yə təhdid edir; ...d5 ilə c4 filinin xəttini bağlayıb əks-hücuma keçirsən.",
+              "en": "Block the c4 bishop's diagonal with ...d5 to defend f7 and strike the centre."
+            },
+            "9": {
+              "az": "Tələyə düşüb ...Nxd5?! oynama (Fried Liver Attack)! Əvəzinə ...Na5 ilə c4 filini qov.",
+              "en": "Never play ...Nxd5?! (Fried Liver). Play ...Na5 to attack the c4 bishop instead."
+            },
+            "15": {
+              "az": "...h6 ilə atı qovursan ki, sonra ...e4 ilə məkan və aktiv oyun qazanasan.",
+              "en": "Chase the g5 knight away with ...h6 before pushing ...e4 for active piece play."
+            }
+          }
+        },
+        {
+          "id": "e5-two-knights-d3",
+          "name": {
+            "az": "Italian Game: vs 4.d3",
+            "en": "Italian Game: vs 4.d3"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "d3", "Bc5", "c3", "d6", "O-O", "a6", "Bb3", "Ba7", "Nbd2", "O-O"],
+          "notes": {
+            "7": {
+              "az": "Ağlar 4.d3 oynadıqda f7 təhlükəsi bitir; sən də ...Bc5 ilə aktiv inkişaf edirsən.",
+              "en": "With 4.d3 there is no f7 attack, so develop the bishop actively to c5."
+            },
+            "9": {
+              "az": "e5-i möhkəmləndirir və c8 filinin xəttini açırsan.",
+              "en": "Support e5 with ...d6 and open the diagonal for your light-squared bishop."
+            },
+            "11": {
+              "az": "...a6 gedişi c5 filinə a7-də gizlənmə xanasını hazırlayır.",
+              "en": "Create the a7 retreat square for your bishop so it avoids getting traded."
+            },
+            "15": {
+              "az": "Şahı Castling ilə qoruyub bərabər və möhkəm mövqe alırsan.",
+              "en": "Castle kingside to complete development with a solid, balanced game."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "vs-scotch",
+      "title": {
+        "az": "Scotch Game-ə Qarşı",
+        "en": "vs Scotch Game"
+      },
+      "lines": [
+        {
+          "id": "e5-scotch-bc5",
+          "name": {
+            "az": "Scotch Game: Classical Variation (4...Bc5)",
+            "en": "Scotch Game: Classical Variation (4...Bc5)"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Bc5", "Be3", "Qf6", "c3", "Nge7", "Bc4", "Ne5", "Be2", "Qg6"],
+          "notes": {
+            "5": {
+              "az": "d4 təzyiqini azaltmaq üçün ...exd4 vurursan.",
+              "en": "Release the central tension by capturing on d4."
+            },
+            "7": {
+              "az": "...Bc5 ilə d4 atına dərhal hücum edib inkişaf edirsən.",
+              "en": "Develop with Tempo by attacking the centralised knight on d4."
+            },
+            "9": {
+              "az": "...Qf6 həm d4-ə təzyiq edir, həm də b2/f2 istiqamətinə baxır.",
+              "en": "Add pressure to d4 with ...Qf6 while keeping an eye on the kingside."
+            },
+            "11": {
+              "az": "...Nge7 gedişi c6 atının bağlanmasının qarşısını alır və ...d5 və ya ...O-O hazırlayır.",
+              "en": "Develop the knight to e7 so ...d5 and Castling stay flexible."
+            }
+          }
+        },
+        {
+          "id": "e5-scotch-nf6",
+          "name": {
+            "az": "Scotch Game: Schmidt Variation (4...Nf6)",
+            "en": "Scotch Game: Schmidt Variation (4...Nf6)"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Nf6", "Nxc6", "bxc6", "e5", "Qe7", "Qe2", "Nd5", "c4", "Ba6"],
+          "notes": {
+            "7": {
+              "az": "...Nf6 ilə dərhal e4 piyadasına qarşı hücum edirsən.",
+              "en": "Counterattack the e4 pawn immediately with ...Nf6."
+            },
+            "9": {
+              "az": "Mərkəzə doğru ...bxc6 ilə vurursan; d5 xanasını möhkəmləndirir və b xəttini açırsan.",
+              "en": "Recapture toward the centre with ...bxc6 to support ...d5 and open the b-file."
+            },
+            "11": {
+              "az": "...Qe7 gedişi atı qoruyur və e5 piyadasını Pin-ə salır.",
+              "en": "Pin the advanced e5 pawn to the White king with ...Qe7."
+            },
+            "15": {
+              "az": "...Ba6! c4 piyadasını vəzirə qarşı Pin edir — c4-ü vurmaq olmaz.",
+              "en": "...Ba6 pins the c4 pawn against the e2 queen, keeping your knight safe on d5."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "vs-early-queen",
+      "title": {
+        "az": "Erkən Qh5 / Bc4-ə Qarşı (Scholar's Mate Müdafiəsi)",
+        "en": "vs Early Qh5 / Bc4 (Scholar's Mate Defence)"
+      },
+      "lines": [
+        {
+          "id": "e5-wayward-queen-2qh5",
+          "name": {
+            "az": "Wayward Queen Attack: 2.Qh5",
+            "en": "Wayward Queen Attack: 2.Qh5"
+          },
+          "moves": ["e4", "e5", "Qh5", "Nc6", "Bc4", "g6", "Qf3", "Nf6", "Ne2", "Bg7", "d3", "O-O"],
+          "isTrap": true,
+          "notes": {
+            "3": {
+              "az": "...g6?? oynama, yoxsa Qxe5+ şah və topa Fork vurur! Əvvəlcə ...Nc6 ilə e5-i qoru.",
+              "en": "Never play 2...g6?? or Qxe5+ forks king and rook! Defend e5 first with ...Nc6."
+            },
+            "5": {
+              "az": "İndi e5 qorunduğu üçün ...g6 ilə vəziri qovub f7 Mate təhdidini bağlayırsan.",
+              "en": "Now that e5 is defended, play ...g6 to block the Mate threat and chase the queen."
+            },
+            "7": {
+              "az": "...Nf6 ilə həm f7-ni qoruyur, həm də növbəti gedişdə ...Nd4 təhdid edirsən.",
+              "en": "Develop ...Nf6 to guard f7 and threaten ...Nd4 on the next move."
+            },
+            "9": {
+              "az": "Fili g7-yə fianchetto edib Castling üçün yolu açırsan; mövqen əladır.",
+              "en": "Fianchetto the bishop to g7 and prepare Castling with a great position."
+            }
+          }
+        },
+        {
+          "id": "e5-scholars-punish-nd4",
+          "name": {
+            "az": "Scholar's Mate Attempt: Punishing Early Queen",
+            "en": "Scholar's Mate Attempt: Punishing Early Queen"
+          },
+          "moves": ["e4", "e5", "Bc4", "Nc6", "Qh5", "g6", "Qf3", "Nf6", "d3", "Nd4", "Qd1", "d5", "exd5", "b5", "Bb3", "Nxb3"],
+          "isTrap": true,
+          "notes": {
+            "5": {
+              "az": "...g6 ilə f7-dəki Mate təhlükəsini bağlayır və vəzirə Tempo ilə hücum edirsən.",
+              "en": "Block the Mate threat on f7 and hit the queen with ...g6."
+            },
+            "7": {
+              "az": "...Nf6 ilə f7-ni ikinci dəfə qoruyur və inkişafda öndə qalırsan.",
+              "en": "Guard f7 with ...Nf6 while developing another piece."
+            },
+            "9": {
+              "az": "...Nd4! Ağ vəzirə və c2-də Fork təhdidinə qarşı güclü zərbə vurursan.",
+              "en": "Jump in with ...Nd4, attacking the queen and threatening a c2 Fork."
+            },
+            "11": {
+              "az": "Vəzir geri çəkildikdən sonra ...d5 ilə mərkəzi açır və üstünlüyü ələ alırsan.",
+              "en": "Strike the centre with ...d5 while White's queen sits back on d1."
+            },
+            "13": {
+              "az": "...b5 ilə c4 filinə hücum edib b3-də onu atla dəyişməyə hazırlaşırsan; üstünlük Qaralardadır.",
+              "en": "Kick the c4 bishop with ...b5 so you can trade it off and keep a clear advantage."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "vs-kings-gambit",
+      "title": {
+        "az": "King's Gambit-ə Qarşı (2...exf4)",
+        "en": "vs King's Gambit (2...exf4)"
+      },
+      "lines": [
+        {
+          "id": "e5-kings-gambit-g5",
+          "name": {
+            "az": "King's Gambit Accepted: 3...g5",
+            "en": "King's Gambit Accepted: 3...g5"
+          },
+          "moves": ["e4", "e5", "f4", "exf4", "Nf3", "g5", "Bc4", "Bg7", "d4", "d6", "O-O", "h6", "c3", "Nc6"],
+          "notes": {
+            "3": {
+              "az": "Gambit piyadasını ...exf4 ilə qəbul et — bu ən prinsipial və güclü cavabdır.",
+              "en": "Accept the Gambit with ...exf4, taking the free pawn cleanly."
+            },
+            "5": {
+              "az": "...g5 ilə f4 piyadasını qoruyur və gələcəkdə ...g4 təhdid edirsən.",
+              "en": "Defend the extra f4 pawn with ...g5 and prepare to push ...g4."
+            },
+            "7": {
+              "az": "...Bg7 ilə uzun diaqonalı tutur və ...h6 + ...Nc6 planına hazırlaşırsan.",
+              "en": "Develop the bishop to g7 to guard the kingside and eye d4."
+            },
+            "11": {
+              "az": "...h6 ilə g5-i möhkəmləndirirsən; əlavə piyada ilə tam təhlükəsizsən.",
+              "en": "Reinforce g5 with ...h6 so your extra pawn chain stays rock solid."
+            }
+          }
+        },
+        {
+          "id": "e5-kings-gambit-bc4",
+          "name": {
+            "az": "King's Gambit Accepted: vs 3.Bc4",
+            "en": "King's Gambit Accepted: vs 3.Bc4"
+          },
+          "moves": ["e4", "e5", "f4", "exf4", "Bc4", "Nf6", "Nc3", "c6", "Bb3", "d5", "exd5", "cxd5", "d4", "Bd6"],
+          "notes": {
+            "3": {
+              "az": "Gambit piyadasını vurub Ağların şah cinahını zəiflədirsən.",
+              "en": "Capture the Gambit pawn to take White up on the challenge."
+            },
+            "5": {
+              "az": "3.Bc4-ə qarşı ...Nf6 ilə e4-ə hücum edir və 4.Qh5+ təhlükəsini bağlayırsan.",
+              "en": "Develop ...Nf6 to attack e4 and prevent ...Qh4+/Qh5 headaches."
+            },
+            "7": {
+              "az": "...c6 ilə növbəti gedişdə mərkəzdə ...d5 zərbəsini hazırlayırsan.",
+              "en": "Prepare the central ...d5 counterstrike with ...c6."
+            },
+            "9": {
+              "az": "...d5 ilə mərkəzi tam bərabərləşdirir və fili c4-dən qovursan.",
+              "en": "Strike the centre with ...d5, gaining space and pushing the bishop back."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "vs-ruy-lopez",
+      "title": {
+        "az": "Ruy Lopez-ə Qarşı (Morphy Defence)",
+        "en": "vs Ruy Lopez (Morphy Defence)"
+      },
+      "lines": [
+        {
+          "id": "e5-ruy-lopez-closed",
+          "name": {
+            "az": "Ruy Lopez: Morphy Defence (Closed)",
+            "en": "Ruy Lopez: Morphy Defence (Closed)"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6", "O-O", "Be7", "Re1", "b5", "Bb3", "d6", "c3", "O-O"],
+          "notes": {
+            "5": {
+              "az": "Morphy Defence: ...a6 ilə b5 filinə sual verib onu geri çəkilməyə məcbur edirsən.",
+              "en": "Play ...a6 (Morphy Defence) to force the b5 bishop to declare its intentions."
+            },
+            "7": {
+              "az": "...Nf6 ilə inkişaf edir və e4 piyadasına hücum edirsən.",
+              "en": "Develop the knight and counterattack the e4 pawn."
+            },
+            "11": {
+              "az": "İndi e4 qorunduğu üçün ...b5 oynayıb fili qovur və ...Nxe4+...d5 təhdidlərini kəsirsən.",
+              "en": "Drive the bishop away with ...b5 now that White defended e4."
+            },
+            "13": {
+              "az": "...d6 ilə e5-i möhkəmləndirir və Castling-ə hazırlaşırsan.",
+              "en": "Solidify e5 with ...d6 and prepare to Castle safely."
+            }
+          }
+        },
+        {
+          "id": "e5-ruy-lopez-exchange",
+          "name": {
+            "az": "Ruy Lopez: Exchange Variation",
+            "en": "Ruy Lopez: Exchange Variation"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Bxc6", "dxc6", "O-O", "f6", "d4", "exd4", "Nxd4", "c5", "Nb3", "Qxd1", "Rxd1"],
+          "notes": {
+            "7": {
+              "az": "...dxc6 ilə vuraraq həm c8 filinin, həm də vəzirin xəttini açırsan.",
+              "en": "Recapture with the d-pawn to open lines for both your queen and light-squared bishop."
+            },
+            "9": {
+              "az": "...f6 e5 piyadasını möhkəm qoruyur — ...Nxe5 təhlükəsi artıq yoxdur.",
+              "en": "Defend e5 solidly with ...f6 so Nxe5 is no longer a threat."
+            },
+            "13": {
+              "az": "...c5 ilə d4 atını qovur və cüt fil üstünlüyün üçün açıq mövqe yaradırsan.",
+              "en": "Kick the knight away with ...c5 and enjoy the bishop pair in an open position."
+            },
+            "15": {
+              "az": "Vəzirləri dəyişərək cüt filin güclü olduğu rahat Endgame-ə keçirsən.",
+              "en": "Trade queens to enter a comfortable endgame where your two bishops shine."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,336 @@
+{
+  "id": "italian-white",
+  "title": {
+    "az": "Ağlarla Italian Game",
+    "en": "Italian Game for White"
+  },
+  "description": {
+    "az": "Giuoco Piano (c3+d4), Giuoco Pianissimo (d3), Two Knights Defence (4.Ng5 və Fried Liver Attack) və rəqib səhvlərinin cəzalandırılması.",
+    "en": "Giuoco Piano (c3+d4 plan), Giuoco Pianissimo (d3), Two Knights 4.Ng5 lines including Fried Liver, and punishing Black's mistakes."
+  },
+  "side": "w",
+  "chapters": [
+    {
+      "id": "giuoco-piano",
+      "title": {
+        "az": "Giuoco Piano: c3 və d4 Planı",
+        "en": "Giuoco Piano: c3 & d4 Plan"
+      },
+      "lines": [
+        {
+          "id": "italian-c3-d4-main",
+          "name": {
+            "az": "Giuoco Piano: Main Line",
+            "en": "Giuoco Piano: Main Line"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "c3", "Nf6", "d4", "exd4", "cxd4", "Bb4+", "Bd2", "Bxd2+", "Nbxd2", "d5", "exd5", "Nxd5"],
+          "notes": {
+            "6": {
+              "az": "c3 gedişi d4 irəliləyişini hazırlayır və b4-dən gələcək zərbələrə qarşı dayaq yaradır.",
+              "en": "Play c3 to prepare the d4 central break with pawn support."
+            },
+            "8": {
+              "az": "d4 ilə mərkəzə zərbə endirir və c5 filinə Tempo ilə hücum edirsən.",
+              "en": "Strike the centre with d4, gaining Tempo on the c5 bishop."
+            },
+            "12": {
+              "az": "Bd2 ilə Check-i bağlayır və fiqur itirmədən mərkəz piyadalarını qoruyursan.",
+              "en": "Block the check with Bd2 so your central pawns remain intact."
+            },
+            "14": {
+              "az": "b1 atı ilə vuraraq e4 piyadasını qoruyur və inkişafı tamamlayırsan.",
+              "en": "Recapture with the b1 knight to defend e4 and finish development."
+            }
+          }
+        },
+        {
+          "id": "italian-c3-d4-d6",
+          "name": {
+            "az": "Giuoco Piano: vs 4...d6",
+            "en": "Giuoco Piano: vs 4...d6"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "c3", "d6", "d4", "exd4", "cxd4", "Bb6", "Nc3", "Nf6", "O-O", "O-O"],
+          "notes": {
+            "8": {
+              "az": "Qaralar 4...Nf6 oynamadıqda d4-ü dərhal itələyib mərkəzi ələ keçirirsən.",
+              "en": "Since Black didn't attack e4 with ...Nf6, push d4 right away."
+            },
+            "10": {
+              "az": "cxd4 ilə ideal e4+d4 piyada mərkəzi qurursan.",
+              "en": "Recapture with the c-pawn to build a classic two-pawn centre."
+            },
+            "12": {
+              "az": "Atı c3-ə gətirərək mərkəzi möhkəmləndirirsən.",
+              "en": "Develop the knight to c3 to reinforce your central pawns."
+            },
+            "14": {
+              "az": "Şahı təhlükəsizliyə çıxarır və topu mərkəzə hazırlayırsan.",
+              "en": "Castle kingside to tuck the king away and connect rooks."
+            }
+          }
+        },
+        {
+          "id": "italian-c3-d4-qe7",
+          "name": {
+            "az": "Giuoco Piano: vs 4...Qe7",
+            "en": "Giuoco Piano: vs 4...Qe7"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "c3", "Qe7", "d4", "Bb6", "O-O", "d6", "a4", "a6", "h3"],
+          "notes": {
+            "8": {
+              "az": "Qaralar mərkəzi ...Qe7 ilə saxlamaq istəyir; sən yenə d4 oynayıb ərazini genişləndirirsən.",
+              "en": "Black holds e5 with ...Qe7; expand anyway with d4 and claim space."
+            },
+            "10": {
+              "az": "d4-ü verməkdən qorxma — e5 piyadası hələ də təhlükə altında deyil, Castling et.",
+              "en": "Castle calmly; your centre is well supported and Black's bishop is tucked on b6."
+            },
+            "12": {
+              "az": "a4 ilə b6 filini a5-b4 ilə sıxışdırmağı təhdid edirsən.",
+              "en": "Push a4 to threaten a5, trapping or harassing the b6 bishop."
+            },
+            "14": {
+              "az": "h3 gedişi g4 xanasına ...Bg4 Pin-inin qarşısını alır.",
+              "en": "Play h3 to prevent an annoying ...Bg4 Pin on your f3 knight."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "giuoco-pianissimo",
+      "title": {
+        "az": "Giuoco Pianissimo: d3 Planı",
+        "en": "Giuoco Pianissimo: d3 Setup"
+      },
+      "lines": [
+        {
+          "id": "italian-pianissimo-main",
+          "name": {
+            "az": "Giuoco Pianissimo: Quiet Setup",
+            "en": "Giuoco Pianissimo: Quiet Setup"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "d3", "Nf6", "c3", "d6", "O-O", "a6", "Bb3", "Ba7", "Nbd2", "O-O"],
+          "notes": {
+            "6": {
+              "az": "d3 ilə möhkəm struktur qurur və tədricən manevrlərə hazırlaşırsan.",
+              "en": "Play d3 for a solid, flexible structure without rushing d4."
+            },
+            "8": {
+              "az": "c3 həm filə b3-də geri çəkilmə yeri açır, həm gələcəkdə d4-ü hazırlayır.",
+              "en": "Create a retreat square for your bishop on b3 and support a later d4."
+            },
+            "12": {
+              "az": "Rəqib ...Na5 ilə fili ovlamaq istəməmişdən əvvəl fili təhlükəsiz b3-ə çəkirsən.",
+              "en": "Drop the bishop to b3 before Black chases it with ...Na5."
+            },
+            "14": {
+              "az": "Atı d2-f1-g3 marşrutu ilə şah cinahına keçirməyə hazırlaşırsan.",
+              "en": "Develop the knight to d2, aiming for the classic Nf1–Ng3 kingside manoeuvre."
+            }
+          }
+        },
+        {
+          "id": "italian-pianissimo-re1",
+          "name": {
+            "az": "Giuoco Pianissimo: Re1 & h3 Plan",
+            "en": "Giuoco Pianissimo: Re1 & h3 Plan"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "O-O", "Nf6", "d3", "d6", "c3", "O-O", "Re1", "a5", "h3"],
+          "notes": {
+            "6": {
+              "az": "Əvvəlcə Castling edərək çevikliyini qoruyursan.",
+              "en": "Castle early to keep your options open between d3 and d4."
+            },
+            "12": {
+              "az": "Topu e1-ə gətirərək e4-ü qoruyur və Nbd2–Nf1 planına yer açırsan.",
+              "en": "Place the rook on e1 to defend e4 and vacate f1 for the knight."
+            },
+            "14": {
+              "az": "h3 həm ...Bg4 Pin-ini bağlayır, həm də şah üçün nəfəs yeri yaradır.",
+              "en": "Prevent ...Bg4 with h3 while preparing a calm middlegame."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-knights-ng5",
+      "title": {
+        "az": "Two Knights Defence: 4.Ng5",
+        "en": "Two Knights Defence: 4.Ng5"
+      },
+      "lines": [
+        {
+          "id": "italian-ng5-na5",
+          "name": {
+            "az": "Two Knights Defence: 5...Na5 Main Line",
+            "en": "Two Knights Defence: 5...Na5 Main Line"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5", "d5", "exd5", "Na5", "Bb5+", "c6", "dxc6", "bxc6", "Be2", "h6", "Nh3"],
+          "notes": {
+            "6": {
+              "az": "Ng5 ilə c4 filini dəstəkləyib f7-yə ikili zərbə təhdid edirsən.",
+              "en": "Attack f7 twice with Ng5 and the c4 bishop."
+            },
+            "10": {
+              "az": "Qaralar ...Na5 ilə filə hücum edəndə Bb5+ Check verib Tempo qazanırsan.",
+              "en": "Give Check on b5 so Black has to block before taking the bishop."
+            },
+            "14": {
+              "az": "Artıq bir piyada öndəsən; fili təhlükəsiz e2-yə çəkib mövqeni bərkidirsən.",
+              "en": "Retreat the bishop safely to e2 while keeping your extra pawn."
+            },
+            "16": {
+              "az": "Atı h3-ə çəkirsən (Steinitz davamı): ...e4 təzyiqindən qaçır, f4/f2 xanalarına baxır və O-O hazırlayırsan.",
+              "en": "Retreat the knight to h3 (avoiding ...e4 with Tempo) while preparing Castling and Nf4."
+            }
+          }
+        },
+        {
+          "id": "italian-fried-liver",
+          "name": {
+            "az": "Fried Liver Attack",
+            "en": "Fried Liver Attack"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5", "d5", "exd5", "Nxd5", "Nxf7", "Kxf7", "Qf3+", "Ke6", "Nc3", "Nce7", "d4"],
+          "isTrap": true,
+          "notes": {
+            "10": {
+              "az": "5...Nxd5?! səhvindən sonra Nxf7 feda gedişi qara şahı açıq mərkəzə çəkir.",
+              "en": "Punish 5...Nxd5?! with Nxf7, sacrificing a piece to expose the Black king."
+            },
+            "12": {
+              "az": "Qf3+ Check ilə eyni anda d5 atına Pin tətbiq edirsən.",
+              "en": "Check on f3 and pin the d5 knight to the king on e6."
+            },
+            "14": {
+              "az": "Nc3 ilə d5 xanasındakı təzyiqi ikiqat artırırsan.",
+              "en": "Add another attacker to the pinned d5 knight with Nc3."
+            },
+            "16": {
+              "az": "d4 ilə mərkəzi yarır və c1 filini hücuma qoşursan.",
+              "en": "Break open the centre with d4 to bring the dark-squared bishop into the attack."
+            }
+          }
+        },
+        {
+          "id": "italian-fritz-nd4",
+          "name": {
+            "az": "Two Knights Defence: Fritz Variation (5...Nd4)",
+            "en": "Two Knights Defence: Fritz Variation (5...Nd4)"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5", "d5", "exd5", "Nd4", "c3", "b5", "Bf1", "Nxd5", "Ne4", "Qh4", "Ng3"],
+          "notes": {
+            "10": {
+              "az": "5...Nd4-ə qarşı c3 oynayıb d4 atını qovursan; d6+ dərhal gəlmir, amma c3 möhkəmdir.",
+              "en": "Challenge the intruding d4 knight immediately with c3."
+            },
+            "12": {
+              "az": "Fili f1-ə çəkirsən ki, ...Nxd5-dən sonra c3xd4 ilə vurmağa hazır olasan.",
+              "en": "Tuck the bishop back to f1 so you avoid losing it on c4."
+            },
+            "14": {
+              "az": "Atı mərkəzi e4 xanasına çəkib c5 və ya g3 manevrinə hazırlaşırsan.",
+              "en": "Centralise the knight on e4 instead of opening lines prematurely."
+            },
+            "16": {
+              "az": "Ng3 ilə vəzirin h4-dəki təhdidlərini bağlayır və c4/d4 üçün hazırlaşırsan.",
+              "en": "Drop the knight to g3 to shield the kingside and consolidate."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "punishing-mistakes",
+      "title": {
+        "az": "Rəqib Səhvlərini Cəzalandırmaq",
+        "en": "Punishing Black's Mistakes"
+      },
+      "lines": [
+        {
+          "id": "italian-blackburne-refute",
+          "name": {
+            "az": "Italian Game: Refuting 3...Nd4?!",
+            "en": "Italian Game: Refuting 3...Nd4?!"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nd4", "Nxd4", "exd4", "O-O", "Bc5", "Bxf7+", "Kxf7", "Qh5+"],
+          "isTrap": true,
+          "notes": {
+            "6": {
+              "az": "4.Nxe5?? Qg5 tələsinə düşmə! Əvəzinə d4 atını vurub rəqibin vaxt itkisini cəzalandır.",
+              "en": "Avoid the 4.Nxe5?? Qg5 trap! Simply trade on d4 and keep your lead."
+            },
+            "8": {
+              "az": "Tələsmədən Castling edərək şahını qoruyursan.",
+              "en": "Castle immediately for safety and prepare kingside tactics."
+            },
+            "10": {
+              "az": "Qaralar 5...Bc5?! oynasa, Bxf7+ zərbəsi ilə f7-ni dağıdırsan!",
+              "en": "If Black plays 5...Bc5?!, strike with Bxf7+!"
+            },
+            "12": {
+              "az": "Qh5+ Check + c5 filinə Fork — Ağlar fiquru geri alır və əlavə piyada ilə hücumda qalır.",
+              "en": "Qh5+ gives Check and forks the undefended bishop on c5."
+            }
+          }
+        },
+        {
+          "id": "italian-punish-h6",
+          "name": {
+            "az": "Italian Game: Punishing 3...h6?!",
+            "en": "Italian Game: Punishing 3...h6?!"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "h6", "d4", "exd4", "Nxd4", "Bc5", "Bxf7+", "Kxf7", "Qh5+", "g6", "Qxc5"],
+          "isTrap": true,
+          "notes": {
+            "6": {
+              "az": "Qaralar 3...h6?! ilə ləngiyəndə dərhal d4 oynayıb mərkəzi açırsan.",
+              "en": "Black wasted time with 3...h6?!—punish it immediately by opening the centre with d4."
+            },
+            "8": {
+              "az": "Atı mərkəzi d4 xanasında yerləşdirirsən.",
+              "en": "Centralise your knight on d4."
+            },
+            "10": {
+              "az": "5...Bc5?? səhvinə qarşı Bxf7+ zərbəsi! Şah vurmağa məcbur qalır.",
+              "en": "Punish 5...Bc5?? with Bxf7+! The Black king is forced to capture."
+            },
+            "12": {
+              "az": "Qh5+ Check + c5 filinə Fork! Piyadanı udur və qara şahın Castling hüququnu alırsan.",
+              "en": "Qh5+ delivers Check and forks the c5 bishop, winning a clean pawn and ruining Castling."
+            }
+          }
+        },
+        {
+          "id": "italian-punish-traxler",
+          "name": {
+            "az": "Traxler Counterattack: Safe 5.Bxf7+",
+            "en": "Traxler Counterattack: Safe 5.Bxf7+"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5", "Bc5", "Bxf7+", "Ke7", "Bb3", "Rf8", "O-O", "d6", "Nc3"],
+          "isTrap": true,
+          "notes": {
+            "8": {
+              "az": "5.Nxf7 Bxf2+ qarışıqlığına girmə! 5.Bxf7+ ilə təhlükəsiz şəkildə piyada udur və qara şahın Castling hüququnu alırsan.",
+              "en": "Skip the wild 5.Nxf7 Bxf2+ complications; 5.Bxf7+ safely wins a pawn and stops Castling."
+            },
+            "10": {
+              "az": "Fili təhlükəsiz b3 xanasına çəkib f7 xəttindən çıxırsan.",
+              "en": "Retreat the bishop to b3, staying active on the a2–g8 diagonal."
+            },
+            "12": {
+              "az": "Castling edərək şahını tam təhlükəsizliyə çıxarırsan.",
+              "en": "Castle kingside to neutralize Black's attack completely."
+            },
+            "14": {
+              "az": "Nc3 ilə inkişafı tamamlayırsan; bir piyada artıq və tam təhlükəsiz mövqen var.",
+              "en": "Develop the knight to c3—you are a clean pawn up with a safe king."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

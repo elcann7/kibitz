@@ -1,0 +1,280 @@
+{
+  "id": "qgd-black",
+  "title": {
+    "az": "Qaralarla Queen's Gambit Declined",
+    "en": "Queen's Gambit Declined for Black"
+  },
+  "description": {
+    "az": "1.d4 d5 2.c4 e6 əsas quruluşu, Exchange Variation, London System və Colle System-ə qarşı etibarlı müdafiə.",
+    "en": "1.d4 d5 2.c4 e6 basic QGD setup, Exchange Variation, and solid plans vs the London System and Colle System."
+  },
+  "side": "b",
+  "chapters": [
+    {
+      "id": "qgd-setup",
+      "title": {
+        "az": "Queen's Gambit Declined: Əsas Quruluş",
+        "en": "Queen's Gambit Declined: Basic Setup"
+      },
+      "lines": [
+        {
+          "id": "qgd-orthodox-main",
+          "name": {
+            "az": "Queen's Gambit Declined: Orthodox Setup",
+            "en": "Queen's Gambit Declined: Orthodox Setup"
+          },
+          "moves": ["d4", "d5", "c4", "e6", "Nc3", "Nf6", "Bg5", "Be7", "e3", "O-O", "Nf3", "Nbd7", "Rc1", "c6", "Bd3", "dxc4", "Bxc4", "Nd5"],
+          "notes": {
+            "3": {
+              "az": "...e6 ilə d5 piyadasını möhkəm saxlayır və f8 filinin yolunu açırsan.",
+              "en": "Support d5 with ...e6 while opening the diagonal for the dark-squared bishop."
+            },
+            "7": {
+              "az": "...Be7 ilə f6 atındakı Pin-i açır və Castling-ə hazırlaşırsan.",
+              "en": "Break the Pin on the f6 knight with ...Be7 and prepare Castling."
+            },
+            "11": {
+              "az": "Atı d7-yə inkişaf etdir; c6 xanasını ...c6 piyadası üçün boş saxla.",
+              "en": "Develop the knight to d7 so the c-pawn remains free to advance to c6."
+            },
+            "13": {
+              "az": "...c6 gedişi d5-i daş kimi bərkidir və ...dxc4 + ...Nd5 ideyasını hazırlayır.",
+              "en": "Reinforce d5 with ...c6, completing the solid QGD pyramid."
+            },
+            "17": {
+              "az": "...Nd5! Fiqurları dəyişib sıx mövqeni boşaldırsan.",
+              "en": "Jump into d5 to trade pieces and free your position."
+            }
+          }
+        },
+        {
+          "id": "qgd-vs-bf4",
+          "name": {
+            "az": "Queen's Gambit Declined: vs 5.Bf4",
+            "en": "Queen's Gambit Declined: vs 5.Bf4"
+          },
+          "moves": ["d4", "d5", "c4", "e6", "Nf3", "Nf6", "Nc3", "Be7", "Bf4", "O-O", "e3", "Nbd7", "c5", "c6", "Bd3", "b6"],
+          "notes": {
+            "5": {
+              "az": "...Nf6 ilə d5-i qoruyur və e4 xanasını nəzarətdə saxlayırsan.",
+              "en": "Develop ...Nf6 to guard d5 and control the e4 square."
+            },
+            "9": {
+              "az": "Tələsmədən Castling edib şahı təhlükəsizliyə çıxarırsan.",
+              "en": "Castle kingside to secure your king before expanding."
+            },
+            "13": {
+              "az": "Ağlar c5 ilə məkanı bağladıqda ...c6 + ...b6 ilə zənciri dağıtmağa hazırlaşırsan.",
+              "en": "Meet White's c5 push with ...c6, preparing the ...b6 pawn break."
+            },
+            "15": {
+              "az": "...b6 ilə Ağların c5 piyada zəncirinə hücum edib c8 filini oyuna qoşursan.",
+              "en": "Challenge the c5 pawn with ...b6 and open lines for your queenside pieces."
+            }
+          }
+        },
+        {
+          "id": "qgd-tartakower-idea",
+          "name": {
+            "az": "Queen's Gambit Declined: ...h6 & ...b6 Plan",
+            "en": "Queen's Gambit Declined: ...h6 & ...b6 Plan"
+          },
+          "moves": ["d4", "d5", "c4", "e6", "Nc3", "Nf6", "Nf3", "Be7", "Bg5", "h6", "Bh4", "O-O", "e3", "b6", "Bd3", "Bb7"],
+          "notes": {
+            "9": {
+              "az": "...h6 ilə filin niyyətini yoxlayır və gələcəkdə şah üçün hava yaradırsan.",
+              "en": "Question the g5 bishop with ...h6 and create luft for your king."
+            },
+            "13": {
+              "az": "...b6 gedişi c8 filini b7 uzun diaqonalına çıxarmaq üçün yol açır.",
+              "en": "Prepare to fianchetto the problem c8 bishop to b7."
+            },
+            "15": {
+              "az": "...Bb7 ilə fil mərkəzi e4 və d5 xanalarına nəzarət edir.",
+              "en": "Place the bishop on b7, aiming right across the central dark squares."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "qgd-exchange",
+      "title": {
+        "az": "Exchange Variation",
+        "en": "Exchange Variation"
+      },
+      "lines": [
+        {
+          "id": "qgd-exchange-main",
+          "name": {
+            "az": "Queen's Gambit Declined: Exchange Variation",
+            "en": "Queen's Gambit Declined: Exchange Variation"
+          },
+          "moves": ["d4", "d5", "c4", "e6", "Nc3", "Nf6", "cxd5", "exd5", "Bg5", "c6", "e3", "Be7", "Bd3", "Nbd7", "Qc2", "O-O"],
+          "notes": {
+            "7": {
+              "az": "Həmişə ...exd5 ilə vur! Bu c8 filinin yolunu açır və möhkəm mərkəz saxlayır.",
+              "en": "Always recapture ...exd5 to free the c8 bishop and keep a solid pawn centre."
+            },
+            "9": {
+              "az": "...c6 ilə d5 piyadasını bərkidir və ...b5 hücumuna qarşı dayaq yaradırsan.",
+              "en": "Fortify d5 with ...c6 to blunt White's queenside pressure."
+            },
+            "11": {
+              "az": "...Be7 ilə Pin-i açır və ...Nf8–Ne6/Ng6 və ya ...Nh5 planına hazırlaşırsan.",
+              "en": "Unpin the knight with ...Be7 and prepare Castling."
+            },
+            "13": {
+              "az": "...Nbd7 ilə inkişafı tamamlayır və f6 atını dəstəkləyirsən.",
+              "en": "Develop the knight to d7, keeping the c-pawn and bishop path clear."
+            }
+          }
+        },
+        {
+          "id": "qgd-exchange-nh5",
+          "name": {
+            "az": "QGD Exchange: Trading Dark-Squared Bishops",
+            "en": "QGD Exchange: Trading Dark-Squared Bishops"
+          },
+          "moves": ["d4", "d5", "c4", "e6", "Nc3", "Nf6", "cxd5", "exd5", "Bg5", "Be7", "e3", "c6", "Bd3", "Nbd7", "Nge2", "Nh5", "Bxe7", "Qxe7"],
+          "notes": {
+            "7": {
+              "az": "...exd5 c8 filini oyuna buraxır.",
+              "en": "Recapture with the e-pawn to open the diagonal for your light-squared bishop."
+            },
+            "11": {
+              "az": "...c6 mərkəzi saxlayır; indi d5 daş kimidir.",
+              "en": "Solidify d5 with ...c6."
+            },
+            "15": {
+              "az": "...Nh5! Qara xanalı filləri dəyişməyi təklif edib ...g6 + ...Ng7 ilə c8 filini azad edirsən.",
+              "en": "Play ...Nh5 to trade off the dark-squared bishops and relieve your cramped position."
+            },
+            "17": {
+              "az": "Vəzirlə vuraraq e xəttinə nəzarət edir və ...Nb6/...Nf6 manevrinə keçirsən.",
+              "en": "Recapture with the queen, connecting rooks and preparing ...Nf6 or ...Nb6."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "vs-london",
+      "title": {
+        "az": "London System-ə Qarşı",
+        "en": "vs London System"
+      },
+      "lines": [
+        {
+          "id": "qgd-vs-london-c5",
+          "name": {
+            "az": "London System: ...c5 & ...Nc6 Setup",
+            "en": "London System: ...c5 & ...Nc6 Setup"
+          },
+          "moves": ["d4", "d5", "Bf4", "Nf6", "e3", "c5", "c3", "Nc6", "Nd2", "e6", "Ngf3", "Bd6", "Bg3", "O-O", "Bd3", "b6"],
+          "notes": {
+            "3": {
+              "az": "London System-ə qarşı ...Nf6 ilə dərhal e4 xanasına nəzarət et.",
+              "en": "Develop ...Nf6 immediately to control e4 against the London System."
+            },
+            "5": {
+              "az": "...c5 ilə d4 piyadasına basqı edir və b6 vəzir xəttini açırsan.",
+              "en": "Challenge the d4 pawn right away with ...c5."
+            },
+            "11": {
+              "az": "...Bd6! Ağların güclü f4 filini dəyişməyə və ya geri çəkməyə məcbur edirsən.",
+              "en": "Challenge White's prized London bishop with ...Bd6."
+            },
+            "15": {
+              "az": "...b6 ilə ...Bb7 hazırlayır və bərabər aktiv oyun qurursan.",
+              "en": "Play ...b6 to prepare ...Bb7 and finish queenside development."
+            }
+          }
+        },
+        {
+          "id": "qgd-vs-london-qb6",
+          "name": {
+            "az": "London System: Early ...Qb6 Pressure",
+            "en": "London System: Early ...Qb6 Pressure"
+          },
+          "moves": ["d4", "d5", "Bf4", "Nf6", "e3", "c5", "c3", "Nc6", "Nf3", "Qb6", "Qb3", "c4", "Qc2", "Bf5", "Qc1", "e6"],
+          "notes": {
+            "5": {
+              "az": "...c5 mərkəzdə d4-ə qarşı əks-oyun yaradır.",
+              "en": "Strike at d4 with ...c5 before White builds a fortress."
+            },
+            "9": {
+              "az": "Ağ fil c1-dən çıxdığı üçün b2 piyadası zəifdir — ...Qb6 ilə ona hücum et!",
+              "en": "White's bishop left c1, leaving b2 vulnerable—target it immediately with ...Qb6."
+            },
+            "11": {
+              "az": "...c4 ilə vəzir cinahında məkan qazanır və b2-də təzyiqi saxlayırsan.",
+              "en": "Push ...c4 to gain queenside space and drive the White queen back."
+            },
+            "13": {
+              "az": "...Bf5! Fili d6-dan əvvəl aktiv çıxarıb Tempo qazanırsan.",
+              "en": "Develop the light-squared bishop actively to f5 with Tempo on the queen."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "vs-colle",
+      "title": {
+        "az": "Colle System-ə Qarşı",
+        "en": "vs Colle System"
+      },
+      "lines": [
+        {
+          "id": "qgd-vs-colle-main",
+          "name": {
+            "az": "Colle System: Balanced ...c5 Setup",
+            "en": "Colle System: Balanced ...c5 Setup"
+          },
+          "moves": ["d4", "d5", "Nf3", "Nf6", "e3", "e6", "Bd3", "c5", "c3", "Nc6", "O-O", "Bd6", "Nbd2", "O-O", "dxc5", "Bxc5"],
+          "notes": {
+            "7": {
+              "az": "...c5 ilə Colle System-in d4 mərkəzinə qarşı çıxırsan.",
+              "en": "Challenge White's d4 pawn immediately with ...c5."
+            },
+            "9": {
+              "az": "...Nc6 d4 xanasını daha da sıxır.",
+              "en": "Add pressure against d4 with ...Nc6."
+            },
+            "11": {
+              "az": "...Bd6 ilə e5 xanasını nəzarətdə saxlayır və Ağların e4 planını çətinləşdirirsən.",
+              "en": "Place the bishop on d6 to fight for the key e5 square."
+            },
+            "15": {
+              "az": "...Bxc5 ilə inkişafı rahatlaşdırır və bərabər oyun alırsan.",
+              "en": "Recapture smoothly with the bishop, enjoying active piece play."
+            }
+          }
+        },
+        {
+          "id": "qgd-vs-colle-zukertort",
+          "name": {
+            "az": "Colle-Zukertort: Blocking the Diagonal",
+            "en": "Colle-Zukertort: Blocking the Diagonal"
+          },
+          "moves": ["d4", "d5", "Nf3", "Nf6", "e3", "e6", "Bd3", "c5", "b3", "Nc6", "Bb2", "Bd6", "O-O", "O-O", "Nbd2", "b6"],
+          "notes": {
+            "7": {
+              "az": "...c5 ilə mərkəzdə yer tutur və d4-ü gərginlikdə saxlayırsan.",
+              "en": "Play ...c5 to fight for central space."
+            },
+            "11": {
+              "az": "Ağlar b2 filini uzun diaqonala çıxardıqda ...Bd6 ilə mərkəzi nəzarəti tarazlayırsan.",
+              "en": "Develop ...Bd6 to contest the centre and prepare Castling."
+            },
+            "15": {
+              "az": "...b6 ilə ...Bb7 planlayaraq Ağların b2 filini uzun diaqonalda neytrallaşdırırsan.",
+              "en": "Play ...b6 to put your bishop on b7 and neutralize White's b2 bishop."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

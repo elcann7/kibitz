@@ -1,0 +1,358 @@
+{
+  "id": "principles",
+  "title": {
+    "az": "Açılış Prinsipləri",
+    "en": "Opening Principles"
+  },
+  "description": {
+    "az": "Mərkəzə nəzarət, fiqurların inkişafı, erkən Castling, fiqur intizamı və klassik tələlər.",
+    "en": "Control the centre, develop pieces, castle early, keep piece discipline, and learn the classic traps."
+  },
+  "side": "w",
+  "chapters": [
+    {
+      "id": "control-centre",
+      "title": {
+        "az": "Mərkəzə Nəzarət",
+        "en": "Control the Centre"
+      },
+      "lines": [
+        {
+          "id": "principles-centre-classical",
+          "name": {
+            "az": "Open Game: Classical Centre",
+            "en": "Open Game: Classical Centre"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "d4", "exd4", "Nxd4", "Nf6", "Nc3", "Bb4"],
+          "notes": {
+            "0": {
+              "az": "e4 gedişi ilə mərkəzi tutur, d5 və f5 xanalarına nəzarət edir və fil ilə vəzirin yolunu açırsan.",
+              "en": "Claim the centre immediately, control d5 and f5, and open diagonals for your bishop and queen."
+            },
+            "2": {
+              "az": "Atı mərkəzə doğru inkişaf etdirərək e5 piyadasına hücum edirsən.",
+              "en": "Develop the knight toward the centre while attacking the e5 pawn."
+            },
+            "4": {
+              "az": "İkinci mərkəz piyadası ilə d4-ə çıxıb rəqibin e5 piyadasına təzyiqi artırırsan.",
+              "en": "Strike the centre with the d-pawn to challenge e5 and open lines for your pieces."
+            },
+            "6": {
+              "az": "Atı mərkəzi d4 xanasında yerləşdirirsən; burada o, bütün istiqamətlərə təsir edir.",
+              "en": "Centralise the knight on d4, where it radiates influence across the board."
+            },
+            "8": {
+              "az": "e4 piyadasını qoruyur və ikinci atı da mərkəzə qoşursan.",
+              "en": "Defend the e4 pawn while developing your second knight toward the centre."
+            }
+          }
+        },
+        {
+          "id": "principles-centre-pawn-duo",
+          "name": {
+            "az": "Italian Game: c3 & d4 Centre",
+            "en": "Italian Game: c3 & d4 Centre"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "c3", "Nf6", "d4", "exd4", "cxd4", "Bb4+"],
+          "notes": {
+            "4": {
+              "az": "Fili c4-ə çıxararaq zəif f7 xanasına nişan alırsan.",
+              "en": "Develop the bishop to c4, aiming directly at Black's vulnerable f7 square."
+            },
+            "6": {
+              "az": "c3 gedişi növbəti gedişdə d4-ü dəstəkləyib güclü piyada mərkəzi qurmağa hazırlaşır.",
+              "en": "Prepare the d4 push so you can recapture with a pawn and keep two pawns in the centre."
+            },
+            "8": {
+              "az": "d4 irəliləyişi ilə c5 filinə Tempo ilə hücum edib mərkəzi açırsan.",
+              "en": "Push d4 with Tempo against the c5 bishop and seize central space."
+            },
+            "10": {
+              "az": "cxd4 ilə cüt mərkəz piyadası (e4 və d4) qurub f3 atının arxasında yer qazanırsan.",
+              "en": "Recapture with the c-pawn to form an ideal e4+d4 pawn duo."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "develop-pieces",
+      "title": {
+        "az": "Fiqurları İnkişaf Etdir",
+        "en": "Develop Pieces"
+      },
+      "lines": [
+        {
+          "id": "principles-develop-knights-bishops",
+          "name": {
+            "az": "Four Knights Game",
+            "en": "Four Knights Game"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Nc3", "Nf6", "Bb5", "Bb4", "O-O", "O-O", "d3", "d6"],
+          "notes": {
+            "2": {
+              "az": "Əvvəlcə atları çıxar: atların gedəcəyi ən yaxşı xana (f3/c3) əvvəldən bəllidir.",
+              "en": "Develop knights before bishops—their best squares (f3 and c3) are clear right away."
+            },
+            "4": {
+              "az": "İkinci atı c3-ə gətirərək d5 və e4 xanalarına nəzarəti gücləndirirsən.",
+              "en": "Bring the second knight to c3 to reinforce e4 and control d5."
+            },
+            "6": {
+              "az": "Fili b5-ə çıxararaq c6 atına Pin təzyiqi yaradırsan.",
+              "en": "Develop the bishop to b5, creating a Pin on the c6 knight."
+            },
+            "10": {
+              "az": "e4-ü möhkəmləndirir və c1 filinin yolunu açırsan.",
+              "en": "Solidify e4 and open the diagonal for your dark-squared bishop."
+            }
+          }
+        },
+        {
+          "id": "principles-develop-active",
+          "name": {
+            "az": "Philidor Defence: Rapid Development",
+            "en": "Philidor Defence: Rapid Development"
+          },
+          "moves": ["e4", "e5", "Nf3", "d6", "d4", "exd4", "Nxd4", "Nf6", "Nc3", "Be7", "Bf4", "O-O"],
+          "notes": {
+            "4": {
+              "az": "Rəqib passiv d6 oynadığı üçün dərhal d4 ilə mərkəzdə üstünlük qazanırsan.",
+              "en": "Strike the centre immediately with d4 against Black's passive d6."
+            },
+            "6": {
+              "az": "Atı mərkəzə gətirirsən; qara fiqurlar hələ inkişaf etməyib.",
+              "en": "Centralise the knight while Black's pieces remain behind."
+            },
+            "8": {
+              "az": "c3 atı e4-ü qoruyur və aktiv oyuna qoşulur.",
+              "en": "Develop the c3 knight to defend e4 and add central control."
+            },
+            "10": {
+              "az": "c1 filini f4-ə aktiv çıxarırsan və növbəti gedişdə Qd2 + O-O-O və ya Be2 planlayırsan.",
+              "en": "Place the bishop actively on f4, preparing Qd2 and Castling."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "castle-early",
+      "title": {
+        "az": "Erkən Castling Et",
+        "en": "Castle Early"
+      },
+      "lines": [
+        {
+          "id": "principles-castle-safety",
+          "name": {
+            "az": "Italian Game: Early Castling",
+            "en": "Italian Game: Early Castling"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "O-O", "Nf6", "d3", "d6", "Re1", "O-O"],
+          "notes": {
+            "4": {
+              "az": "Fili c4-ə gətirərək şah cinahında Castling üçün yolu açırsan.",
+              "en": "Develop the bishop to c4, clearing the path for kingside Castling."
+            },
+            "6": {
+              "az": "Hücuma başlamazdan əvvəl şahı təhlükəsiz g1 xanasına aparır və topu oyuna qoşursan.",
+              "en": "Get your king to safety first and activate your rook with Castling."
+            },
+            "8": {
+              "az": "e4 piyadasını qoruyur və digər filin inkişaf xəttini açırsan.",
+              "en": "Protect the e4 pawn and open the diagonal for the c1 bishop."
+            },
+            "10": {
+              "az": "Topu yarı-açıq e xəttinə gətirərək e4-ü dəstəkləyir və mərkəzə təzyiq edirsən.",
+              "en": "Bring the rook to the e-file to back up e4 and prepare central action."
+            }
+          }
+        },
+        {
+          "id": "principles-castle-punish-delay",
+          "name": {
+            "az": "Philidor Defence: Attacking f7",
+            "en": "Philidor Defence: Attacking f7"
+          },
+          "moves": ["e4", "e5", "Nf3", "d6", "d4", "Bg4", "dxe5", "Bxf3", "Qxf3", "dxe5", "Bc4", "Nf6", "Qb3"],
+          "isTrap": true,
+          "notes": {
+            "4": {
+              "az": "Rəqib şah cinahını inkişaf etdirmədən g4 oynadıqda mərkəzi d4 ilə açırsan.",
+              "en": "Open the centre with d4 when Black neglects kingside development."
+            },
+            "6": {
+              "az": "e5-i vurub rəqibin strukturunu və təhlükəli xətləri açırsan.",
+              "en": "Capture on e5 to open lines against Black's uncastled king."
+            },
+            "10": {
+              "az": "c4 fili f7-yə yönəlir; qara şah hələ Castling etmədiyi üçün bu çox təhlükəlidir.",
+              "en": "Target f7 with the bishop while Black's king is still stuck in the centre."
+            },
+            "12": {
+              "az": "Qb3 həm f7-yə, həm də b7 piyadasına ikili hücum (Fork tipli təzyiq) yaradır.",
+              "en": "Qb3 creates a double attack on f7 and the undefended b7 pawn."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "piece-discipline",
+      "title": {
+        "az": "Fiquru İki Dəfə Oynama / Erkən Vəzir",
+        "en": "Don't Move Twice / Early Queen"
+      },
+      "lines": [
+        {
+          "id": "principles-punish-early-queen",
+          "name": {
+            "az": "Scandinavian Defence: Punish Early Queen",
+            "en": "Scandinavian Defence: Punish Early Queen"
+          },
+          "moves": ["e4", "d5", "exd5", "Qxd5", "Nc3", "Qa5", "d4", "Nf6", "Nf3", "c6", "Bc4", "Bf5"],
+          "notes": {
+            "2": {
+              "az": "d5 piyadasını vuraraq rəqibi vəziri erkən oyuna çıxarmağa məcbur edirsən.",
+              "en": "Capture on d5 so Black has to bring the queen out too early."
+            },
+            "4": {
+              "az": "Atı inkişaf etdirərək vəzirə hücum edirsən — pulsuz Tempo qazanırsan!",
+              "en": "Develop the knight with Tempo by attacking the exposed queen."
+            },
+            "6": {
+              "az": "Vəzir qaçmaq məcburiyyətində qalanda sən d4 ilə mərkəzi tam ələ keçirirsən.",
+              "en": "Claim the full centre with d4 while Black wastes time moving the queen again."
+            },
+            "10": {
+              "az": "Fili aktiv c4 xanasına çıxarırsan; artıq 3 fiqurun oyundadır.",
+              "en": "Develop the bishop to c4—you already lead comfortably in development."
+            }
+          }
+        },
+        {
+          "id": "principles-dont-move-twice",
+          "name": {
+            "az": "Italian Game: Punishing 3...Nd4?!",
+            "en": "Italian Game: Punishing 3...Nd4?!"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nd4", "Nxd4", "exd4", "O-O", "d6", "c3", "dxc3", "Nxc3"],
+          "isTrap": true,
+          "notes": {
+            "6": {
+              "az": "Qara c6 atını ikinci dəfə oynadı; sən onu vurub rəqibin vaxt itkisini cəzalandırırsan.",
+              "en": "Black moved the c6 knight twice; trade it off and take the initiative."
+            },
+            "8": {
+              "az": "Tələsmədən Castling edirsən — e xətti qara şaha qarşı açılmağa hazırdır.",
+              "en": "Castle immediately to prepare rook pressure down the open e-file."
+            },
+            "10": {
+              "az": "d4 piyadasına hücum edərək piyada mərkəzini dağıtmağa başlayırsan.",
+              "en": "Challenge the advanced d4 pawn to undermine Black's central wedge."
+            },
+            "12": {
+              "az": "Atı c3-ə inkişaf etdirərək vurursan; Ağların inkişaf üstünlüyü böyükdür.",
+              "en": "Recapture with development—White has a huge lead in active pieces."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "classic-traps",
+      "title": {
+        "az": "Bilməli Olduğun Klassik Tələlər",
+        "en": "Classic Traps to Know"
+      },
+      "lines": [
+        {
+          "id": "principles-scholars-mate-defence",
+          "name": {
+            "az": "Wayward Queen Attack: Scholar's Mate Defence",
+            "en": "Wayward Queen Attack: Scholar's Mate Defence"
+          },
+          "moves": ["e4", "e5", "Bc4", "Nc6", "Qh5", "g6", "Qf3", "Nf6", "Ne2", "Bg7", "d3", "O-O"],
+          "isTrap": true,
+          "notes": {
+            "4": {
+              "az": "Scholar's Mate cəhdi: vəzir və fil birlikdə f7-də Mate təhdid edir, amma ...Nf6?? əvəzinə ...g6 bunu asanca dayandırır.",
+              "en": "The Scholar's Mate threat on f7 looks scary, but ...g6 blocks the queen cleanly."
+            },
+            "6": {
+              "az": "Ağlar Qf3 ilə yenə f7-ni hədəfləyir, lakin Qaralar ...Nf6 ilə həm f7-ni qoruyur, həm inkişaf edir.",
+              "en": "Qf3 renews the f7 threat, which Black easily neutralises with ...Nf6."
+            },
+            "8": {
+              "az": "Vəzir f3 xanası atın yerini tutduğu üçün Ağ at e2-dən inkişaf etməyə məcbur olur.",
+              "en": "Because the queen occupies f3, White's knight must develop to e2 instead."
+            },
+            "10": {
+              "az": "d3 ilə e4-ü qoruyur və c1 filinin yolunu açırsan; oyun bərabər davam edir.",
+              "en": "Defend e4 with d3 and free the c1 bishop for normal development."
+            }
+          }
+        },
+        {
+          "id": "principles-legals-mate",
+          "name": {
+            "az": "Legal's Mate",
+            "en": "Legal's Mate"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "d6", "Nc3", "Bg4", "h3", "Bh5", "Nxe5", "Bxd1", "Bxf7+", "Ke7", "Nd5#"],
+          "isTrap": true,
+          "notes": {
+            "8": {
+              "az": "Filə sual verirsən; Qaralar f3-ü vurmaq əvəzinə Pin-i saxlamaq üçün ...Bh5 çəkiləndə tələyə düşür.",
+              "en": "Question the pinning bishop; if Black retreats ...Bh5 instead of trading, a tactic appears."
+            },
+            "10": {
+              "az": "e5 piyadasını vuraraq vəziri feda edirsən — rəqib vəziri alsa, Mate qaçılmazdır!",
+              "en": "Take on e5 and sacrifice the queen—capturing it walks into a forced Mate!"
+            },
+            "12": {
+              "az": "Bxf7+ Check ilə qara şahı yeganə xana olan e7-yə məcbur edirsən.",
+              "en": "Bxf7+ delivers Check and forces the Black king to e7."
+            },
+            "14": {
+              "az": "Nd5# Mate! İki at və bir fil mərkəzdəki şahı tam mühasirəyə alır.",
+              "en": "Nd5# is Mate! The knights and bishop coordinate to trap the king."
+            }
+          }
+        },
+        {
+          "id": "principles-fried-liver",
+          "name": {
+            "az": "Fried Liver Attack",
+            "en": "Fried Liver Attack"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5", "d5", "exd5", "Nxd5", "Nxf7", "Kxf7", "Qf3+", "Ke6", "Nc3", "Nce7", "d4"],
+          "isTrap": true,
+          "notes": {
+            "6": {
+              "az": "Ng5 ilə c4 filini dəstəkləyib zəif f7 xanasına ikili hücum edirsən.",
+              "en": "Ng5 teams up with the c4 bishop to attack f7 twice."
+            },
+            "10": {
+              "az": "Qaralar 5...Nxd5?! səhvindən sonra Nxf7 feda zərbəsi ilə şahı mərkəzə çəkirsən.",
+              "en": "After Black's error 5...Nxd5?!, sacrifice the knight on f7 to drag the king out."
+            },
+            "12": {
+              "az": "Qf3+ Check ilə eyni anda d5-dəki bağlanmış ata (Pin) təzyiq edirsən.",
+              "en": "Qf3+ gives Check and piles pressure onto the pinned knight on d5."
+            },
+            "14": {
+              "az": "Nc3 ilə d5 atına daha bir hücum əlavə edirsən; qara şah təhlükədədir.",
+              "en": "Add another attacker to the pinned d5 knight while Black's king is exposed."
+            },
+            "16": {
+              "az": "d4 ilə mərkəzi açır və bütün fiqurları açıq qara şaha qarşı hücuma qoşursan.",
+              "en": "Open the centre with d4 to bring the c1 bishop and rook into the attack."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
