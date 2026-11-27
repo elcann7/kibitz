@@ -1,0 +1,171 @@
+{
+ "source": "Lichess puzzle database (CC0), https://database.lichess.org/#puzzles",
+ "format": "fen = before opponent move; moves[0] = opponent move, then solver",
+ "buckets": [
+  {
+   "from": 400,
+   "to": 499,
+   "count": 907,
+   "file": "400.json"
+  },
+  {
+   "from": 500,
+   "to": 599,
+   "count": 2700,
+   "file": "500.json"
+  },
+  {
+   "from": 600,
+   "to": 699,
+   "count": 2700,
+   "file": "600.json"
+  },
+  {
+   "from": 700,
+   "to": 799,
+   "count": 2700,
+   "file": "700.json"
+  },
+  {
+   "from": 800,
+   "to": 899,
+   "count": 2700,
+   "file": "800.json"
+  },
+  {
+   "from": 900,
+   "to": 999,
+   "count": 2700,
+   "file": "900.json"
+  },
+  {
+   "from": 1000,
+   "to": 1099,
+   "count": 2700,
+   "file": "1000.json"
+  },
+  {
+   "from": 1100,
+   "to": 1199,
+   "count": 2700,
+   "file": "1100.json"
+  },
+  {
+   "from": 1200,
+   "to": 1299,
+   "count": 2700,
+   "file": "1200.json"
+  },
+  {
+   "from": 1300,
+   "to": 1399,
+   "count": 2700,
+   "file": "1300.json"
+  },
+  {
+   "from": 1400,
+   "to": 1499,
+   "count": 2700,
+   "file": "1400.json"
+  },
+  {
+   "from": 1500,
+   "to": 1599,
+   "count": 2700,
+   "file": "1500.json"
+  },
+  {
+   "from": 1600,
+   "to": 1699,
+   "count": 2700,
+   "file": "1600.json"
+  },
+  {
+   "from": 1700,
+   "to": 1799,
+   "count": 2700,
+   "file": "1700.json"
+  },
+  {
+   "from": 1800,
+   "to": 1899,
+   "count": 2700,
+   "file": "1800.json"
+  }
+ ],
+ "themes": {
+  "short": 20399,
+  "endgame": 18845,
+  "middlegame": 17474,
+  "mate": 16096,
+  "crushing": 12642,
+  "advantage": 9709,
+  "long": 8397,
+  "oneMove": 8151,
+  "mateIn1": 8145,
+  "mateIn2": 6111,
+  "fork": 5677,
+  "master": 5563,
+  "kingsideAttack": 4090,
+  "sacrifice": 2733,
+  "opening": 2388,
+  "pin": 2149,
+  "hangingPiece": 2113,
+  "discoveredAttack": 2085,
+  "advancedPawn": 2030,
+  "rookEndgame": 1934,
+  "mateIn3": 1604,
+  "deflection": 1549,
+  "veryLong": 1503,
+  "backRankMate": 1491,
+  "attraction": 1383,
+  "defensiveMove": 1143,
+  "skewer": 1139,
+  "exposedKing": 939,
+  "pawnEndgame": 923,
+  "promotion": 892,
+  "discoveredCheck": 728,
+  "quietMove": 725,
+  "queensideAttack": 687,
+  "pillsburysMate": 552,
+  "attackingF2F7": 530,
+  "masterVsMaster": 514,
+  "operaMate": 512,
+  "queenEndgame": 461,
+  "bishopEndgame": 436,
+  "trappedPiece": 425,
+  "intermezzo": 419,
+  "clearance": 373,
+  "queenRookEndgame": 339,
+  "doubleCheck": 283,
+  "smotheredMate": 256,
+  "capturingDefender": 248,
+  "knightEndgame": 230,
+  "zugzwang": 226,
+  "anastasiaMate": 207,
+  "epauletteMate": 198,
+  "mateIn4": 197,
+  "arabianMate": 188,
+  "xRayAttack": 175,
+  "interference": 133,
+  "hookMate": 97,
+  "doubleBishopMate": 82,
+  "bodenMate": 78,
+  "cornerMate": 77,
+  "swallowstailMate": 75,
+  "triangleMate": 72,
+  "blindSwineMate": 64,
+  "morphysMate": 55,
+  "killBoxMate": 53,
+  "superGM": 51,
+  "dovetailMate": 50,
+  "mateIn5": 39,
+  "enPassant": 32,
+  "collinearMove": 30,
+  "vukovicMate": 24,
+  "balestraMate": 16,
+  "underPromotion": 7,
+  "castling": 5,
+  "equality": 3
+ }
+}
