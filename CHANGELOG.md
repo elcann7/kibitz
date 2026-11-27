@@ -1,5 +1,21 @@
 # Changelog
 
+## Phases 3 & 4 — Puzzles + Openings + SM-2 SRS (2026-11-27)
+
+### Built
+- **Glicko-2 Puzzle Rating (`src/training/glicko2.ts`):** Implemented full Mark Glickman Glicko-2 rating updates (start 600, RD 350, volatility 0.06; single-puzzle updates against puzzle rating with opponent RD 75; half rating gain on hinted solves) with unit tests in `src/training/glicko2.test.ts`. Persisted `puzzleVol` alongside `puzzleRating` and `puzzleRd` in `SettingsRecord`.
+- **Shared SM-2 SRS Scheduler (`src/training/srs.ts`):** Implemented SM-2 spaced repetition (ease 2.5, intervals 10 min → 1 d → 3 d → `interval * ease`, wrong answer resets to 10 min and ease -0.2 floored at 1.3) backed by Dexie `srsCards` for both failed/personal puzzles and learned opening lines, with unit tests in `src/training/srs.test.ts`.
+- **Lichess Puzzle Loader & Human Theme Names (`src/training/puzzles.ts`):** Lazy bucket loading around the user's puzzle rating from `public/puzzles/index.json` and `public/puzzles/{400..1800}.json`, mapping all 73 Lichess theme keys to English chess terms across both AZ and EN.
+- **Personal Mistake Puzzles (`src/training/personalPuzzles.ts`):** Automatically extracts personal puzzles from every analysed game's `mistake`, `blunder`, and `miss` plies (`fenBefore`, forcing 1–3 user-move solution from `PlyInput.before.lines[0].pv`, always odd ply length; case-insensitive username match for chess.com games, both sides for pasted PGNs). Wired into `analyseGame.ts` on completion and backfilled automatically on app load (`App.tsx`), with unit tests in `src/training/personalPuzzles.test.ts`.
+- **Puzzles Screen (`SPEC §6.4`, `src/pages/PuzzlesPage.tsx`, `src/components/Puzzles/PuzzlePlayer.tsx`):** Implemented `Daily` (10 rating-adapted puzzles mixing due personal/SRS puzzles first), `Themes` (grid-free searchable theme list with counts → rating-adapted puzzle stream), and `My mistakes` (due/all filter, Review deep-links, practice queue). Includes animated opponent setup/reply moves, Lichess checkmate acceptance on final move, Hint (piece highlight, half rating gain), Show solution (animated replay + step controls), themes revealed only after completion, sounds, keyboard shortcuts (`H`, `S`, `F`, `Enter`, `←`/`→`), and mobile layout matching Review.
+- **Openings & Courses (`SPEC §6.5`, `src/pages/OpeningsPage.tsx`, `src/pages/OpeningCoursePage.tsx`, `src/components/Openings/`):** Wired all 5 lead-validated opening courses (`principles`, `italian-white`, `e5-black`, `qgd-black`, `gambits-white`) with course list (title, side, line count, learned progress bar, per-course & global due counts), course chapter/line view, **Learn mode** (animated move-by-move playback, Source Serif per-ply AZ/EN notes, upcoming-move arrows, prev/next/auto-play, automatic SRS card creation on completion), and **Drill mode** (Chessable-style interactive repertoire drill with auto-playing opponent moves, wrong-move fail sound + correct-move arrow + required correction, SM-2 interval growth on clean lines and 10 min reset on mistakes, plus `/openings/drill` global due session). Exported `getOpeningDueCount` / `useOpeningDueCount` / `useOpeningsProgress` in `src/training/openingsProgress.ts` for Phase 5's Today screen, with unit tests in `src/training/courses.test.ts`.
+- **i18n (`src/i18n/az.ts`, `src/i18n/en.ts`):** Added complete AZ + EN translations for Puzzles and Openings keeping all chess terms English.
+
+### Known Missing (Planned for Phase 5)
+- Live Today checklist metrics/stats, streak tracking, and chess.com rapid rating goal progress (Phase 5).
+- Progress screen rating chart, phase/motif weakness profile, and weekly focus links (Phase 5).
+- README screenshots and removal of temporary `/dev/board` sandbox (Phase 5).
+
 ## Phase 2 — Games + Engine + Review (2026-11-27)
 
 ### Built

@@ -114,6 +114,14 @@ export interface PuzzleProgressRecord {
   lastResult?: 'solved' | 'failed';
   lastAttemptAt?: number;
   nextDueAt?: number;
+  /** Personal puzzle context metadata. */
+  ply?: number;
+  moveNumber?: number;
+  playedSan?: string;
+  playedUci?: string;
+  classification?: MoveClass;
+  opponentName?: string;
+  createdAt?: number;
 }
 
 export interface SrsCardRecord {
@@ -145,6 +153,7 @@ export interface SettingsRecord {
   autoAnalyse: boolean;
   puzzleRating: number;
   puzzleRd: number;
+  puzzleVol?: number;
   lastSyncAt?: number;
   lastSyncEtag?: string;
   /** Map of chess.com archive URL -> ETag header for conditional GETs. */

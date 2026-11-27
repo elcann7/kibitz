@@ -1,6 +1,7 @@
 import { db } from '../db';
 import { lookupOpeningByFen } from '../data/openings';
 import { parsePgnGame } from '../services/pgn';
+import { syncPersonalPuzzlesForAnalysis } from '../training/personalPuzzles';
 import { gameAccuracy } from './accuracy';
 import { classifyPly, gamePhase } from './classify';
 import { analysisEngine, type StockfishEngine } from './stockfish';
@@ -157,6 +158,13 @@ export async function analyseGame(
       openingName: analysis.openingName,
     });
   });
+
+  // Automatically generate personal mistake puzzles for this analysed game
+  try {
+    await syncPersonalPuzzlesForAnalysis(analysis, game);
+  } catch {
+    // Non-fatal: backfill on load can also regenerate personal puzzles
+  }
 
   options.onProgress?.(100, totalPositions, totalPositions);
   return analysis;

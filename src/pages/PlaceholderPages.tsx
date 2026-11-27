@@ -33,9 +33,9 @@ export function TodayPage() {
 
   const steps: ReadonlyArray<{ labelKey: TranslationKey; phase?: number; to: string }> = [
     { labelKey: 'today.stepReview', to: '/games' },
-    { labelKey: 'today.stepPuzzles', phase: 3, to: '/puzzles' },
-    { labelKey: 'today.stepOpenings', phase: 4, to: '/openings' },
-    { labelKey: 'today.stepMistakes', phase: 3, to: '/puzzles' },
+    { labelKey: 'today.stepPuzzles', to: '/puzzles' },
+    { labelKey: 'today.stepOpenings', to: '/openings' },
+    { labelKey: 'today.stepMistakes', to: '/puzzles?tab=mistakes' },
   ];
 
   return (
@@ -113,16 +113,6 @@ function GenericPlaceholder({ titleKey, subtitleKey, phase, extraMeta }: Generic
         </span>
       </section>
     </div>
-  );
-}
-
-export function PuzzlesPage() {
-  return <GenericPlaceholder titleKey="puzzles.title" subtitleKey="puzzles.subtitle" phase={3} />;
-}
-
-export function OpeningsPage() {
-  return (
-    <GenericPlaceholder titleKey="openings.title" subtitleKey="openings.subtitle" phase={4} />
   );
 }
 

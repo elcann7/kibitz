@@ -79,6 +79,7 @@ export function createDefaultSettings(): SettingsRecord {
     autoAnalyse: true,
     puzzleRating: 600,
     puzzleRd: 350,
+    puzzleVol: 0.06,
   };
 }
 
