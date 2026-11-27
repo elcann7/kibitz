@@ -1,0 +1,181 @@
+import Dexie, { type EntityTable } from 'dexie';
+import type {
+  AnalysisRecord,
+  EvalCacheRecord,
+  GameRecord,
+  OutpostExportBundle,
+  PuzzleProgressRecord,
+  SettingsRecord,
+  SrsCardRecord,
+  ThemeMode,
+} from '../types/models';
+
+export class OutpostDB extends Dexie {
+  games!: EntityTable<GameRecord, 'id'>;
+  analyses!: EntityTable<AnalysisRecord, 'gameId'>;
+  evalCache!: EntityTable<EvalCacheRecord, 'fen'>;
+  puzzleProgress!: EntityTable<PuzzleProgressRecord, 'id'>;
+  srsCards!: EntityTable<SrsCardRecord, 'id'>;
+  settings!: EntityTable<SettingsRecord, 'id'>;
+
+  constructor(name = 'outpost-db') {
+    super(name);
+    this.version(1).stores({
+      games: 'id, endTime, status, timeClass, openingEco, importedAt',
+      analyses: 'gameId, createdAt',
+      evalCache: 'fen, depth, updatedAt',
+      puzzleProgress: 'id, source, gameId, rating, *themes, nextDueAt, lastAttemptAt',
+      srsCards: 'id, kind, refId, courseId, lineId, dueAt',
+      settings: 'id',
+    });
+  }
+}
+
+export const db = new OutpostDB();
+
+export function detectSystemTheme(): ThemeMode {
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  return 'dark';
+}
+
+export function getDefaultThreadCount(): number {
+  if (typeof navigator !== 'undefined' && typeof navigator.hardwareConcurrency === 'number') {
+    return Math.max(1, Math.min(4, Math.floor(navigator.hardwareConcurrency / 2) || 1));
+  }
+  return 2;
+}
+
+export function createDefaultSettings(): SettingsRecord {
+  return {
+    id: 'default',
+    username: '',
+    language: 'az',
+    theme: detectSystemTheme(),
+    themeExplicit: false,
+    boardTheme: 'olive',
+    pieceSet: 'cburnett',
+    soundEnabled: true,
+    soundVolume: 0.4,
+    engineDepth: 16,
+    engineThreads: getDefaultThreadCount(),
+    autoAnalyse: true,
+    puzzleRating: 600,
+    puzzleRd: 350,
+  };
+}
+
+export async function loadSettings(): Promise<SettingsRecord> {
+  const existing = await db.settings.get('default');
+  if (existing) {
+    return {
+      ...createDefaultSettings(),
+      ...existing,
+      id: 'default',
+    };
+  }
+  const defaults = createDefaultSettings();
+  await db.settings.put(defaults);
+  return defaults;
+}
+
+export async function saveSettingsPatch(
+  patch: Partial<Omit<SettingsRecord, 'id'>>,
+): Promise<SettingsRecord> {
+  const current = await loadSettings();
+  const next: SettingsRecord = {
+    ...current,
+    ...patch,
+    id: 'default',
+  };
+  await db.settings.put(next);
+  return next;
+}
+
+export async function clearEvalCache(): Promise<number> {
+  const count = await db.evalCache.count();
+  await db.evalCache.clear();
+  return count;
+}
+
+export async function exportDatabase(): Promise<OutpostExportBundle> {
+  const [games, analyses, evalCache, puzzleProgress, srsCards, settings] = await Promise.all([
+    db.games.toArray(),
+    db.analyses.toArray(),
+    db.evalCache.toArray(),
+    db.puzzleProgress.toArray(),
+    db.srsCards.toArray(),
+    db.settings.toArray(),
+  ]);
+
+  return {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    tables: {
+      games,
+      analyses,
+      evalCache,
+      puzzleProgress,
+      srsCards,
+      settings,
+    },
+  };
+}
+
+function isObjectRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function validateExportBundle(input: unknown): OutpostExportBundle {
+  if (!isObjectRecord(input) || input.version !== 1 || !isObjectRecord(input.tables)) {
+    throw new Error('Invalid Outpost backup format');
+  }
+
+  const tables = input.tables;
+  const requiredKeys = [
+    'games',
+    'analyses',
+    'evalCache',
+    'puzzleProgress',
+    'srsCards',
+    'settings',
+  ] as const;
+
+  for (const key of requiredKeys) {
+    if (!Array.isArray(tables[key])) {
+      throw new Error(`Invalid backup: missing table "${key}"`);
+    }
+  }
+
+  return input as unknown as OutpostExportBundle;
+}
+
+export async function importDatabase(raw: unknown): Promise<void> {
+  const bundle = validateExportBundle(raw);
+  await db.transaction(
+    'rw',
+    [db.games, db.analyses, db.evalCache, db.puzzleProgress, db.srsCards, db.settings],
+    async () => {
+      await Promise.all([
+        db.games.clear(),
+        db.analyses.clear(),
+        db.evalCache.clear(),
+        db.puzzleProgress.clear(),
+        db.srsCards.clear(),
+        db.settings.clear(),
+      ]);
+
+      if (bundle.tables.games.length > 0) await db.games.bulkPut(bundle.tables.games);
+      if (bundle.tables.analyses.length > 0) await db.analyses.bulkPut(bundle.tables.analyses);
+      if (bundle.tables.evalCache.length > 0) await db.evalCache.bulkPut(bundle.tables.evalCache);
+      if (bundle.tables.puzzleProgress.length > 0) {
+        await db.puzzleProgress.bulkPut(bundle.tables.puzzleProgress);
+      }
+      if (bundle.tables.srsCards.length > 0) await db.srsCards.bulkPut(bundle.tables.srsCards);
+      if (bundle.tables.settings.length > 0) {
+        await db.settings.bulkPut(bundle.tables.settings);
+      }
+    },
+  );
+}

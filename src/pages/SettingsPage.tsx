@@ -1,0 +1,446 @@
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Download, Trash2, Upload, Volume2 } from 'lucide-react';
+import { useAppStore } from '../store/useAppStore';
+import { useI18n } from '../i18n/useI18n';
+import { exportDatabase, importDatabase } from '../db';
+import { playSound, type SoundEffect } from '../audio/sounds';
+import type { BoardTheme, EngineDepth } from '../types/models';
+import './SettingsPage.css';
+
+const BOARD_THEMES: readonly BoardTheme[] = ['olive', 'walnut', 'slate'];
+const ENGINE_DEPTHS: readonly EngineDepth[] = [14, 16, 18, 20];
+const SOUND_TESTS: ReadonlyArray<{ effect: SoundEffect; labelKey: 'settings.sound.move' | 'settings.sound.capture' | 'settings.sound.check' | 'settings.sound.success' | 'settings.sound.fail' }> = [
+  { effect: 'move', labelKey: 'settings.sound.move' },
+  { effect: 'capture', labelKey: 'settings.sound.capture' },
+  { effect: 'check', labelKey: 'settings.sound.check' },
+  { effect: 'success', labelKey: 'settings.sound.success' },
+  { effect: 'fail', labelKey: 'settings.sound.fail' },
+];
+
+export function SettingsPage() {
+  const { t, lang, setLanguage } = useI18n();
+  const settings = useAppStore((s) => s.settings);
+  const updateSettings = useAppStore((s) => s.updateSettings);
+  const setTheme = useAppStore((s) => s.setTheme);
+  const setBoardTheme = useAppStore((s) => s.setBoardTheme);
+  const setEngineDepth = useAppStore((s) => s.setEngineDepth);
+  const clearCache = useAppStore((s) => s.clearCache);
+  const hydrate = useAppStore((s) => s.hydrate);
+
+  const [usernameDraft, setUsernameDraft] = useState<string | null>(null);
+  const [usernameFeedback, setUsernameFeedback] = useState<string | null>(null);
+  const [dataFeedback, setDataFeedback] = useState<{ text: string; isError?: boolean } | null>(
+    null,
+  );
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const displayedUsername = usernameDraft ?? settings.username;
+
+  const maxThreads =
+    typeof navigator !== 'undefined' && typeof navigator.hardwareConcurrency === 'number'
+      ? Math.max(1, Math.min(8, navigator.hardwareConcurrency))
+      : 4;
+
+  const threadOptions = Array.from({ length: maxThreads }, (_, i) => i + 1);
+  const isCrossOriginIsolated =
+    typeof window !== 'undefined' && Boolean(window.crossOriginIsolated);
+
+  const handleSaveUsername = async (event: FormEvent) => {
+    event.preventDefault();
+    const cleaned = displayedUsername.trim();
+    await updateSettings({ username: cleaned });
+    setUsernameDraft(null);
+    setUsernameFeedback(t('settings.username.saved'));
+    window.setTimeout(() => setUsernameFeedback(null), 2500);
+  };
+
+  const handleExport = async () => {
+    const bundle = await exportDatabase();
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `outpost-backup-${dateStamp}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setDataFeedback({ text: t('settings.data.exported') });
+  };
+
+  const handleImportChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed: unknown = JSON.parse(text);
+      await importDatabase(parsed);
+      await hydrate();
+      setDataFeedback({ text: t('settings.data.imported') });
+    } catch {
+      setDataFeedback({ text: t('settings.data.importError'), isError: true });
+    }
+  };
+
+  const handleClearCache = async () => {
+    const count = await clearCache();
+    setDataFeedback({ text: t('settings.data.cacheCleared', { count }) });
+  };
+
+  return (
+    <div className="settings-page">
+      <header className="settings-header">
+        <h1 className="settings-header__title">{t('settings.title')}</h1>
+        <p className="settings-header__subtitle">{t('settings.subtitle')}</p>
+      </header>
+
+      {/* Account */}
+      <section className="settings-section" aria-labelledby="settings-account">
+        <h2 id="settings-account" className="settings-section__title">
+          {t('settings.section.account')}
+        </h2>
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <label htmlFor="settings-username-input" className="settings-row__label">
+              {t('settings.username.label')}
+            </label>
+            <p className="settings-row__hint">{t('settings.username.hint')}</p>
+          </div>
+          <div className="settings-row__control">
+            <form className="settings-username-form" onSubmit={(e) => void handleSaveUsername(e)}>
+              <input
+                id="settings-username-input"
+                type="text"
+                className="input"
+                value={displayedUsername}
+                onChange={(e) => setUsernameDraft(e.target.value)}
+                placeholder={t('settings.username.placeholder')}
+                autoComplete="off"
+                spellCheck={false}
+              />
+              <button type="submit" className="btn btn-primary">
+                {t('common.save')}
+              </button>
+            </form>
+          </div>
+        </div>
+        {usernameFeedback && <p className="settings-feedback">{usernameFeedback}</p>}
+      </section>
+
+      {/* Appearance */}
+      <section className="settings-section" aria-labelledby="settings-appearance">
+        <h2 id="settings-appearance" className="settings-section__title">
+          {t('settings.section.appearance')}
+        </h2>
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <span className="settings-row__label">{t('settings.language.label')}</span>
+            <p className="settings-row__hint">{t('settings.language.hint')}</p>
+          </div>
+          <div className="segmented" role="group" aria-label={t('settings.language.label')}>
+            <button
+              type="button"
+              className={lang === 'az' ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
+              onClick={() => void setLanguage('az')}
+            >
+              Azərbaycan (AZ)
+            </button>
+            <button
+              type="button"
+              className={lang === 'en' ? 'segmented__btn segmented__btn--active' : 'segmented__btn'}
+              onClick={() => void setLanguage('en')}
+            >
+              English (EN)
+            </button>
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <span className="settings-row__label">{t('settings.theme.label')}</span>
+          </div>
+          <div className="segmented" role="group" aria-label={t('settings.theme.label')}>
+            <button
+              type="button"
+              className={
+                settings.theme === 'dark'
+                  ? 'segmented__btn segmented__btn--active'
+                  : 'segmented__btn'
+              }
+              onClick={() => void setTheme('dark')}
+            >
+              {t('settings.theme.dark')}
+            </button>
+            <button
+              type="button"
+              className={
+                settings.theme === 'light'
+                  ? 'segmented__btn segmented__btn--active'
+                  : 'segmented__btn'
+              }
+              onClick={() => void setTheme('light')}
+            >
+              {t('settings.theme.light')}
+            </button>
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <span className="settings-row__label">{t('settings.boardTheme.label')}</span>
+          </div>
+          <div className="board-theme-list" role="radiogroup" aria-label={t('settings.boardTheme.label')}>
+            {BOARD_THEMES.map((themeKey) => {
+              const active = settings.boardTheme === themeKey;
+              return (
+                <button
+                  key={themeKey}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={
+                    active
+                      ? 'board-theme-option board-theme-option--active'
+                      : 'board-theme-option'
+                  }
+                  onClick={() => void setBoardTheme(themeKey)}
+                >
+                  <span className="board-theme-swatch" data-board-theme={themeKey} aria-hidden="true">
+                    <span className="board-theme-swatch__light" />
+                    <span className="board-theme-swatch__dark" />
+                    <span className="board-theme-swatch__dark" />
+                    <span className="board-theme-swatch__light" />
+                  </span>
+                  <span>{t(`settings.boardTheme.${themeKey}`)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <span className="settings-row__label">{t('settings.pieceSet.label')}</span>
+            <p className="settings-row__hint">{t('settings.pieceSet.cburnettNote')}</p>
+          </div>
+          <div className="piece-set-preview">
+            <img src="/pieces/cburnett/wK.svg" alt="wK" />
+            <img src="/pieces/cburnett/wN.svg" alt="wN" />
+            <img src="/pieces/cburnett/bQ.svg" alt="bQ" />
+            <img src="/pieces/cburnett/bP.svg" alt="bP" />
+            <span className="piece-set-preview__name">cburnett</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Sound */}
+      <section className="settings-section" aria-labelledby="settings-sound">
+        <h2 id="settings-sound" className="settings-section__title">
+          {t('settings.section.sound')}
+        </h2>
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <span className="settings-row__label">{t('settings.sound.enabled')}</span>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.soundEnabled}
+            aria-label={t('settings.sound.enabled')}
+            className={settings.soundEnabled ? 'switch switch--checked' : 'switch'}
+            onClick={() => void updateSettings({ soundEnabled: !settings.soundEnabled })}
+          >
+            <span className="switch__thumb" />
+          </button>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <label htmlFor="settings-volume" className="settings-row__label">
+              {t('settings.sound.volume')}
+            </label>
+          </div>
+          <div className="volume-control">
+            <input
+              id="settings-volume"
+              type="range"
+              min={0}
+              max={100}
+              step={5}
+              value={Math.round(settings.soundVolume * 100)}
+              disabled={!settings.soundEnabled}
+              className="volume-slider"
+              onChange={(e) => {
+                const nextVol = Number(e.target.value) / 100;
+                void updateSettings({ soundVolume: nextVol });
+              }}
+            />
+            <span className="volume-value">{Math.round(settings.soundVolume * 100)}%</span>
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <span className="settings-row__label">{t('settings.sound.test')}</span>
+          </div>
+          <div className="sound-test-bar">
+            {SOUND_TESTS.map((item) => (
+              <button
+                key={item.effect}
+                type="button"
+                className="btn btn-sm"
+                onClick={() => playSound(item.effect, true)}
+              >
+                <Volume2 size={14} strokeWidth={1.5} />
+                <span>{t(item.labelKey)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Analysis Engine */}
+      <section className="settings-section" aria-labelledby="settings-engine">
+        <h2 id="settings-engine" className="settings-section__title">
+          {t('settings.section.engine')}
+        </h2>
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <span className="settings-row__label">{t('settings.engine.depth')}</span>
+            <p className="settings-row__hint">{t('settings.engine.depthHint')}</p>
+          </div>
+          <div className="segmented" role="group" aria-label={t('settings.engine.depth')}>
+            {ENGINE_DEPTHS.map((depth) => (
+              <button
+                key={depth}
+                type="button"
+                className={
+                  settings.engineDepth === depth
+                    ? 'segmented__btn segmented__btn--active font-mono'
+                    : 'segmented__btn font-mono'
+                }
+                onClick={() => void setEngineDepth(depth)}
+              >
+                {depth}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <label htmlFor="settings-threads" className="settings-row__label">
+              {t('settings.engine.threads')}
+            </label>
+            <p className="settings-row__hint">{t('settings.engine.threadsHint')}</p>
+            <p className="settings-isolation-note">
+              {isCrossOriginIsolated
+                ? t('settings.engine.isolatedYes')
+                : t('settings.engine.isolatedNo')}
+            </p>
+          </div>
+          <select
+            id="settings-threads"
+            className="select font-mono"
+            value={Math.min(settings.engineThreads, maxThreads)}
+            onChange={(e) => void updateSettings({ engineThreads: Number(e.target.value) })}
+          >
+            {threadOptions.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <span className="settings-row__label">{t('settings.engine.autoAnalyse')}</span>
+            <p className="settings-row__hint">{t('settings.engine.autoAnalyseHint')}</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.autoAnalyse}
+            aria-label={t('settings.engine.autoAnalyse')}
+            className={settings.autoAnalyse ? 'switch switch--checked' : 'switch'}
+            onClick={() => void updateSettings({ autoAnalyse: !settings.autoAnalyse })}
+          >
+            <span className="switch__thumb" />
+          </button>
+        </div>
+      </section>
+
+      {/* Data */}
+      <section className="settings-section" aria-labelledby="settings-data">
+        <h2 id="settings-data" className="settings-section__title">
+          {t('settings.section.data')}
+        </h2>
+        <p className="settings-row__hint">{t('settings.data.hint')}</p>
+
+        <div className="settings-data-actions">
+          <button type="button" className="btn" onClick={() => void handleExport()}>
+            <Download size={15} strokeWidth={1.5} />
+            <span>{t('settings.data.export')}</span>
+          </button>
+
+          <button
+            type="button"
+            className="btn"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Upload size={15} strokeWidth={1.5} />
+            <span>{t('settings.data.import')}</span>
+          </button>
+
+          <button type="button" className="btn" onClick={() => void handleClearCache()}>
+            <Trash2 size={15} strokeWidth={1.5} />
+            <span>{t('settings.data.clearCache')}</span>
+          </button>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            onChange={(e) => void handleImportChange(e)}
+          />
+        </div>
+
+        {dataFeedback && (
+          <p
+            className={
+              dataFeedback.isError
+                ? 'settings-feedback settings-feedback--error'
+                : 'settings-feedback'
+            }
+          >
+            {dataFeedback.text}
+          </p>
+        )}
+      </section>
+
+      {/* About & Licences */}
+      <section className="settings-section" aria-labelledby="settings-about">
+        <h2 id="settings-about" className="settings-section__title">
+          {t('settings.section.about')}
+        </h2>
+        <p className="settings-row__hint">{t('settings.about.desc')}</p>
+        <ul className="settings-about-list">
+          <li>{t('settings.about.appLicence')}</li>
+          <li>{t('settings.about.stockfish')}</li>
+          <li>{t('settings.about.cburnett')}</li>
+          <li>{t('settings.about.chessjs')}</li>
+          <li>{t('settings.about.lichess')}</li>
+          <li>{t('settings.about.fonts')}</li>
+        </ul>
+      </section>
+    </div>
+  );
+}

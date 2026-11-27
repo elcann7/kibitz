@@ -2,3 +2,5 @@ node_modules
 dist
 .puzzle-cache
 *.zst
+.agy-*.log
+.puzzles.log

@@ -1,0 +1,206 @@
+/**
+ * Coach text (AZ + EN). Chess terms (class names, Fork, Pin, Skewer, Mate,
+ * Sacrifice) stay English in both languages, as the user asked.
+ */
+import type { PieceSymbol } from 'chess.js';
+import type { Classification, PlyInput, PlyResult } from '../engine/types';
+import { formatScore } from '../engine/winprob';
+import { sanOf } from './board-utils';
+import { detectMotifs, type Motif } from './motifs';
+
+export type Lang = 'az' | 'en';
+
+export const CLASS_LABEL: Record<Classification, string> = {
+  brilliant: 'Brilliant',
+  great: 'Great',
+  best: 'Best',
+  excellent: 'Excellent',
+  good: 'Good',
+  book: 'Book',
+  inaccuracy: 'Inaccuracy',
+  mistake: 'Mistake',
+  miss: 'Miss',
+  blunder: 'Blunder',
+};
+
+const PIECE: Record<Lang, Record<PieceSymbol, string>> = {
+  en: { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' },
+  az: { p: 'piyada', n: 'at', b: 'fil', r: 'top', q: 'vəzir', k: 'şah' },
+};
+
+function list(lang: Lang, items: string[]): string {
+  if (items.length <= 1) return items.join('');
+  const and = lang === 'az' ? ' və ' : ' and ';
+  return items.slice(0, -1).join(', ') + and + items[items.length - 1];
+}
+
+/** "Nf5 is a Blunder" / "Nf5 — Blunder" */
+export function headline(san: string, cls: Classification, lang: Lang): string {
+  const label = CLASS_LABEL[cls];
+  if (lang === 'az') return `${san} — ${label}`;
+  if (cls === 'best') return `${san} is the best move`;
+  if (cls === 'book') return `${san} is a Book move`;
+  if (cls === 'inaccuracy') return `${san} is an Inaccuracy`;
+  if (cls === 'mistake' || cls === 'blunder' || cls === 'miss') return `${san} is a ${label}`;
+  return `${san} is ${label}`;
+}
+
+function sentence(m: Motif, lang: Lang): string | null {
+  const P = PIECE[lang];
+  const az = lang === 'az';
+  switch (m.kind) {
+    case 'deliversMate':
+      return az ? 'Mate. Oyun bitdi.' : 'Mate. Game over.';
+    case 'sacrifice':
+      if (m.leadsToMate !== null)
+        return az
+          ? `${cap(P[m.piece])} qurban verilir (Sacrifice) və bu, ${m.leadsToMate} gedişdə Mate-ə aparır.`
+          : `You sacrifice the ${P[m.piece]} and it leads to Mate in ${m.leadsToMate}.`;
+      return az
+        ? `${cap(P[m.piece])} qurban verilir (Sacrifice), amma mühərrik bunun işlədiyini təsdiqləyir: rəqib onu alsa, mövqe sənin xeyrinə açılır.`
+        : `You offer the ${P[m.piece]} as a Sacrifice, and the engine confirms it works: taking it opens the position in your favour.`;
+    case 'onlyMove':
+      return az
+        ? 'Bu mövqedə yeganə yaxşı gediş bu idi; digər gedişlər üstünlüyü itirirdi.'
+        : 'This was the only good move here; everything else gave the advantage away.';
+    case 'allowsMate':
+      return az
+        ? `Bu gediş rəqibə ${m.n} gedişdə Mate imkanı verir${m.line.length ? ` (${m.line.join(' ')})` : ''}.`
+        : `This allows Mate in ${m.n}${m.line.length ? ` (${m.line.join(' ')})` : ''}.`;
+    case 'hangs':
+      return m.byMove
+        ? az
+          ? `${cap(P[m.piece])} ${m.square} xanasına müdafiəsiz gedir; rəqib onu pulsuz ala bilər.`
+          : `The ${P[m.piece]} goes to ${m.square} where it can simply be taken.`
+        : az
+          ? `${m.square} xanasındakı ${P[m.piece]} müdafiəsiz qalır; rəqib onu ala bilər.`
+          : `This leaves your ${P[m.piece]} on ${m.square} undefended.`;
+    case 'allowsFork':
+      return az
+        ? `Rəqib ${m.replySan} ilə Fork edir: ${list(lang, m.targets.map((t) => P[t]))} eyni anda hücum altında qalır.`
+        : `${m.replySan} is a Fork, attacking your ${list(lang, m.targets.map((t) => P[t]))} at once.`;
+    case 'allowsPin':
+      return m.pinned === 'k'
+        ? az
+          ? `Rəqib ${m.replySan} ilə Skewer edir: şah çəkilməlidir, arxadakı ${P[m.behind]} itir.`
+          : `${m.replySan} is a Skewer: your king must move and the ${P[m.behind]} behind it falls.`
+        : az
+          ? `Rəqib ${m.replySan} ilə Pin edir: ${P[m.pinned]} arxasındakı ${P[m.behind]} üzündən tərpənə bilmir.`
+          : `${m.replySan} creates a Pin: your ${P[m.pinned]} can't move because of the ${P[m.behind]} behind it.`;
+    case 'losesMaterial':
+      return az
+        ? `${m.replySan}-dan sonra təxminən ${m.amount} xal material itirirsən.`
+        : `After ${m.replySan} you lose about ${m.amount} points of material.`;
+    case 'missedMate':
+      return az
+        ? `${m.bestSan} ilə ${m.n} gedişdə Mate var idi.`
+        : `${m.bestSan} was Mate in ${m.n}.`;
+    case 'missedWin':
+      return az
+        ? `${m.bestSan} rəqibin müdafiəsiz ${AZ_ACC[m.piece]} udurdu.`
+        : `${m.bestSan} wins the undefended ${P[m.piece]}.`;
+    case 'missedFork':
+      return az
+        ? `${m.bestSan} Fork idi: ${list(lang, m.targets.map((t) => P[t]))} eyni anda hücum altına düşürdü.`
+        : `${m.bestSan} was a Fork on the ${list(lang, m.targets.map((t) => P[t]))}.`;
+    case 'missedPin':
+      return m.pinned === 'k'
+        ? az
+          ? `${m.bestSan} Skewer idi: şah çəkiləndən sonra ${P[m.behind]} alınırdı.`
+          : `${m.bestSan} was a Skewer winning the ${P[m.behind]} behind the king.`
+        : az
+          ? `${m.bestSan} Pin edirdi: ${P[m.pinned]} ${P[m.behind]} üzündən bağlanırdı.`
+          : `${m.bestSan} pinned the ${P[m.pinned]} to the ${P[m.behind]}.`;
+    case 'missedMaterial':
+      return az
+        ? `${m.bestSan} ilə təxminən ${m.amount} xal material qazanmaq olardı.`
+        : `${m.bestSan} would have won about ${m.amount} points of material.`;
+  }
+}
+
+function cap(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** "rəqibin atını": possessive + accusative forms. */
+const AZ_ACC: Record<PieceSymbol, string> = {
+  p: 'piyadasını',
+  n: 'atını',
+  b: 'filini',
+  r: 'topunu',
+  q: 'vəzirini',
+  k: 'şahını',
+};
+
+export interface Explanation {
+  headline: string;
+  sentences: string[];
+  motifs: Motif[];
+}
+
+/**
+ * Builds the coach comment for one ply.
+ * @param openingName optional opening name for Book moves.
+ */
+export function explain(input: PlyInput, res: PlyResult, lang: Lang, openingName?: string): Explanation {
+  const san = sanOf(input.fenBefore, input.playedUci);
+  const motifs = detectMotifs(input, res);
+  const az = lang === 'az';
+  const sentences: string[] = [];
+
+  for (const m of motifs) {
+    const s = sentence(m, lang);
+    if (s) sentences.push(s);
+    if (sentences.length >= 2) break;
+  }
+
+  if (res.cls === 'book') {
+    sentences.unshift(
+      openingName
+        ? az
+          ? `Nəzəriyyə gedişidir: ${openingName}.`
+          : `A known opening move: ${openingName}.`
+        : az
+          ? 'Açılış nəzəriyyəsində olan gedişdir.'
+          : 'A known opening move.',
+    );
+  }
+
+  const bad = res.cls === 'inaccuracy' || res.cls === 'mistake' || res.cls === 'miss' || res.cls === 'blunder';
+  const bestLine = input.before.lines[0];
+  if (bad && res.bestUci && bestLine) {
+    const bestSan = sanOf(input.fenBefore, res.bestUci);
+    const mentioned = motifs.some((m) => 'bestSan' in m);
+    const evalBefore = formatScore(bestLine.score);
+    const afterScore = input.after.lines[0]?.score;
+    const evalAfter = afterScore ? formatScore(afterScore) : null;
+    if (!mentioned) {
+      sentences.push(
+        az
+          ? `Daha yaxşısı ${bestSan} idi${evalAfter ? ` (${evalBefore} əvəzinə ${evalAfter} oldu)` : ''}.`
+          : `Better was ${bestSan}${evalAfter ? ` (${evalBefore}; after your move ${evalAfter})` : ''}.`,
+      );
+    }
+    if (res.cls === 'miss' && sentences.length < 3) {
+      sentences.push(az ? 'Rəqib səhv etmişdi, amma bu fürsətdən istifadə olunmadı.' : 'Your opponent had just erred, and the chance slipped by.');
+    }
+  }
+
+  if (sentences.length === 0) {
+    sentences.push(
+      res.cls === 'best' || res.cls === 'great' || res.cls === 'brilliant'
+        ? az
+          ? 'Mühərrikin də seçdiyi gediş.'
+          : 'The engine agrees.'
+        : res.cls === 'excellent' || res.cls === 'good'
+          ? az
+            ? 'Yaxşı gediş; mövqe demək olar ki dəyişmədi.'
+            : 'A solid move; the evaluation barely changed.'
+          : az
+            ? 'Mövqe pisləşdi.'
+            : 'The position got worse.',
+    );
+  }
+
+  return { headline: headline(san, res.cls, lang), sentences: sentences.slice(0, 3), motifs };
+}

@@ -1,0 +1,143 @@
+.class-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-round);
+  background-color: var(--badge-fill);
+  color: var(--class-ink);
+  border: 1.5px solid var(--class-ink);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.class-badge--list {
+  width: 18px;
+  height: 18px;
+  font-size: 9px;
+  letter-spacing: -0.04em;
+}
+
+.class-badge--summary {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+
+.class-badge--board {
+  width: 100%;
+  height: 100%;
+  font-size: clamp(9px, 1.35vw, 14px);
+  letter-spacing: -0.04em;
+}
+
+.class-badge__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.class-badge__svg {
+  width: 62%;
+  height: 62%;
+  display: block;
+}
+
+.class-badge--animate {
+  animation: class-badge-pop var(--dur-badge) var(--ease-out) both;
+}
+
+.class-badge--pulse::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: var(--radius-round);
+  border: 2px solid var(--badge-fill);
+  pointer-events: none;
+  animation: class-badge-ring-pulse 520ms var(--ease-out) 1 both;
+}
+
+/* Semantic fill variables */
+.class-badge--brilliant {
+  --badge-fill: var(--class-brilliant);
+}
+
+.class-badge--great {
+  --badge-fill: var(--class-great);
+}
+
+.class-badge--best {
+  --badge-fill: var(--class-best);
+}
+
+.class-badge--excellent {
+  --badge-fill: var(--class-excellent);
+}
+
+.class-badge--good {
+  --badge-fill: var(--class-good);
+}
+
+.class-badge--book {
+  --badge-fill: var(--class-book);
+}
+
+.class-badge--inaccuracy {
+  --badge-fill: var(--class-inaccuracy);
+}
+
+.class-badge--mistake {
+  --badge-fill: var(--class-mistake);
+}
+
+.class-badge--miss {
+  --badge-fill: var(--class-miss);
+}
+
+.class-badge--blunder {
+  --badge-fill: var(--class-blunder);
+}
+
+@keyframes class-badge-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes class-badge-ring-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .class-badge--animate {
+    animation: none;
+  }
+
+  .class-badge--pulse::after {
+    display: none;
+    animation: none;
+  }
+}

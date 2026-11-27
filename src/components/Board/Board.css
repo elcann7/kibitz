@@ -1,0 +1,254 @@
+.board {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius-board);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  overflow: visible;
+}
+
+.board__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-board);
+  overflow: hidden;
+}
+
+.board__square {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board__square--light {
+  background-color: var(--board-light);
+  color: var(--board-dark);
+}
+
+.board__square--dark {
+  background-color: var(--board-dark);
+  color: var(--board-light);
+}
+
+.board__square--interactive {
+  cursor: pointer;
+}
+
+.board__overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.board__overlay--last-move {
+  background-color: var(--board-last-move);
+}
+
+.board__overlay--selected {
+  background-color: var(--board-selected);
+}
+
+.board__overlay--hint {
+  background-color: var(--board-hint);
+}
+
+.board__overlay--check {
+  border: 3px solid var(--board-check-ring);
+}
+
+.board__overlay--hover-target {
+  box-shadow: inset 0 0 0 3px var(--board-legal-dot);
+}
+
+/* Coordinates: inside board corners, Plex Mono 10px, opposite square colour */
+.board__coord {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.board__coord--rank {
+  top: 3px;
+  left: 4px;
+}
+
+.board__coord--file {
+  bottom: 3px;
+  right: 4px;
+}
+
+/* Legal move markers */
+.board__legal-dot {
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: var(--radius-round);
+  background-color: var(--board-legal-dot);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.board__legal-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Pieces */
+.board__piece {
+  position: relative;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 5;
+  will-change: transform;
+}
+
+.board__piece--hidden {
+  opacity: 0;
+}
+
+.board__capture-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.board__capture-ghost-slot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.board__capture-ghost {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Dragged floating piece layer */
+.board__drag-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  overflow: visible;
+}
+
+.board__drag-piece {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+  transform-origin: 50% 50%;
+  filter: drop-shadow(var(--board-drag-shadow));
+}
+
+/* Arrows SVG layer */
+.board__arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 18;
+}
+
+/* Classification badge slot on a square */
+.board__badge-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  overflow: visible;
+}
+
+.board__badge-slot {
+  position: absolute;
+  pointer-events: none;
+}
+
+.board__badge-anchor {
+  position: absolute;
+  top: -15%;
+  right: -15%;
+  width: 28%;
+  height: 28%;
+}
+
+/* Promotion picker overlay */
+.board__promotion-backdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--backdrop);
+  z-index: 35;
+}
+
+.board__promotion-column {
+  position: absolute;
+  width: 12.5%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  z-index: 40;
+}
+
+.board__promotion-option {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6%;
+  background-color: var(--surface);
+  transition: background-color var(--dur-ui) var(--ease-out);
+}
+
+.board__promotion-option:hover,
+.board__promotion-option:focus-visible {
+  background-color: var(--surface-2);
+}
+
+.board__promotion-option img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board__piece--sliding,
+  .board__piece--snapping {
+    transition: none;
+  }
+
+  .board__capture-ghost {
+    animation: none;
+    opacity: 0;
+  }
+}

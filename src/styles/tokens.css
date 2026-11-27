@@ -1,0 +1,137 @@
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Core palette (warm graphite) */
+  --bg: #1e1d1b;
+  --surface: #272623;
+  --surface-2: #312f2b;
+  --line: #3b3934;
+  --text: #ece8e1;
+  --muted: #a6a096;
+  --accent: #d9a441;
+  --accent-fg: #1e1d1b;
+  --accent-subtle: rgba(217, 164, 65, 0.14);
+  --danger: #dd4c42;
+  --danger-fg: #1e1d1b;
+  --success: #82ab4e;
+
+  /* Board overlays & shadows (only dragged piece uses drop shadow) */
+  --board-last-move: rgba(217, 164, 65, 0.38);
+  --board-selected: rgba(217, 164, 65, 0.55);
+  --board-hint: rgba(38, 179, 166, 0.45);
+  --board-legal-dot: rgba(0, 0, 0, 0.22);
+  --board-check-ring: rgba(221, 76, 66, 0.78);
+  --board-arrow-best: rgba(217, 164, 65, 0.88);
+  --board-arrow-played: rgba(166, 160, 150, 0.72);
+  --board-drag-shadow: 0 10px 18px rgba(0, 0, 0, 0.35);
+  --backdrop: rgba(30, 29, 27, 0.55);
+
+  /* Classification marks (semantic, independent of UI theme) */
+  --class-brilliant: #26b3a6;
+  --class-great: #5c8fe0;
+  --class-best: #82ab4e;
+  --class-excellent: #97b86c;
+  --class-good: #a3ad93;
+  --class-book: #b08d66;
+  --class-inaccuracy: #e8b83e;
+  --class-mistake: #ea8b37;
+  --class-miss: #e36f5c;
+  --class-blunder: #dd4c42;
+  --class-ink: #1e1d1b;
+
+  /* Typography */
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-serif: 'Source Serif 4', Georgia, serif;
+
+  --text-body: 0.875rem;
+  --leading-body: 1.25rem;
+  --text-sm: 0.75rem;
+  --leading-sm: 1rem;
+  --text-title: 1.75rem;
+  --leading-title: 2.125rem;
+  --text-coach: 1.0625rem;
+  --leading-coach: 1.625rem;
+  --text-mono: 0.8125rem;
+  --leading-mono: 1.25rem;
+
+  /* 4px grid */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Shape */
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-board: 0px;
+  --radius-round: 9999px;
+
+  /* Layout */
+  --sidebar-width: 220px;
+  --sidebar-collapsed-width: 64px;
+  --mobile-topbar-height: 48px;
+  --mobile-tabbar-height: 60px;
+
+  /* Motion */
+  --dur-snap: 90ms;
+  --dur-capture: 100ms;
+  --dur-move: 140ms;
+  --dur-ui: 160ms;
+  --dur-eval: 220ms;
+  --dur-badge: 240ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Board theme default: Olive */
+  --board-light: #ebe7d9;
+  --board-dark: #7e9460;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f6f3ee;
+  --surface: #ffffff;
+  --surface-2: #ede8e0;
+  --line: #ddd6cb;
+  --text: #1f1d1a;
+  --muted: #6b655b;
+  --accent: #8a5f12;
+  --accent-fg: #ffffff;
+  --accent-subtle: rgba(138, 95, 18, 0.12);
+  --backdrop: rgba(31, 29, 26, 0.38);
+}
+
+/* Board themes (same in both dark and light UI themes) */
+[data-board-theme='olive'] {
+  --board-light: #ebe7d9;
+  --board-dark: #7e9460;
+}
+
+[data-board-theme='walnut'] {
+  --board-light: #ead7b7;
+  --board-dark: #a77c55;
+}
+
+[data-board-theme='slate'] {
+  --board-light: #dde2e6;
+  --board-dark: #7c8c9c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme='dark'],
+  [data-theme='light'] {
+    --dur-snap: 0ms;
+    --dur-capture: 0ms;
+    --dur-move: 0ms;
+    --dur-ui: 0ms;
+    --dur-eval: 0ms;
+    --dur-badge: 0ms;
+  }
+}
