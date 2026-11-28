@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   ChevronLeft,
   ChevronRight,
+  Compass,
   Crosshair,
   History,
   Loader2,
@@ -28,6 +29,7 @@ interface NavItem {
 const PRIMARY_NAV: readonly NavItem[] = [
   { to: '/', labelKey: 'nav.today', icon: CalendarCheck, end: true },
   { to: '/games', labelKey: 'nav.games', icon: History },
+  { to: '/analysis', labelKey: 'nav.analysis', icon: Compass },
   { to: '/puzzles', labelKey: 'nav.puzzles', icon: Crosshair },
   { to: '/openings', labelKey: 'nav.openings', icon: BookOpen },
   { to: '/progress', labelKey: 'nav.progress', icon: TrendingUp },

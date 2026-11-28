@@ -26,7 +26,11 @@ export function ConnectAccountForm({
     if (!cleaned || submitting) return;
     setSubmitting(true);
     try {
-      await updateSettings({ username: cleaned });
+      await updateSettings({
+        username: cleaned,
+        accountConnectedAt: Date.now(),
+        accountConnectedUsername: cleaned.toLowerCase(),
+      });
       await syncChessComProfileRatings(cleaned);
       await hydrate();
       onConnected?.(cleaned);

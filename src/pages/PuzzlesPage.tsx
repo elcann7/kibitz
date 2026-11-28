@@ -8,11 +8,14 @@ import { useI18n } from '../i18n/useI18n';
 import { ClassBadge } from '../components/ClassBadge';
 import { PuzzlePlayer, type PuzzleOutcome } from '../components/Puzzles/PuzzlePlayer';
 import {
+  computeThemeProgressStats,
   findLichessPuzzleById,
   formatThemeName,
+  getAttemptedLichessPuzzleIds,
   getSortedThemeList,
   loadPuzzleIndex,
   pickLichessPuzzles,
+  pickNextThemePuzzle,
   type PuzzleIndex,
   type PuzzleItem,
 } from '../training/puzzles';
@@ -71,16 +74,27 @@ export function PuzzlesPage() {
     () => searchParams.get('theme') ?? null,
   );
   const [themePuzzle, setThemePuzzle] = useState<PuzzleItem | null>(null);
+  const [themeCursorIdx, setThemeCursorIdx] = useState<number>(0);
+  const [themeAnchorRating, setThemeAnchorRating] = useState<number>(puzzleRating);
+  const [themeExhausted, setThemeExhausted] = useState<boolean>(false);
   const [themeLoading, setThemeLoading] = useState<boolean>(false);
-  const [themeSolvedCount, setThemeSolvedCount] = useState<number>(0);
-  const seenThemeIdsRef = useRef<Set<string>>(new Set());
 
-  // --- My mistakes mode state ---
-  const [personalRecords, setPersonalRecords] = useState<PuzzleProgressRecord[]>([]);
+  // --- Stored puzzle progress & SRS ---
+  const [allPuzzleProgress, setAllPuzzleProgress] = useState<PuzzleProgressRecord[]>([]);
   const [puzzleSrsCards, setPuzzleSrsCards] = useState<SrsCardRecord[]>([]);
   const [mistakesFilter, setMistakesFilter] = useState<'due' | 'all'>('due');
   const [mistakesQueue, setMistakesQueue] = useState<PuzzleItem[] | null>(null);
   const [mistakesIdx, setMistakesIdx] = useState<number>(0);
+
+  const personalRecords = useMemo(
+    () => allPuzzleProgress.filter((rec) => rec.source === 'personal'),
+    [allPuzzleProgress],
+  );
+
+  const themeStatsMap = useMemo(
+    () => computeThemeProgressStats(allPuzzleProgress),
+    [allPuzzleProgress],
+  );
 
   // Sync URL ?tab= / ?theme=
   const switchTab = useCallback(
@@ -108,13 +122,11 @@ export function PuzzlesPage() {
       });
   }, []);
 
-  // Subscribe to personal puzzles & puzzle SRS cards in Dexie
+  // Subscribe to all puzzle progress & puzzle SRS cards in Dexie
   useEffect(() => {
-    const personalSub = liveQuery(() =>
-      db.puzzleProgress.where('source').equals('personal').toArray(),
-    ).subscribe({
-      next: (rows) => setPersonalRecords(rows),
-      error: () => setPersonalRecords([]),
+    const progressSub = liveQuery(() => db.puzzleProgress.toArray()).subscribe({
+      next: (rows) => setAllPuzzleProgress(rows),
+      error: () => setAllPuzzleProgress([]),
     });
 
     const srsSub = liveQuery(() =>
@@ -125,7 +137,7 @@ export function PuzzlesPage() {
     });
 
     return () => {
-      personalSub.unsubscribe();
+      progressSub.unsubscribe();
       srsSub.unsubscribe();
     };
   }, []);
@@ -150,10 +162,14 @@ export function PuzzlesPage() {
       await backfillPersonalPuzzles();
 
       const now = Date.now();
-      const [allPersonal, dueSrs] = await Promise.all([
-        db.puzzleProgress.where('source').equals('personal').toArray(),
+      const [allProgress, dueSrs] = await Promise.all([
+        db.puzzleProgress.toArray(),
         getDuePuzzleSrsCards(now),
       ]);
+
+      const allPersonal = allProgress.filter((rec) => rec.source === 'personal');
+      const progressById = new Map<string, PuzzleProgressRecord>();
+      for (const rec of allProgress) progressById.set(rec.id, rec);
 
       const personalById = new Map<string, PuzzleProgressRecord>();
       for (const rec of allPersonal) personalById.set(rec.id, rec);
@@ -176,19 +192,23 @@ export function PuzzlesPage() {
       for (const rec of duePersonal.slice(0, DAILY_SET_SIZE)) {
         queue.push({
           puzzle: personalRecordToPuzzleItem(rec),
-          isSrsRetry: rec.failedCount > 0,
+          isSrsRetry: rec.failedCount > 0 || (rec.assistedCount ?? 0) > 0,
         });
         chosenIds.add(rec.id);
         seenDailyIdsRef.current.add(rec.id);
       }
 
-      // 2. Other due failed Lichess SRS puzzles
+      // 2. Due failed/assisted Lichess SRS puzzles (never serve an already-solved puzzle)
       if (queue.length < DAILY_SET_SIZE) {
         for (const card of dueSrs) {
           if (queue.length >= DAILY_SET_SIZE) break;
           if (chosenIds.has(card.refId) || personalById.has(card.refId)) continue;
 
-          const progress = await db.puzzleProgress.get(card.refId);
+          const progress = progressById.get(card.refId);
+          if (progress && progress.solvedCount > 0) {
+            // Already solved cleanly — never serve again in Daily
+            continue;
+          }
           if (progress && progress.source === 'lichess') {
             queue.push({
               puzzle: {
@@ -215,13 +235,17 @@ export function PuzzlesPage() {
         }
       }
 
-      // 3. Fill remaining up to 10 from Lichess buckets near user's puzzle rating
+      // 3. Fill remaining up to 10 from unseen Lichess buckets near user's puzzle rating
+      // Exclude ALL previously attempted Lichess puzzles (solved never repeat; failed return only via SRS)
+      const attemptedLichessIds = getAttemptedLichessPuzzleIds(allProgress);
+      const excludeForFresh = new Set<string>([...chosenIds, ...attemptedLichessIds]);
+
       const needed = DAILY_SET_SIZE - queue.length;
       if (needed > 0) {
         const lichessPicks = await pickLichessPuzzles({
           rating: puzzleRating,
           count: needed,
-          excludeIds: chosenIds,
+          excludeIds: excludeForFresh,
         });
         for (const p of lichessPicks) {
           queue.push({ puzzle: p, isSrsRetry: false });
@@ -247,7 +271,7 @@ export function PuzzlesPage() {
   }, [loadDailySet, tab]);
 
   const handleDailyComplete = useCallback((outcome: PuzzleOutcome) => {
-    if (outcome.solvedCleanly) {
+    if (outcome.result === 'solved') {
       setDailySolvedClean((c) => c + 1);
     }
   }, []);
@@ -261,56 +285,87 @@ export function PuzzlesPage() {
     }
   }, [dailyIdx, dailyQueue.length]);
 
-  // --- Theme stream loader ---
-  const loadNextThemePuzzle = useCallback(
-    async (themeKey: string) => {
+  // --- Theme stream loader (persistent position per theme in Dexie themeProgress) ---
+  const loadThemeStreamPuzzle = useCallback(
+    async (themeKey: string, advancePastCurrent = false) => {
       setThemeLoading(true);
+      setThemeExhausted(false);
       try {
-        let picks = await pickLichessPuzzles({
-          rating: puzzleRating,
-          count: 1,
+        const [allProgress, saved] = await Promise.all([
+          db.puzzleProgress.toArray(),
+          db.themeProgress.get(themeKey),
+        ]);
+
+        const excludeIds = getAttemptedLichessPuzzleIds(allProgress);
+        if (advancePastCurrent && themePuzzle) {
+          excludeIds.add(themePuzzle.id);
+        }
+
+        const anchor = saved?.anchorRating ?? puzzleRating;
+        const startIndex = saved
+          ? advancePastCurrent
+            ? saved.cursorIndex + 1
+            : saved.cursorIndex
+          : 0;
+
+        const picked = await pickNextThemePuzzle({
           theme: themeKey,
-          excludeIds: seenThemeIdsRef.current,
+          anchorRating: anchor,
+          startIndex,
+          excludeIds,
+          resumePuzzleId: advancePastCurrent ? undefined : saved?.currentPuzzleId,
+          resumeBucket: advancePastCurrent ? undefined : saved?.currentBucket,
         });
-        if (picks.length === 0) {
-          seenThemeIdsRef.current.clear();
-          picks = await pickLichessPuzzles({
-            rating: puzzleRating,
-            count: 1,
+
+        if (!picked) {
+          setThemePuzzle(null);
+          setThemeExhausted(true);
+          await db.themeProgress.put({
             theme: themeKey,
+            cursorIndex: startIndex,
+            anchorRating: anchor,
+            updatedAt: Date.now(),
           });
+          return;
         }
-        const next = picks[0] ?? null;
-        if (next) {
-          seenThemeIdsRef.current.add(next.id);
-        }
-        setThemePuzzle(next);
+
+        setThemePuzzle(picked.puzzle);
+        setThemeCursorIdx(picked.cursorIndex);
+        setThemeAnchorRating(anchor);
+        await db.themeProgress.put({
+          theme: themeKey,
+          currentPuzzleId: picked.puzzle.id,
+          currentBucket: picked.bucketFrom,
+          cursorIndex: picked.cursorIndex,
+          anchorRating: anchor,
+          updatedAt: Date.now(),
+        });
       } finally {
         setThemeLoading(false);
       }
     },
-    [puzzleRating],
+    [puzzleRating, themePuzzle],
   );
 
   const selectTheme = useCallback(
     (themeKey: string) => {
-      seenThemeIdsRef.current.clear();
       setActiveTheme(themeKey);
-      setThemeSolvedCount(0);
+      setThemePuzzle(null);
+      setThemeExhausted(false);
       setSearchParams({ tab: 'themes', theme: themeKey }, { replace: true });
-      void loadNextThemePuzzle(themeKey);
+      void loadThemeStreamPuzzle(themeKey, false);
     },
-    [loadNextThemePuzzle, setSearchParams],
+    [loadThemeStreamPuzzle, setSearchParams],
   );
 
   // If URL already had ?tab=themes&theme=fork on load
   const themeBootstrappedRef = useRef(false);
   useEffect(() => {
-    if (tab === 'themes' && activeTheme && !themePuzzle && !themeBootstrappedRef.current) {
+    if (tab === 'themes' && activeTheme && !themePuzzle && !themeExhausted && !themeBootstrappedRef.current) {
       themeBootstrappedRef.current = true;
-      void loadNextThemePuzzle(activeTheme);
+      void loadThemeStreamPuzzle(activeTheme, false);
     }
-  }, [activeTheme, loadNextThemePuzzle, tab, themePuzzle]);
+  }, [activeTheme, loadThemeStreamPuzzle, tab, themeExhausted, themePuzzle]);
 
   const sortedThemes = useMemo(() => {
     if (!indexData) return [];
@@ -509,7 +564,11 @@ export function PuzzlesPage() {
                 onNext={handleDailyNext}
               />
             </>
-          ) : null}
+          ) : (
+            <div className="puzzles-empty">
+              <p className="puzzles-empty__text">{t('puzzles.dailyAllDone')}</p>
+            </div>
+          )}
         </div>
       )}
 
@@ -525,6 +584,7 @@ export function PuzzlesPage() {
                   onClick={() => {
                     setActiveTheme(null);
                     setThemePuzzle(null);
+                    setThemeExhausted(false);
                     setSearchParams({ tab: 'themes' }, { replace: true });
                   }}
                 >
@@ -536,26 +596,38 @@ export function PuzzlesPage() {
                     {formatThemeName(activeTheme)}
                   </span>
                   <span className="puzzles-subbar__meta font-mono">
-                    {themeSolvedCount}
+                    {t('puzzles.themesProgress', {
+                      solved: themeStatsMap.get(activeTheme)?.solved ?? 0,
+                      attempted: themeStatsMap.get(activeTheme)?.attempted ?? 0,
+                    })}
                   </span>
                 </div>
               </div>
 
-              {themeLoading || !themePuzzle ? (
+              {themeLoading ? (
                 <div className="puzzles-state">
                   <Loader2 size={20} strokeWidth={1.75} className="games-spin" />
                   <span>{t('puzzles.loading')}</span>
+                </div>
+              ) : themeExhausted || !themePuzzle ? (
+                <div className="puzzles-empty">
+                  <p className="puzzles-empty__title">{t('puzzles.themesAllDoneTitle')}</p>
+                  <p className="puzzles-empty__text">{t('puzzles.themesAllDoneDesc')}</p>
                 </div>
               ) : (
                 <PuzzlePlayer
                   puzzle={themePuzzle}
                   contextLabel={formatThemeName(activeTheme)}
-                  onComplete={(outcome) => {
-                    if (outcome.solvedCleanly) {
-                      setThemeSolvedCount((c) => c + 1);
-                    }
+                  onComplete={() => {
+                    // Advance saved cursor so reloading resumes on the NEXT unseen puzzle
+                    void db.themeProgress.put({
+                      theme: activeTheme,
+                      cursorIndex: themeCursorIdx + 1,
+                      anchorRating: themeAnchorRating,
+                      updatedAt: Date.now(),
+                    });
                   }}
-                  onNext={() => void loadNextThemePuzzle(activeTheme)}
+                  onNext={() => void loadThemeStreamPuzzle(activeTheme, true)}
                 />
               )}
             </>
@@ -587,22 +659,35 @@ export function PuzzlesPage() {
                 </div>
               ) : (
                 <ul className="themes-list">
-                  {sortedThemes.map((item) => (
-                    <li key={item.key} className="themes-list__row">
-                      <button
-                        type="button"
-                        className="themes-list__btn"
-                        onClick={() => selectTheme(item.key)}
-                      >
-                        <span className="themes-list__name">{item.label}</span>
-                        <span className="themes-list__count font-mono">
-                          {t('puzzles.themesCount', {
-                            count: item.count.toLocaleString(),
-                          })}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
+                  {sortedThemes.map((item) => {
+                    const stats = themeStatsMap.get(item.key);
+                    return (
+                      <li key={item.key} className="themes-list__row">
+                        <button
+                          type="button"
+                          className="themes-list__btn"
+                          onClick={() => selectTheme(item.key)}
+                        >
+                          <span className="themes-list__name">{item.label}</span>
+                          <span className="themes-list__right font-mono">
+                            {stats && stats.attempted > 0 && (
+                              <span className="themes-list__progress">
+                                {t('puzzles.themesProgress', {
+                                  solved: stats.solved,
+                                  attempted: stats.attempted,
+                                })}
+                              </span>
+                            )}
+                            <span className="themes-list__count">
+                              {t('puzzles.themesCount', {
+                                count: item.count.toLocaleString(),
+                              })}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>

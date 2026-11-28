@@ -6,7 +6,7 @@
  * - moves: space-separated UCI; moves[0] = opponent's setup move (auto-played),
  *   moves[1], moves[3], ... = solver moves; moves[2], moves[4], ... = opponent replies.
  */
-import type { MoveClass } from '../types/models';
+import type { MoveClass, PuzzleProgressRecord } from '../types/models';
 
 export interface PuzzleBucketMeta {
   from: number;
@@ -408,4 +408,165 @@ export async function findLichessPuzzleById(
     if (found) return found;
   }
   return null;
+}
+
+export interface ThemeProgressCounts {
+  solved: number;
+  attempted: number;
+}
+
+/**
+ * Aggregates solved and attempted puzzle counts per theme from stored Dexie progress.
+ * Only puzzles with `solvedCount > 0` (clean solve, never assisted/failed) count as solved.
+ */
+export function computeThemeProgressStats(
+  records: readonly PuzzleProgressRecord[],
+): Map<string, ThemeProgressCounts> {
+  const map = new Map<string, ThemeProgressCounts>();
+  for (const rec of records) {
+    const wasAttempted =
+      rec.attempts > 0 ||
+      rec.solvedCount > 0 ||
+      rec.failedCount > 0 ||
+      (rec.assistedCount ?? 0) > 0;
+    if (!wasAttempted) continue;
+
+    const isSolved = rec.solvedCount > 0;
+    for (const theme of rec.themes) {
+      let entry = map.get(theme);
+      if (!entry) {
+        entry = { solved: 0, attempted: 0 };
+        map.set(theme, entry);
+      }
+      entry.attempted += 1;
+      if (isSolved) entry.solved += 1;
+    }
+  }
+  return map;
+}
+
+/**
+ * Returns IDs of all Lichess puzzles the user has already attempted (solved, assisted, or failed).
+ * Fresh Daily and Themes streams exclude these so solved puzzles never repeat and failed/assisted
+ * puzzles return strictly via SRS.
+ */
+export function getAttemptedLichessPuzzleIds(
+  records: readonly PuzzleProgressRecord[],
+): Set<string> {
+  const ids = new Set<string>();
+  for (const rec of records) {
+    if (rec.source !== 'lichess') continue;
+    if (
+      rec.attempts > 0 ||
+      rec.solvedCount > 0 ||
+      rec.failedCount > 0 ||
+      (rec.assistedCount ?? 0) > 0
+    ) {
+      ids.add(rec.id);
+    }
+  }
+  return ids;
+}
+
+/**
+ * Deterministic ordering of puzzles in a bucket for a theme stream so per-theme
+ * cursor positions stay stable across reloads.
+ */
+export function sortThemeBucketCandidates(
+  puzzles: readonly PuzzleItem[],
+  anchorRating: number,
+): PuzzleItem[] {
+  return [...puzzles].sort((a, b) => {
+    const da = Math.abs(a.rating - anchorRating);
+    const db = Math.abs(b.rating - anchorRating);
+    if (da !== db) return da - db;
+    return a.id.localeCompare(b.id);
+  });
+}
+
+export interface ThemeStreamPick {
+  puzzle: PuzzleItem;
+  cursorIndex: number;
+  bucketFrom: number;
+}
+
+/**
+ * Picks the next unseen puzzle in a deterministic theme stream, resuming either
+ * the exact unfinished `resumePuzzleId` or continuing from `startIndex`.
+ */
+export async function pickNextThemePuzzle(options: {
+  theme: string;
+  anchorRating: number;
+  startIndex: number;
+  excludeIds: ReadonlySet<string>;
+  resumePuzzleId?: string;
+  resumeBucket?: number;
+}): Promise<ThemeStreamPick | null> {
+  const index = await loadPuzzleIndex();
+  const orderedBuckets = getBucketsOrderedByProximity(options.anchorRating, index.buckets);
+
+  // 1. Resume exact unfinished puzzle if still unseen/unattempted
+  if (options.resumePuzzleId && !options.excludeIds.has(options.resumePuzzleId)) {
+    if (options.resumeBucket !== undefined) {
+      const bucket = await loadPuzzleBucket(options.resumeBucket);
+      const found = bucket.find(
+        (p) => p.id === options.resumePuzzleId && p.themes.includes(options.theme),
+      );
+      if (found) {
+        return {
+          puzzle: found,
+          cursorIndex: Math.max(0, options.startIndex),
+          bucketFrom: options.resumeBucket,
+        };
+      }
+    }
+    const fallbackFound = await findLichessPuzzleById(
+      options.resumePuzzleId,
+      options.anchorRating,
+    );
+    if (fallbackFound && fallbackFound.themes.includes(options.theme)) {
+      return {
+        puzzle: fallbackFound,
+        cursorIndex: Math.max(0, options.startIndex),
+        bucketFrom: clampBucketFrom(fallbackFound.rating, index.buckets),
+      };
+    }
+  }
+
+  // 2. Continue forward from `startIndex` across deterministically ordered buckets
+  const start = Math.max(0, options.startIndex);
+  let globalIdx = 0;
+  let firstUnseenBeforeStart: ThemeStreamPick | null = null;
+
+  for (const bucketFrom of orderedBuckets) {
+    const bucket = await loadPuzzleBucket(bucketFrom);
+    const matching = bucket.filter((p) => p.themes.includes(options.theme));
+    if (matching.length === 0) continue;
+
+    const sorted = sortThemeBucketCandidates(matching, options.anchorRating);
+    for (const candidate of sorted) {
+      const idx = globalIdx;
+      globalIdx += 1;
+
+      if (options.excludeIds.has(candidate.id)) continue;
+
+      if (idx >= start) {
+        return {
+          puzzle: candidate,
+          cursorIndex: idx,
+          bucketFrom,
+        };
+      }
+      if (!firstUnseenBeforeStart) {
+        firstUnseenBeforeStart = {
+          puzzle: candidate,
+          cursorIndex: idx,
+          bucketFrom,
+        };
+      }
+    }
+  }
+
+  // 3. If nothing remained at/after startIndex, return any remaining unseen puzzle before startIndex
+  return firstUnseenBeforeStart;
 }

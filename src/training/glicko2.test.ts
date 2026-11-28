@@ -44,15 +44,26 @@ describe('Glicko-2 puzzle rating', () => {
     expect(vsEasy.delta).toBeLessThan(vsHard.delta);
   });
 
-  it('gives half the rating gain on a hinted solve', () => {
-    const player: GlickoPlayer = { rating: 800, rd: 150, vol: 0.06 };
-    const normal = updatePuzzleRating(player, 900, true);
-    const hinted = updatePuzzleRating(player, 900, true, { hinted: true });
+  it('treats an assisted (hinted) puzzle as a 0.5 Glicko-2 result', () => {
+    const player: GlickoPlayer = { rating: 1000, rd: 150, vol: 0.06 };
+    const win = updatePuzzleRating(player, 1000, 'solved');
+    const assisted = updatePuzzleRating(player, 1000, 'assisted');
+    const halfScore = updatePuzzleRating(player, 1000, 0.5);
+    const loss = updatePuzzleRating(player, 1000, 'failed');
 
-    expect(hinted.delta).toBeGreaterThan(0);
-    expect(hinted.delta).toBeLessThan(normal.delta);
-    // Allow 1-point rounding tolerance because final rating is rounded to integer
-    expect(Math.abs(hinted.delta - normal.delta / 2)).toBeLessThanOrEqual(1);
+    expect(assisted.rating).toBe(halfScore.rating);
+    expect(assisted.delta).toBe(0);
+    expect(assisted.rating).toBeLessThan(win.rating);
+    expect(assisted.rating).toBeGreaterThan(loss.rating);
+
+    // Against a much easier puzzle, assisted (0.5) drops rating slightly
+    const vsEasy = updatePuzzleRating(player, 700, 'assisted');
+    expect(vsEasy.delta).toBeLessThan(0);
+    // Against a much harder puzzle, assisted (0.5) gains slightly but less than a win
+    const vsHardWin = updatePuzzleRating(player, 1300, 'solved');
+    const vsHardAssisted = updatePuzzleRating(player, 1300, 'assisted');
+    expect(vsHardAssisted.delta).toBeGreaterThan(0);
+    expect(vsHardAssisted.delta).toBeLessThan(vsHardWin.delta);
   });
 
   it('stays numerically stable across long winning and losing streaks', () => {

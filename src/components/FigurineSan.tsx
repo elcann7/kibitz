@@ -1,5 +1,6 @@
 import { getPieceImageUrl } from './Board/boardUtils';
 import type { PieceCode, PieceType } from './Board/types';
+import { useAppStore } from '../store/useAppStore';
 import './FigurineSan.css';
 
 const PIECE_LETTERS = new Set(['K', 'Q', 'R', 'B', 'N']);
@@ -55,6 +56,7 @@ export interface FigurineSanProps {
 }
 
 export function FigurineSan({ san, color, className }: FigurineSanProps) {
+  const pieceSet = useAppStore((s) => s.settings.pieceSet);
   const parsed = parseFigurineSan(san);
   const pieceToneClass =
     color === 'b' ? 'figurine-san__piece figurine-san__piece--b' : 'figurine-san__piece';
@@ -63,7 +65,7 @@ export function FigurineSan({ san, color, className }: FigurineSanProps) {
     <span className={className ? `figurine-san ${className}` : 'figurine-san'} aria-label={san}>
       {parsed.leadingPiece && (
         <img
-          src={getPieceImageUrl(`${color}${parsed.leadingPiece}` as PieceCode)}
+          src={getPieceImageUrl(`${color}${parsed.leadingPiece}` as PieceCode, pieceSet)}
           alt=""
           aria-hidden="true"
           draggable={false}
@@ -73,7 +75,7 @@ export function FigurineSan({ san, color, className }: FigurineSanProps) {
       <span className="figurine-san__text">{parsed.body}</span>
       {parsed.promotionPiece && (
         <img
-          src={getPieceImageUrl(`${color}${parsed.promotionPiece}` as PieceCode)}
+          src={getPieceImageUrl(`${color}${parsed.promotionPiece}` as PieceCode, pieceSet)}
           alt=""
           aria-hidden="true"
           draggable={false}

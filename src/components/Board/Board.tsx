@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { ClassBadge } from '../ClassBadge';
 import { useI18n } from '../../i18n/useI18n';
+import { useAppStore } from '../../store/useAppStore';
 import {
   canMovePiece,
   clamp,
@@ -17,9 +18,15 @@ import {
   getPieceImageUrl,
   isLightSquare,
   parseFenPieces,
+  resolveAnnotationColor,
   squareToCoords,
+  toggleAnnotationArrow,
+  toggleAnnotationCircle,
 } from './boardUtils';
 import type {
+  AnnotationArrow,
+  AnnotationCircle,
+  AnnotationColor,
   BoardArrow,
   BoardProps,
   LegalMoveTarget,
@@ -70,6 +77,32 @@ interface ScopedPromotion {
   color: PieceColor;
 }
 
+interface ScopedAnnotations {
+  fen: string;
+  arrows: AnnotationArrow[];
+  circles: AnnotationCircle[];
+}
+
+interface ActiveAnnotDrag {
+  pointerId: number;
+  fen: string;
+  from: Square;
+  to: Square | null;
+  color: AnnotationColor;
+}
+
+const ANNOT_COLOR_VAR: Record<AnnotationColor, string> = {
+  green: 'var(--board-annot-green)',
+  red: 'var(--board-annot-red)',
+  blue: 'var(--board-annot-blue)',
+  orange: 'var(--board-annot-orange)',
+};
+
+const EMPTY_ANNOTATIONS: { arrows: AnnotationArrow[]; circles: AnnotationCircle[] } = {
+  arrows: [],
+  circles: [],
+};
+
 const SPRING_STIFFNESS = 420;
 const SPRING_DAMPING = 32;
 const SWAY_VELOCITY_FACTOR = 0.04;
@@ -92,13 +125,15 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function renderArrowSvg(
-  arrow: BoardArrow,
+function renderArrowGeometry(
+  fromSq: Square,
+  toSq: Square,
   orientation: 'white' | 'black',
-  index: number,
+  color: string,
+  key: string,
 ) {
-  const from = squareToCoords(arrow.from, orientation);
-  const to = squareToCoords(arrow.to, orientation);
+  const from = squareToCoords(fromSq, orientation);
+  const to = squareToCoords(toSq, orientation);
   const x1 = (from.col + 0.5) * 100;
   const y1 = (from.row + 0.5) * 100;
   const x2 = (to.col + 0.5) * 100;
@@ -131,13 +166,8 @@ function renderArrowSvg(
   const rightX = baseX - px * headHalfWidth;
   const rightY = baseY - py * headHalfWidth;
 
-  const color =
-    arrow.variant === 'played'
-      ? 'var(--board-arrow-played)'
-      : 'var(--board-arrow-best)';
-
   return (
-    <g key={`${arrow.from}-${arrow.to}-${arrow.variant ?? 'best'}-${index}`}>
+    <g key={key}>
       <line
         x1={sx}
         y1={sy}
@@ -155,6 +185,44 @@ function renderArrowSvg(
   );
 }
 
+function renderArrowSvg(
+  arrow: BoardArrow,
+  orientation: 'white' | 'black',
+  index: number,
+) {
+  const color =
+    arrow.variant === 'played'
+      ? 'var(--board-arrow-played)'
+      : 'var(--board-arrow-best)';
+  return renderArrowGeometry(
+    arrow.from,
+    arrow.to,
+    orientation,
+    color,
+    `${arrow.from}-${arrow.to}-${arrow.variant ?? 'best'}-${index}`,
+  );
+}
+
+function renderAnnotationCircleSvg(
+  circle: AnnotationCircle,
+  orientation: 'white' | 'black',
+) {
+  const coords = squareToCoords(circle.square, orientation);
+  const cx = (coords.col + 0.5) * 100;
+  const cy = (coords.row + 0.5) * 100;
+  return (
+    <circle
+      key={`circle-${circle.square}-${circle.color}`}
+      cx={cx}
+      cy={cy}
+      r="43"
+      fill="none"
+      stroke={ANNOT_COLOR_VAR[circle.color]}
+      strokeWidth="8"
+    />
+  );
+}
+
 export function Board({
   fen,
   orientation = 'white',
@@ -168,17 +236,20 @@ export function Board({
   badge = null,
   showCoordinates = true,
   boardTheme,
-  pieceSet = 'cburnett',
+  pieceSet: pieceSetProp,
   onMove,
   onSelectSquare,
   className,
 }: BoardProps) {
   const { t } = useI18n();
+  const storePieceSet = useAppStore((s) => s.settings.pieceSet);
+  const pieceSet = pieceSetProp ?? storePieceSet;
   const boardRef = useRef<HTMLDivElement | null>(null);
   const captureLayerRef = useRef<HTMLDivElement | null>(null);
   const pieceElsRef = useRef<Map<Square, HTMLImageElement>>(new Map());
   const dragImgRef = useRef<HTMLImageElement | null>(null);
   const dragRef = useRef<ActiveDragState | null>(null);
+  const annotDragRef = useRef<ActiveAnnotDrag | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastFrameTimeRef = useRef<number>(0);
   const pendingSnapRef = useRef<PendingSnap | null>(null);
@@ -186,6 +257,17 @@ export function Board({
 
   const [selection, setSelection] = useState<ScopedSelection | null>(null);
   const [promotion, setPromotion] = useState<ScopedPromotion | null>(null);
+  const [scopedAnnotations, setScopedAnnotations] = useState<ScopedAnnotations>({
+    fen,
+    arrows: [],
+    circles: [],
+  });
+  const [annotPreview, setAnnotPreview] = useState<{
+    fen: string;
+    from: Square;
+    to: Square;
+    color: AnnotationColor;
+  } | null>(null);
   const [draggingDisplay, setDraggingDisplay] = useState<{
     from: Square;
     piece: PieceCode;
@@ -195,6 +277,23 @@ export function Board({
 
   const selectedSquare = selection && selection.fen === fen ? selection.square : null;
   const activePromotion = promotion && promotion.fen === fen ? promotion : null;
+  const userAnnotations =
+    scopedAnnotations.fen === fen ? scopedAnnotations : EMPTY_ANNOTATIONS;
+  const activeAnnotPreview = annotPreview && annotPreview.fen === fen ? annotPreview : null;
+  const hasUserAnnotations =
+    userAnnotations.arrows.length > 0 || userAnnotations.circles.length > 0;
+
+  // Clear user annotations on left-click anywhere on the page
+  useEffect(() => {
+    if (!hasUserAnnotations) return;
+    const onGlobalPointerDown = (event: PointerEvent) => {
+      if (event.button === 0) {
+        setScopedAnnotations({ fen, arrows: [], circles: [] });
+      }
+    };
+    window.addEventListener('pointerdown', onGlobalPointerDown);
+    return () => window.removeEventListener('pointerdown', onGlobalPointerDown);
+  }, [fen, hasUserAnnotations]);
 
   const pieces = useMemo(() => parseFenPieces(fen), [fen]);
 
@@ -448,11 +547,42 @@ export function Board({
 
   const handlePointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
+      const boardEl = boardRef.current;
+      if (!boardEl) return;
+
+      // Right-button drag draws an arrow; right-click on a square toggles a circle
+      if (event.pointerType === 'mouse' && event.button === 2) {
+        if (activePromotion) return;
+        const rect = boardEl.getBoundingClientRect();
+        const square = squareFromClientPoint(event.clientX, event.clientY, rect);
+        if (!square) return;
+        event.preventDefault();
+        const color = resolveAnnotationColor({
+          shiftKey: event.shiftKey,
+          ctrlKey: event.ctrlKey,
+          metaKey: event.metaKey,
+          altKey: event.altKey,
+        });
+        boardEl.setPointerCapture(event.pointerId);
+        annotDragRef.current = {
+          pointerId: event.pointerId,
+          fen,
+          from: square,
+          to: square,
+          color,
+        };
+        setAnnotPreview({ fen, from: square, to: square, color });
+        return;
+      }
+
+      // Left-click clears user annotations even on non-interactive boards
+      if (event.button === 0 && hasUserAnnotations) {
+        setScopedAnnotations({ fen, arrows: [], circles: [] });
+      }
+
       if (!interactive || activePromotion) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
 
-      const boardEl = boardRef.current;
-      if (!boardEl) return;
       const rect = boardEl.getBoundingClientRect();
       const square = squareFromClientPoint(event.clientX, event.clientY, rect);
       if (!square) return;
@@ -507,6 +637,7 @@ export function Board({
       activePromotion,
       attemptMove,
       fen,
+      hasUserAnnotations,
       interactive,
       legalTargets,
       movableColor,
@@ -519,6 +650,28 @@ export function Board({
 
   const handlePointerMove = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
+      const annotState = annotDragRef.current;
+      if (annotState && annotState.pointerId === event.pointerId) {
+        const boardEl = boardRef.current;
+        if (!boardEl) return;
+        const rect = boardEl.getBoundingClientRect();
+        const nextSq = squareFromClientPoint(event.clientX, event.clientY, rect);
+        if (nextSq !== annotState.to) {
+          annotState.to = nextSq;
+          if (nextSq) {
+            setAnnotPreview({
+              fen: annotState.fen,
+              from: annotState.from,
+              to: nextSq,
+              color: annotState.color,
+            });
+          } else {
+            setAnnotPreview(null);
+          }
+        }
+        return;
+      }
+
       const state = dragRef.current;
       if (!state || state.pointerId !== event.pointerId) return;
 
@@ -554,11 +707,51 @@ export function Board({
         setHoveredSquare(nextHovered);
       }
     },
-    [orientation, startDragLoop],
+    [orientation, squareFromClientPoint, startDragLoop],
   );
 
   const finishDrag = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>, cancelled: boolean) => {
+      const annotState = annotDragRef.current;
+      if (annotState && annotState.pointerId === event.pointerId) {
+        annotDragRef.current = null;
+        setAnnotPreview(null);
+
+        const boardEl = boardRef.current;
+        if (boardEl && boardEl.hasPointerCapture(event.pointerId)) {
+          boardEl.releasePointerCapture(event.pointerId);
+        }
+
+        if (cancelled || annotState.fen !== fen) return;
+        const rect = boardEl?.getBoundingClientRect();
+        const endSq = rect
+          ? squareFromClientPoint(event.clientX, event.clientY, rect)
+          : annotState.to;
+        if (!endSq) return;
+
+        setScopedAnnotations((prev) => {
+          const base = prev.fen === fen ? prev : { fen, arrows: [], circles: [] };
+          if (endSq === annotState.from) {
+            return {
+              fen,
+              arrows: base.arrows,
+              circles: toggleAnnotationCircle(base.circles, annotState.from, annotState.color),
+            };
+          }
+          return {
+            fen,
+            arrows: toggleAnnotationArrow(
+              base.arrows,
+              annotState.from,
+              endSq,
+              annotState.color,
+            ),
+            circles: base.circles,
+          };
+        });
+        return;
+      }
+
       const state = dragRef.current;
       if (!state || state.pointerId !== event.pointerId) return;
 
@@ -612,6 +805,7 @@ export function Board({
     },
     [
       attemptMove,
+      fen,
       getLegalMoves,
       onSelectSquare,
       squareFromClientPoint,
@@ -675,6 +869,7 @@ export function Board({
       ref={boardRef}
       className={className ? `board ${className}` : 'board'}
       data-board-theme={boardTheme}
+      onContextMenu={(e) => e.preventDefault()}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={(e) => finishDrag(e, false)}
@@ -775,10 +970,34 @@ export function Board({
       {/* Transient captured-piece fade layer */}
       <div ref={captureLayerRef} className="board__capture-layer" aria-hidden="true" />
 
-      {/* Arrows SVG layer */}
-      {arrows.length > 0 && (
+      {/* Arrows & user annotations SVG layer */}
+      {(arrows.length > 0 ||
+        userAnnotations.circles.length > 0 ||
+        userAnnotations.arrows.length > 0 ||
+        (activeAnnotPreview && activeAnnotPreview.from !== activeAnnotPreview.to)) && (
         <svg className="board__arrows" viewBox="0 0 800 800" aria-hidden="true">
+          {userAnnotations.circles.map((circle) =>
+            renderAnnotationCircleSvg(circle, orientation),
+          )}
           {arrows.map((arrow, idx) => renderArrowSvg(arrow, orientation, idx))}
+          {userAnnotations.arrows.map((arrow, idx) =>
+            renderArrowGeometry(
+              arrow.from,
+              arrow.to,
+              orientation,
+              ANNOT_COLOR_VAR[arrow.color],
+              `user-${arrow.from}-${arrow.to}-${arrow.color}-${idx}`,
+            ),
+          )}
+          {activeAnnotPreview &&
+            activeAnnotPreview.from !== activeAnnotPreview.to &&
+            renderArrowGeometry(
+              activeAnnotPreview.from,
+              activeAnnotPreview.to,
+              orientation,
+              ANNOT_COLOR_VAR[activeAnnotPreview.color],
+              'user-preview',
+            )}
         </svg>
       )}
 

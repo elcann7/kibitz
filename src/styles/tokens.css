@@ -24,8 +24,13 @@
   --board-check-ring: rgba(221, 76, 66, 0.78);
   --board-arrow-best: rgba(217, 164, 65, 0.88);
   --board-arrow-played: rgba(166, 160, 150, 0.72);
+  --board-annot-green: rgba(114, 178, 72, 0.72);
+  --board-annot-red: rgba(221, 76, 66, 0.75);
+  --board-annot-blue: rgba(76, 142, 224, 0.75);
+  --board-annot-orange: rgba(234, 139, 55, 0.78);
   --board-drag-shadow: 0 10px 18px rgba(0, 0, 0, 0.35);
   --backdrop: rgba(30, 29, 27, 0.55);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a6a096' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 
   /* Classification marks (semantic, independent of UI theme) */
   --class-brilliant: #26b3a6;
@@ -111,6 +116,7 @@
   --accent-fg: #ffffff;
   --accent-subtle: rgba(138, 95, 18, 0.12);
   --backdrop: rgba(31, 29, 26, 0.38);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b655b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 }
 
 /* Board themes (same in both dark and light UI themes) */

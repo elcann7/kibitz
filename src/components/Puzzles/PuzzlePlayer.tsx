@@ -39,11 +39,16 @@ import {
   sameUci,
   uciToSquares,
 } from '../../training/chessHelpers';
-import type { PlayerColor, PuzzleProgressRecord } from '../../types/models';
+import type {
+  PlayerColor,
+  PuzzleAttemptResult,
+  PuzzleProgressRecord,
+} from '../../types/models';
 import './PuzzlePlayer.css';
 
 export interface PuzzleOutcome {
   puzzleId: string;
+  result: PuzzleAttemptResult;
   solvedCleanly: boolean;
   usedHint: boolean;
   attempts: number;
@@ -136,12 +141,13 @@ function PuzzlePlayerInner({
   });
   const [feedback, setFeedback] = useState<'none' | 'keepGoing' | 'wrong'>('none');
   const [attempts, setAttempts] = useState<number>(0);
-  const [usedHint, setUsedHint] = useState<boolean>(false);
   const [hintSquare, setHintSquare] = useState<Square | null>(null);
-  const [failedOnce, setFailedOnce] = useState<boolean>(false);
+  const [lockedResult, setLockedResult] = useState<PuzzleAttemptResult | null>(null);
+  const [isReplay, setIsReplay] = useState<boolean>(false);
   const [ratingDelta, setRatingDelta] = useState<number | null>(null);
 
-  const ratedRef = useRef<boolean>(false);
+  const lockedResultRef = useRef<PuzzleAttemptResult | null>(null);
+  const usedHintRef = useRef<boolean>(false);
   const timersRef = useRef<number[]>([]);
 
   const clearTimers = useCallback(() => {
@@ -159,10 +165,20 @@ function PuzzlePlayerInner({
     timersRef.current.push(id);
   }, []);
 
-  const persistOutcome = useCallback(
-    async (solved: boolean, hinted: boolean, currentAttempts: number): Promise<number> => {
-      if (ratedRef.current) return 0;
-      ratedRef.current = true;
+  /**
+   * Locks and persists the FIRST outcome of this puzzle.
+   * Subsequent replays after Show solution / failure / hint never mutate rating, SRS, or stats.
+   */
+  const lockAndPersistOutcome = useCallback(
+    async (
+      result: PuzzleAttemptResult,
+      currentAttempts: number,
+    ): Promise<{ delta: number; wasFirstLock: boolean }> => {
+      if (lockedResultRef.current !== null) {
+        return { delta: 0, wasFirstLock: false };
+      }
+      lockedResultRef.current = result;
+      setLockedResult(result);
 
       const nextGlicko = updatePuzzleRating(
         {
@@ -171,8 +187,7 @@ function PuzzlePlayerInner({
           vol: puzzleVol ?? DEFAULT_PUZZLE_VOL,
         },
         puzzle.rating,
-        solved,
-        { hinted: solved && hinted },
+        result,
       );
 
       setRatingDelta(nextGlicko.delta);
@@ -184,18 +199,24 @@ function PuzzlePlayerInner({
       });
 
       const now = Date.now();
-      const srsCard = await recordPuzzleSrs(puzzle.id, solved, now);
+      // Hinted ('assisted') and 'failed' both go to SRS as failed; only 'solved' passes SRS
+      const srsCard = await recordPuzzleSrs(puzzle.id, result, now, puzzle.source);
 
       const existing = await db.puzzleProgress.get(puzzle.id);
+      const isSolved = result === 'solved';
+      const isAssisted = result === 'assisted';
+      const isFailed = result === 'failed';
+
       const nextRecord: PuzzleProgressRecord = existing
         ? {
             ...existing,
             attempts: existing.attempts + Math.max(1, currentAttempts),
-            solvedCount: existing.solvedCount + (solved ? 1 : 0),
-            failedCount: existing.failedCount + (solved ? 0 : 1),
-            lastResult: solved ? 'solved' : 'failed',
+            solvedCount: existing.solvedCount + (isSolved ? 1 : 0),
+            assistedCount: (existing.assistedCount ?? 0) + (isAssisted ? 1 : 0),
+            failedCount: existing.failedCount + (isFailed ? 1 : 0),
+            lastResult: result,
             lastAttemptAt: now,
-            nextDueAt: srsCard?.dueAt ?? existing.nextDueAt,
+            nextDueAt: srsCard?.dueAt,
           }
         : {
             id: puzzle.id,
@@ -206,18 +227,32 @@ function PuzzlePlayerInner({
             rating: puzzle.rating,
             themes: puzzle.themes,
             attempts: Math.max(1, currentAttempts),
-            solvedCount: solved ? 1 : 0,
-            failedCount: solved ? 0 : 1,
-            lastResult: solved ? 'solved' : 'failed',
+            solvedCount: isSolved ? 1 : 0,
+            assistedCount: isAssisted ? 1 : 0,
+            failedCount: isFailed ? 1 : 0,
+            lastResult: result,
             lastAttemptAt: now,
             ...(srsCard ? { nextDueAt: srsCard.dueAt } : {}),
           };
 
       await db.puzzleProgress.put(nextRecord);
-      void recordPuzzleCompleted({ isPersonal: puzzle.source === 'personal' }, now);
-      return nextGlicko.delta;
+      void recordPuzzleCompleted(
+        { isPersonal: puzzle.source === 'personal', solved: isSolved },
+        now,
+      );
+
+      onComplete?.({
+        puzzleId: puzzle.id,
+        result,
+        solvedCleanly: isSolved,
+        usedHint: isAssisted || usedHintRef.current,
+        attempts: Math.max(1, currentAttempts),
+        ratingDelta: nextGlicko.delta,
+      });
+
+      return { delta: nextGlicko.delta, wasFirstLock: true };
     },
-    [puzzle, puzzleRating, puzzleRd, puzzleVol, updateSettings],
+    [onComplete, puzzle, puzzleRating, puzzleRd, puzzleVol, updateSettings],
   );
 
   // Auto-play the opponent's setup move (moves[0]) for Lichess puzzles
@@ -257,6 +292,9 @@ function PuzzlePlayerInner({
 
   const handleRestart = useCallback(() => {
     clearTimers();
+    if (lockedResultRef.current !== null) {
+      setIsReplay(true);
+    }
     const chess = new Chess(puzzle.fen);
     const startStep: TimelineStep = {
       fen: puzzle.fen,
@@ -306,7 +344,7 @@ function PuzzlePlayerInner({
     const expectedUci = puzzle.moves[moveIdx];
     const sq = uciToSquares(expectedUci);
     if (!sq) return;
-    setUsedHint(true);
+    usedHintRef.current = true;
     setHintSquare(sq.from);
     setViewIndex(timeline.length - 1);
   }, [moveIdx, phase, puzzle.moves, timeline.length]);
@@ -318,17 +356,8 @@ function PuzzlePlayerInner({
     setFeedback('none');
     setPhase('solution');
 
-    if (!ratedRef.current) {
-      setFailedOnce(true);
-      void persistOutcome(false, usedHint, Math.max(1, attempts)).then((delta) => {
-        onComplete?.({
-          puzzleId: puzzle.id,
-          solvedCleanly: false,
-          usedHint,
-          attempts: Math.max(1, attempts),
-          ratingDelta: delta,
-        });
-      });
+    if (lockedResultRef.current === null) {
+      void lockAndPersistOutcome('failed', Math.max(1, attempts));
     }
 
     // Play out all remaining moves in puzzle.moves sequentially with normal animation
@@ -370,15 +399,12 @@ function PuzzlePlayerInner({
     attempts,
     clearTimers,
     latestStep.fen,
+    lockAndPersistOutcome,
     moveIdx,
-    onComplete,
-    persistOutcome,
     phase,
-    puzzle.id,
     puzzle.moves,
     schedule,
     timeline.length,
-    usedHint,
   ]);
 
   const handleFlip = useCallback(() => {
@@ -425,9 +451,8 @@ function PuzzlePlayerInner({
       if (!isCorrect) {
         playSound('fail');
         setFeedback('wrong');
-        setFailedOnce(true);
-        if (!ratedRef.current) {
-          void persistOutcome(false, usedHint, nextAttempts);
+        if (lockedResultRef.current === null) {
+          void lockAndPersistOutcome('failed', nextAttempts);
         }
         return;
       }
@@ -452,29 +477,20 @@ function PuzzlePlayerInner({
 
       // Check if puzzle is now complete
       if (nextMoveIdx >= puzzle.moves.length || chess.isCheckmate()) {
-        playSound('success');
         setPhase('solved');
         setFeedback('none');
 
-        const solvedCleanly = !failedOnce;
-        if (!ratedRef.current) {
-          void persistOutcome(true, usedHint, nextAttempts).then((delta) => {
-            onComplete?.({
-              puzzleId: puzzle.id,
-              solvedCleanly,
-              usedHint,
-              attempts: nextAttempts,
-              ratingDelta: delta,
-            });
-          });
+        if (lockedResultRef.current === null) {
+          const outcome: PuzzleAttemptResult = usedHintRef.current ? 'assisted' : 'solved';
+          if (outcome === 'solved') {
+            playSound('success');
+          } else {
+            playMoveFeedbackSound(applied.san);
+          }
+          void lockAndPersistOutcome(outcome, nextAttempts);
         } else {
-          onComplete?.({
-            puzzleId: puzzle.id,
-            solvedCleanly: false,
-            usedHint,
-            attempts: nextAttempts,
-            ratingDelta: ratingDelta ?? 0,
-          });
+          // Result is already locked (failed, assisted, or solved earlier); replay never changes it
+          playMoveFeedbackSound(applied.san);
         }
         return;
       }
@@ -514,19 +530,14 @@ function PuzzlePlayerInner({
     },
     [
       attempts,
-      failedOnce,
       isViewingLatest,
       latestStep.fen,
+      lockAndPersistOutcome,
       moveIdx,
-      onComplete,
-      persistOutcome,
       phase,
-      puzzle.id,
       puzzle.moves,
-      ratingDelta,
       schedule,
       timeline,
-      usedHint,
     ],
   );
 
@@ -619,9 +630,18 @@ function PuzzlePlayerInner({
   const statusText = (() => {
     if (phase === 'setup' || phase === 'opponent') return t('puzzles.status.opponentMoving');
     if (phase === 'solved') {
-      return usedHint && !failedOnce
-        ? t('puzzles.status.solvedHinted')
-        : t('puzzles.status.solved');
+      if (lockedResult === 'failed') {
+        return t('puzzles.status.replayLockedFailed');
+      }
+      if (lockedResult === 'assisted') {
+        return isReplay
+          ? t('puzzles.status.replayLockedAssisted')
+          : t('puzzles.status.solvedHinted');
+      }
+      if (isReplay && lockedResult === 'solved') {
+        return t('puzzles.status.replayLockedSolved');
+      }
+      return t('puzzles.status.solved');
     }
     if (phase === 'solution') return t('puzzles.status.solutionShown');
     if (feedback === 'wrong') return t('puzzles.status.wrong');
@@ -630,7 +650,11 @@ function PuzzlePlayerInner({
   })();
 
   const statusTone = (() => {
-    if (phase === 'solved') return 'puzzle-status--success';
+    if (phase === 'solved') {
+      if (lockedResult === 'failed') return 'puzzle-status--fail';
+      if (lockedResult === 'assisted') return 'puzzle-status--good';
+      return 'puzzle-status--success';
+    }
     if (feedback === 'wrong' || phase === 'solution') return 'puzzle-status--fail';
     if (feedback === 'keepGoing') return 'puzzle-status--good';
     return '';
@@ -749,7 +773,7 @@ function PuzzlePlayerInner({
             <div className="puzzle-meta-item">
               <span className="puzzle-meta-item__label">{t('puzzles.puzzleRating')}</span>
               <span className="puzzle-meta-item__val font-mono">
-                {isFinished || failedOnce ? puzzle.rating : '—'}
+                {isFinished || lockedResult !== null ? puzzle.rating : '—'}
               </span>
             </div>
           </div>

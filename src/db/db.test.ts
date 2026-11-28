@@ -7,7 +7,7 @@ describe('db helpers', () => {
     expect(defaults.id).toBe('default');
     expect(defaults.language).toBe('az');
     expect(defaults.boardTheme).toBe('olive');
-    expect(defaults.pieceSet).toBe('cburnett');
+    expect(defaults.pieceSet).toBe('staunty');
     expect(defaults.soundEnabled).toBe(true);
     expect(defaults.soundVolume).toBe(0.4);
     expect(defaults.engineDepth).toBe(16);

@@ -73,6 +73,23 @@ export function GamesPage() {
     return games.filter((g) => g.timeClass === filter);
   }, [games, filter]);
 
+  const unanalysedIds = useMemo(
+    () =>
+      filteredGames
+        .filter((g) => {
+          const isActive = queueSnap.activeGameId === g.id;
+          const isQueued = queueSnap.queuedIds.includes(g.id);
+          return !isActive && !isQueued && (g.status === 'idle' || g.status === 'error');
+        })
+        .map((g) => g.id),
+    [filteredGames, queueSnap.activeGameId, queueSnap.queuedIds],
+  );
+
+  const hasActiveQueue =
+    queueSnap.activeGameId !== null ||
+    queueSnap.queuedIds.length > 0 ||
+    games.some((g) => g.status === 'queued' || g.status === 'analysing');
+
   const handleManualSync = async () => {
     const trimmed = username.trim();
     if (!trimmed || syncState === 'checking') return;
@@ -206,18 +223,40 @@ export function GamesPage() {
           ))}
         </div>
 
-        {username.trim() && (
-          <div className="games-account-tag font-mono">
-            <span>{username.trim()}</span>
+        <div className="games-toolbar__right">
+          {unanalysedIds.length > 0 && (
             <button
               type="button"
-              className="games-account-change"
-              onClick={() => setShowConnectForm(true)}
+              className="btn btn-sm"
+              onClick={() => void analysisQueue.enqueueMany(unanalysedIds)}
             >
-              {t('games.changeUser')}
+              <Play size={12} strokeWidth={1.75} />
+              <span>{t('games.action.analyseAll', { count: unanalysedIds.length })}</span>
             </button>
-          </div>
-        )}
+          )}
+          {hasActiveQueue && (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => void analysisQueue.cancelAll()}
+            >
+              <Square size={12} strokeWidth={2} />
+              <span>{t('games.action.cancelAll')}</span>
+            </button>
+          )}
+          {username.trim() && (
+            <div className="games-account-tag font-mono">
+              <span>{username.trim()}</span>
+              <button
+                type="button"
+                className="games-account-change"
+                onClick={() => setShowConnectForm(true)}
+              >
+                {t('games.changeUser')}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {filteredGames.length === 0 ? (
@@ -358,18 +397,25 @@ export function GamesPage() {
                         )}
 
                         {(effectiveStatus === 'idle' || effectiveStatus === 'error') && (
-                          <button
-                            type="button"
-                            className="btn btn-sm"
-                            onClick={() => void analysisQueue.enqueue(game.id, true)}
-                          >
-                            <Play size={12} strokeWidth={1.75} />
-                            <span>
+                          <div className="games-progress-group">
+                            <span className="games-status-text">
                               {effectiveStatus === 'error'
-                                ? t('games.action.retry')
-                                : t('games.action.analyse')}
+                                ? t('games.status.error')
+                                : t('games.status.idle')}
                             </span>
-                          </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              onClick={() => void analysisQueue.enqueue(game.id, true)}
+                            >
+                              <Play size={12} strokeWidth={1.75} />
+                              <span>
+                                {effectiveStatus === 'error'
+                                  ? t('games.action.retry')
+                                  : t('games.action.analyse')}
+                              </span>
+                            </button>
+                          </div>
                         )}
                       </div>
                     </td>

@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/Layout/AppShell';
 import { TodayPage } from './pages/TodayPage';
 import { GamesPage } from './pages/GamesPage';
+import { AnalysisPage } from './pages/AnalysisPage';
 import { ReviewPage } from './pages/ReviewPage';
 import { PuzzlesPage } from './pages/PuzzlesPage';
 import { OpeningsPage } from './pages/OpeningsPage';
@@ -39,6 +40,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<TodayPage />} />
           <Route path="/games" element={<GamesPage />} />
+          <Route path="/analysis" element={<AnalysisPage />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/review/:id" element={<ReviewPage />} />
           <Route path="/puzzles" element={<PuzzlesPage />} />

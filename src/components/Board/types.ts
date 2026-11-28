@@ -1,4 +1,4 @@
-import type { BoardTheme, MoveClass, PlayerColor } from '../../types/models';
+import type { BoardTheme, MoveClass, PieceSet, PlayerColor } from '../../types/models';
 
 export type FileChar = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h';
 export type RankChar = '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8';
@@ -16,6 +16,19 @@ export interface LegalMoveTarget {
 }
 
 export type BoardArrowVariant = 'best' | 'played';
+
+export type AnnotationColor = 'green' | 'red' | 'blue' | 'orange';
+
+export interface AnnotationArrow {
+  from: Square;
+  to: Square;
+  color: AnnotationColor;
+}
+
+export interface AnnotationCircle {
+  square: Square;
+  color: AnnotationColor;
+}
 
 export interface BoardArrow {
   from: Square;
@@ -42,7 +55,7 @@ export interface BoardProps {
   badge?: BoardSquareBadge | null;
   showCoordinates?: boolean;
   boardTheme?: BoardTheme;
-  pieceSet?: 'cburnett';
+  pieceSet?: PieceSet;
   onMove?: (from: Square, to: Square, promotion?: PromotionPiece) => boolean | void;
   onSelectSquare?: (square: Square | null) => void;
   className?: string;

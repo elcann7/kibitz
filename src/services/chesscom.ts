@@ -231,6 +231,17 @@ function mapPlayerResult(sideResult: string | undefined): GameResult {
   return 'loss';
 }
 
+export function shouldAutoAnalyseGame(params: {
+  autoAnalyse: boolean;
+  isFirstImport: boolean;
+  endTimeMs: number;
+  connectedAtMs: number;
+}): boolean {
+  if (!params.autoAnalyse) return false;
+  if (params.isFirstImport) return false;
+  return params.endTimeMs > params.connectedAtMs;
+}
+
 /**
  * Converts a finished chess.com archive game JSON object into a local GameRecord.
  * Returns null for non-standard chess variants, missing PGNs, or games with no moves.
@@ -238,7 +249,7 @@ function mapPlayerResult(sideResult: string | undefined): GameResult {
 export function mapChessComGameToRecord(
   raw: ChessComApiGame,
   username: string,
-  autoAnalyse: boolean,
+  queueForAnalysis = false,
 ): GameRecord | null {
   if (raw.rules && raw.rules !== 'chess') return null;
   if (!raw.pgn || !raw.end_time) return null;
@@ -290,7 +301,7 @@ export function mapChessComGameToRecord(
     termination: playerSide?.result ?? parsed.headers.Termination,
     openingEco: parsed.opening?.eco ?? parsed.headers.ECO,
     openingName: parsed.opening?.name,
-    status: autoAnalyse ? 'queued' : 'idle',
+    status: queueForAnalysis ? 'queued' : 'idle',
     analysisProgress: 0,
     importedAt: Date.now(),
     source: 'chess.com',
@@ -383,9 +394,20 @@ export async function syncChessComGames(
   }
 
   const settings = await loadSettings();
+  const now = Date.now();
   const etags: Record<string, string> = { ...(settings.archiveEtags ?? {}) };
   const isFirstImport =
     Boolean(options?.forceFullInitial) || settings.initialImportUsername !== username;
+
+  // Auto-analyse applies ONLY to games that finished after the account was connected (never the backlog).
+  const hasConnectedTimestamp =
+    settings.accountConnectedUsername?.trim().toLowerCase() === username &&
+    typeof settings.accountConnectedAt === 'number';
+  const connectedAtMs = hasConnectedTimestamp
+    ? settings.accountConnectedAt!
+    : isFirstImport
+      ? now
+      : (settings.lastSyncAt ?? now);
 
   const archivesUrl = `${CHESS_COM_BASE}/player/${encodeURIComponent(username)}/games/archives`;
   // Only send archives ETag when not doing first import (we need URLs to fetch previous month)
@@ -398,8 +420,10 @@ export async function syncChessComGames(
 
   if (archives.length === 0) {
     await saveSettingsPatch({
-      lastSyncAt: Date.now(),
+      lastSyncAt: now,
       initialImportUsername: username,
+      accountConnectedAt: connectedAtMs,
+      accountConnectedUsername: username,
     });
     if (isFirstImport || !settings.puzzleRatingInitializedFor || settings.chessComRapidRating === undefined) {
       await syncChessComProfileRatings(username, options?.signal);
@@ -441,17 +465,29 @@ export async function syncChessComGames(
 
   const existingIds = new Set(await db.games.toCollection().primaryKeys());
   const newRecords: GameRecord[] = [];
+  const autoQueueIds: string[] = [];
 
   for (const raw of capped) {
     const candidateId = raw.uuid?.trim() || raw.url?.trim();
     if (candidateId && existingIds.has(candidateId)) continue;
 
-    const record = mapChessComGameToRecord(raw, username, settings.autoAnalyse);
+    const endTimeMs = (raw.end_time ?? 0) * 1000;
+    const queueThisGame = shouldAutoAnalyseGame({
+      autoAnalyse: settings.autoAnalyse,
+      isFirstImport,
+      endTimeMs,
+      connectedAtMs,
+    });
+
+    const record = mapChessComGameToRecord(raw, username, queueThisGame);
     if (!record) continue;
     if (existingIds.has(record.id)) continue;
 
     existingIds.add(record.id);
     newRecords.push(record);
+    if (queueThisGame) {
+      autoQueueIds.push(record.id);
+    }
   }
 
   if (newRecords.length > 0) {
@@ -462,6 +498,8 @@ export async function syncChessComGames(
     lastSyncAt: Date.now(),
     archiveEtags: etags,
     initialImportUsername: username,
+    accountConnectedAt: connectedAtMs,
+    accountConnectedUsername: username,
   });
 
   if (isFirstImport || !settings.puzzleRatingInitializedFor || settings.chessComRapidRating === undefined) {
@@ -469,11 +507,9 @@ export async function syncChessComGames(
   }
 
   const queuedIds: string[] = [];
-  if (settings.autoAnalyse) {
-    for (const rec of newRecords) {
-      queuedIds.push(rec.id);
-      await analysisQueue.enqueue(rec.id);
-    }
+  for (const id of autoQueueIds) {
+    queuedIds.push(id);
+    await analysisQueue.enqueue(id);
   }
 
   return {

@@ -42,12 +42,14 @@ function prefersReducedMotion(): boolean {
 
 export function OpeningDrillView({ queue, backLabel, onBack }: OpeningDrillViewProps) {
   const { t } = useI18n();
+  // Snapshot the session queue once non-empty so Dexie SRS updates mid-session never shift indices
+  const [sessionQueue, setSessionQueue] = useState<readonly DrillQueueItem[]>(() => [...queue]);
   const [queueIdx, setQueueIdx] = useState<number>(0);
   const [cleanLines, setCleanLines] = useState<number>(0);
   const [sessionDone, setSessionDone] = useState<boolean>(false);
   const [retryKey, setRetryKey] = useState<number>(0);
 
-  if (queue.length === 0) {
+  if (sessionQueue.length === 0) {
     return (
       <div className="trainer-empty-panel">
         <h2 className="trainer-empty-panel__title">{t('openings.drill.noDueTitle')}</h2>
@@ -68,7 +70,7 @@ export function OpeningDrillView({ queue, backLabel, onBack }: OpeningDrillViewP
         <p className="trainer-empty-panel__serif">
           {t('openings.drill.sessionCompleteDesc', {
             clean: cleanLines,
-            total: queue.length,
+            total: sessionQueue.length,
           })}
         </p>
         <div className="trainer-finish-actions">
@@ -79,6 +81,7 @@ export function OpeningDrillView({ queue, backLabel, onBack }: OpeningDrillViewP
             type="button"
             className="btn"
             onClick={() => {
+              setSessionQueue([...sessionQueue]);
               setQueueIdx(0);
               setCleanLines(0);
               setSessionDone(false);
@@ -93,14 +96,14 @@ export function OpeningDrillView({ queue, backLabel, onBack }: OpeningDrillViewP
     );
   }
 
-  const currentItem = queue[queueIdx]!;
+  const currentItem = sessionQueue[queueIdx] ?? sessionQueue[0]!;
 
   return (
     <OpeningDrillLine
       key={`${currentItem.course.id}:${currentItem.line.id}:${queueIdx}:${retryKey}`}
       item={currentItem}
       queueIndex={queueIdx}
-      queueLength={queue.length}
+      queueLength={sessionQueue.length}
       backLabel={backLabel}
       onBack={onBack}
       onLineComplete={(wasClean) => {
@@ -108,7 +111,7 @@ export function OpeningDrillView({ queue, backLabel, onBack }: OpeningDrillViewP
       }}
       onRetryLine={() => setRetryKey((k) => k + 1)}
       onNextLine={() => {
-        if (queueIdx + 1 >= queue.length) {
+        if (queueIdx + 1 >= sessionQueue.length) {
           setSessionDone(true);
         } else {
           setQueueIdx((i) => i + 1);
@@ -154,6 +157,7 @@ function OpeningDrillLine({
   // `plyCursor` = index of next ply to be played (0..plies.length)
   const [plyCursor, setPlyCursor] = useState<number>(0);
   const [hadMistake, setHadMistake] = useState<boolean>(false);
+  const [usedHint, setUsedHint] = useState<boolean>(false);
   const [wrongArrow, setWrongArrow] = useState<BoardArrow | null>(null);
   const [wrongExpectedSan, setWrongExpectedSan] = useState<string | null>(null);
   const [hintSquare, setHintSquare] = useState<Square | null>(null);
@@ -161,7 +165,14 @@ function OpeningDrillLine({
   const [finished, setFinished] = useState<boolean>(false);
 
   const recordedRef = useRef<boolean>(false);
+  const hadMistakeRef = useRef<boolean>(false);
+  const usedHintRef = useRef<boolean>(false);
+  const onLineCompleteRef = useRef(onLineComplete);
   const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    onLineCompleteRef.current = onLineComplete;
+  }, [onLineComplete]);
 
   useEffect(() => {
     return () => {
@@ -178,34 +189,34 @@ function OpeningDrillLine({
   const isUserTurn =
     !finished && currentExpectedPly !== null && currentExpectedPly.color === userSideColor;
 
-  const finishLine = useCallback(
-    (mistakeHappened: boolean) => {
-      if (recordedRef.current) return;
-      recordedRef.current = true;
-      setFinished(true);
-      setWrongArrow(null);
-      setWrongExpectedSan(null);
-      setHintSquare(null);
+  const finishLine = useCallback(() => {
+    if (recordedRef.current) return;
+    recordedRef.current = true;
+    setFinished(true);
+    setWrongArrow(null);
+    setWrongExpectedSan(null);
+    setHintSquare(null);
 
-      const clean = !mistakeHappened;
-      if (clean) {
-        playSound('success');
-      }
+    // Passing requires zero wrong moves AND zero hints; otherwise SM-2 'again'
+    const passed = !hadMistakeRef.current && !usedHintRef.current;
+    if (passed) {
+      playSound('success');
+    }
 
-      void recordOpeningDrillSrs(course.id, line.id, clean).then((updatedCard) => {
+    void recordOpeningDrillSrs(course.id, line.id, passed).then((updatedCard) => {
+      if (passed) {
         void recordOpeningActivity();
-        setCompletedInterval(formatSrsInterval(updatedCard.intervalDays, lang));
-        onLineComplete(clean);
-      });
-    },
-    [course.id, lang, line.id, onLineComplete],
-  );
+      }
+      setCompletedInterval(formatSrsInterval(updatedCard.intervalDays, lang));
+      onLineCompleteRef.current(passed);
+    });
+  }, [course.id, lang, line.id]);
 
   // Auto-play opponent moves (including ply 0 when user plays Black, and trailing opponent moves)
   useEffect(() => {
     if (finished) return;
     if (plyCursor >= plies.length) {
-      finishLine(hadMistake);
+      finishLine();
       return;
     }
 
@@ -219,7 +230,7 @@ function OpeningDrillLine({
       const nextCursor = plyCursor + 1;
       setPlyCursor(nextCursor);
       if (nextCursor >= plies.length) {
-        finishLine(hadMistake);
+        finishLine();
       }
     }, delay);
 
@@ -229,7 +240,7 @@ function OpeningDrillLine({
         timerRef.current = null;
       }
     };
-  }, [finishLine, finished, hadMistake, plyCursor, plies, userSideColor]);
+  }, [finishLine, finished, plyCursor, plies, userSideColor]);
 
   const boardFen = lastPlayedPly ? lastPlayedPly.fenAfter : computed.initialFen;
   const checkSquare = useMemo(() => findCheckedKingSquare(boardFen), [boardFen]);
@@ -254,6 +265,7 @@ function OpeningDrillLine({
 
       if (!isCorrect) {
         playSound('fail');
+        hadMistakeRef.current = true;
         setHadMistake(true);
         setHintSquare(null);
         setWrongExpectedSan(currentExpectedPly.san);
@@ -272,25 +284,25 @@ function OpeningDrillLine({
 
       const nextCursor = plyCursor + 1;
       const isEnd = nextCursor >= plies.length;
+      const willPass = !hadMistakeRef.current && !usedHintRef.current;
 
-      if (!isEnd) {
-        playMoveFeedbackSound(currentExpectedPly.san);
-      } else if (hadMistake) {
-        // Line finished with a mistake -> play normal move sound (no success chime)
+      if (!isEnd || !willPass) {
         playMoveFeedbackSound(currentExpectedPly.san);
       }
 
       setPlyCursor(nextCursor);
 
       if (isEnd) {
-        finishLine(hadMistake);
+        finishLine();
       }
     },
-    [currentExpectedPly, finishLine, hadMistake, isUserTurn, plyCursor, plies.length],
+    [currentExpectedPly, finishLine, isUserTurn, plyCursor, plies.length],
   );
 
   const handleHint = useCallback(() => {
     if (!isUserTurn || !currentExpectedPly) return;
+    usedHintRef.current = true;
+    setUsedHint(true);
     setHintSquare(currentExpectedPly.from);
   }, [currentExpectedPly, isUserTurn]);
 
@@ -364,18 +376,24 @@ function OpeningDrillLine({
 
   const playedPlies = plies.slice(0, plyCursor);
 
+  const lineFailed = hadMistake || usedHint;
+
   const statusTone = (() => {
-    if (finished && !hadMistake) return 'trainer-note-box--success';
-    if (wrongArrow || (finished && hadMistake)) return 'trainer-note-box--fail';
+    if (finished && !lineFailed) return 'trainer-note-box--success';
+    if (wrongArrow || (finished && lineFailed)) return 'trainer-note-box--fail';
     return '';
   })();
 
   const statusHeadline = (() => {
     if (finished) {
       const interval = completedInterval ?? formatSrsInterval(10 / 1440, lang);
-      return hadMistake
-        ? t('openings.drill.lineHadMistake', { interval })
-        : t('openings.drill.lineClean', { interval });
+      if (hadMistake) {
+        return t('openings.drill.lineHadMistake', { interval });
+      }
+      if (usedHint) {
+        return t('openings.drill.lineUsedHint', { interval });
+      }
+      return t('openings.drill.lineClean', { interval });
     }
     if (wrongExpectedSan) {
       return t('openings.drill.wrongMove', { san: wrongExpectedSan });
@@ -468,7 +486,14 @@ function OpeningDrillLine({
                   <span className="trainer-tag">{t('openings.tag.gambit')}</span>
                 )}
                 {line.isTrap && (
-                  <span className="trainer-tag">{t('openings.tag.trap')}</span>
+                  <span className="trainer-tag trainer-tag--trap">
+                    {t('openings.tag.trap')}
+                  </span>
+                )}
+                {line.dubious && (
+                  <span className="trainer-tag trainer-tag--risky">
+                    {t('openings.tag.risky')}
+                  </span>
                 )}
               </div>
             </div>
@@ -526,7 +551,11 @@ function OpeningDrillLine({
           <section className="trainer-moves-card">
             <div className="trainer-played-flow">
               {playedPlies.length === 0 ? (
-                <p className="trainer-muted">{t('openings.drill.yourTurn')}</p>
+                <p className="trainer-muted">
+                  {isUserTurn
+                    ? t('openings.drill.yourTurn')
+                    : t('openings.drill.opponentMoving')}
+                </p>
               ) : (
                 playedPlies.map((p) => (
                   <span key={p.ply} className="trainer-flow-move font-mono">

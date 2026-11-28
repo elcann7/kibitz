@@ -1,9 +1,17 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type ChangeEvent,
+  type FormEvent,
+} from 'react';
 import { Download, Trash2, Upload, Volume2 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
 import { exportDatabase, importDatabase } from '../db';
 import { playSound, type SoundEffect } from '../audio/sounds';
+import { PIECE_SETS } from '../data/pieceSets';
+import { getPieceImageUrl, type PieceCode } from '../components/Board';
 import {
   computeDefaultTargetRating,
   syncChessComProfileRatings,
@@ -12,6 +20,7 @@ import type { BoardTheme, EngineDepth } from '../types/models';
 import './SettingsPage.css';
 
 const BOARD_THEMES: readonly BoardTheme[] = ['olive', 'walnut', 'slate'];
+const PIECE_PREVIEW_CODES: readonly PieceCode[] = ['wK', 'wQ', 'wR', 'wB', 'wN', 'bK', 'bQ', 'bN'];
 const ENGINE_DEPTHS: readonly EngineDepth[] = [14, 16, 18, 20];
 const SOUND_TESTS: ReadonlyArray<{ effect: SoundEffect; labelKey: 'settings.sound.move' | 'settings.sound.capture' | 'settings.sound.check' | 'settings.sound.success' | 'settings.sound.fail' }> = [
   { effect: 'move', labelKey: 'settings.sound.move' },
@@ -27,6 +36,7 @@ export function SettingsPage() {
   const updateSettings = useAppStore((s) => s.updateSettings);
   const setTheme = useAppStore((s) => s.setTheme);
   const setBoardTheme = useAppStore((s) => s.setBoardTheme);
+  const setPieceSet = useAppStore((s) => s.setPieceSet);
   const setEngineDepth = useAppStore((s) => s.setEngineDepth);
   const clearCache = useAppStore((s) => s.clearCache);
   const hydrate = useAppStore((s) => s.hydrate);
@@ -57,7 +67,18 @@ export function SettingsPage() {
   const handleSaveUsername = async (event: FormEvent) => {
     event.preventDefault();
     const cleaned = displayedUsername.trim();
-    await updateSettings({ username: cleaned });
+    const prevNorm = settings.username.trim().toLowerCase();
+    const nextNorm = cleaned.toLowerCase();
+    const changedAccount = Boolean(nextNorm) && nextNorm !== prevNorm;
+    await updateSettings({
+      username: cleaned,
+      ...(changedAccount
+        ? {
+            accountConnectedAt: Date.now(),
+            accountConnectedUsername: nextNorm,
+          }
+        : {}),
+    });
     if (cleaned) {
       await syncChessComProfileRatings(cleaned);
       await hydrate();
@@ -276,17 +297,60 @@ export function SettingsPage() {
           </div>
         </div>
 
-        <div className="settings-row">
+        <div className="settings-row settings-row--stacked">
           <div className="settings-row__info">
             <span className="settings-row__label">{t('settings.pieceSet.label')}</span>
             <p className="settings-row__hint">{t('settings.pieceSet.cburnettNote')}</p>
           </div>
-          <div className="piece-set-preview">
-            <img src="/pieces/cburnett/wK.svg" alt="wK" />
-            <img src="/pieces/cburnett/wN.svg" alt="wN" />
-            <img src="/pieces/cburnett/bQ.svg" alt="bQ" />
-            <img src="/pieces/cburnett/bP.svg" alt="bP" />
-            <span className="piece-set-preview__name">cburnett</span>
+          <div
+            className="piece-set-list"
+            role="radiogroup"
+            aria-label={t('settings.pieceSet.label')}
+          >
+            {PIECE_SETS.map((set) => {
+              const active = settings.pieceSet === set.id;
+              return (
+                <button
+                  key={set.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={
+                    active
+                      ? 'piece-set-option piece-set-option--active'
+                      : 'piece-set-option'
+                  }
+                  onClick={() => void setPieceSet(set.id)}
+                >
+                  <span className="piece-set-option__head">
+                    <span className="piece-set-option__radio" aria-hidden="true" />
+                    <span className="piece-set-option__label">{set.label}</span>
+                  </span>
+                  <span
+                    className="piece-set-option__strip"
+                    data-board-theme={settings.boardTheme}
+                    aria-hidden="true"
+                  >
+                    {PIECE_PREVIEW_CODES.map((code, idx) => (
+                      <span
+                        key={code}
+                        className={
+                          idx % 2 === 0
+                            ? 'piece-set-option__cell piece-set-option__cell--light'
+                            : 'piece-set-option__cell piece-set-option__cell--dark'
+                        }
+                      >
+                        <img
+                          src={getPieceImageUrl(code, set.id)}
+                          alt=""
+                          draggable={false}
+                        />
+                      </span>
+                    ))}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -329,6 +393,11 @@ export function SettingsPage() {
               value={Math.round(settings.soundVolume * 100)}
               disabled={!settings.soundEnabled}
               className="volume-slider"
+              style={
+                {
+                  '--range-pct': `${Math.round(settings.soundVolume * 100)}%`,
+                } as CSSProperties
+              }
               onChange={(e) => {
                 const nextVol = Number(e.target.value) / 100;
                 void updateSettings({ soundVolume: nextVol });
@@ -489,11 +558,35 @@ export function SettingsPage() {
         <ul className="settings-about-list">
           <li>{t('settings.about.appLicence')}</li>
           <li>{t('settings.about.stockfish')}</li>
-          <li>{t('settings.about.cburnett')}</li>
           <li>{t('settings.about.chessjs')}</li>
           <li>{t('settings.about.lichess')}</li>
           <li>{t('settings.about.fonts')}</li>
         </ul>
+
+        <div className="settings-credits-block">
+          <h3 className="settings-credits-block__title">{t('settings.about.piecesTitle')}</h3>
+          <div className="settings-credits-wrap">
+            <table className="settings-credits-table">
+              <thead>
+                <tr>
+                  <th>{t('settings.about.colSet')}</th>
+                  <th>{t('settings.about.colAuthor')}</th>
+                  <th>{t('settings.about.colLicence')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PIECE_SETS.map((set) => (
+                  <tr key={set.id}>
+                    <td className="font-mono">{set.id}</td>
+                    <td>{set.author}</td>
+                    <td className="font-mono">{set.licence}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="settings-row__hint">{t('settings.about.piecesNonCommercial')}</p>
+        </div>
       </section>
     </div>
   );

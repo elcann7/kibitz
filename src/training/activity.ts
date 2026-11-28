@@ -146,11 +146,12 @@ export async function recordGameReviewed(
 }
 
 export async function recordPuzzleCompleted(
-  options: { isPersonal: boolean },
+  options: { isPersonal: boolean; solved?: boolean },
   now = Date.now(),
 ): Promise<DailyActivityRecord> {
+  const solvedCleanly = options.solved ?? true;
   return mutateTodayActivity((rec) => {
-    const nextPuzzles = rec.puzzlesSolved + 1;
+    const nextPuzzles = rec.puzzlesSolved + (solvedCleanly ? 1 : 0);
     return {
       ...rec,
       puzzlesSolved: nextPuzzles,

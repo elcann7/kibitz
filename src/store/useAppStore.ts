@@ -10,6 +10,7 @@ import type {
   BoardTheme,
   EngineDepth,
   Language,
+  PieceSet,
   SettingsRecord,
   ThemeMode,
 } from '../types/models';
@@ -50,6 +51,7 @@ interface AppStoreState {
   setTheme: (theme: ThemeMode) => Promise<void>;
   toggleTheme: () => Promise<void>;
   setBoardTheme: (boardTheme: BoardTheme) => Promise<void>;
+  setPieceSet: (pieceSet: PieceSet) => Promise<void>;
   setEngineDepth: (depth: EngineDepth) => Promise<void>;
   toggleSidebarCollapsed: () => void;
   setSyncStatus: (state: SyncState, lastCheckedAt?: number | null, error?: string | null) => void;
@@ -131,6 +133,10 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   setBoardTheme: async (boardTheme) => {
     await get().updateSettings({ boardTheme });
+  },
+
+  setPieceSet: async (pieceSet) => {
+    await get().updateSettings({ pieceSet });
   },
 
   setEngineDepth: async (engineDepth) => {

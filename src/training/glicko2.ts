@@ -4,6 +4,8 @@
  * single-puzzle period updates against opponent RD = 75.
  */
 
+import type { PuzzleAttemptResult } from '../types/models';
+
 export const DEFAULT_PUZZLE_RATING = 1200;
 export const DEFAULT_PUZZLE_RD = 350;
 export const DEFAULT_PUZZLE_VOL = 0.06;
@@ -27,12 +29,27 @@ export interface GlickoPlayer {
 }
 
 export interface GlickoUpdateOptions {
-  /** Hinted solve grants half of the normal rating gain. */
+  /** Legacy flag: when true with a boolean solve, maps score to 0.5 ('assisted'). */
   hinted?: boolean;
   /** Opponent (puzzle) rating deviation; defaults to 75. */
   opponentRd?: number;
   /** System constant tau; defaults to 0.5. */
   tau?: number;
+}
+
+export type GlickoScoreInput = boolean | number | PuzzleAttemptResult;
+
+function resolveGlickoScore(outcome: GlickoScoreInput, hinted?: boolean): number {
+  if (typeof outcome === 'number') {
+    return Math.max(0, Math.min(1, outcome));
+  }
+  if (typeof outcome === 'string') {
+    if (outcome === 'solved') return 1;
+    if (outcome === 'assisted') return 0.5;
+    return 0;
+  }
+  if (!outcome) return 0;
+  return hinted ? 0.5 : 1;
 }
 
 export interface GlickoUpdateResult extends GlickoPlayer {
@@ -134,13 +151,12 @@ function computeNewVolatility(
  * Updates a player's Glicko-2 puzzle rating after one puzzle attempt.
  *
  * - Opponent is the puzzle at `puzzleRating` with RD = 75 (default).
- * - `solved = true` -> score 1, `solved = false` -> score 0.
- * - `hinted = true` on a solve halves the positive rating gain.
+ * - 'solved' / true -> score 1, 'assisted' / 0.5 / hinted -> score 0.5, 'failed' / false -> score 0.
  */
 export function updatePuzzleRating(
   player: GlickoPlayer,
   puzzleRating: number,
-  solved: boolean,
+  outcome: GlickoScoreInput,
   options: GlickoUpdateOptions = {},
 ): GlickoUpdateResult {
   const opponentRd = options.opponentRd ?? PUZZLE_OPPONENT_RD;
@@ -170,7 +186,7 @@ export function updatePuzzleRating(
   const v = 1 / (gOpp * gOpp * E * (1 - E));
 
   // Step 4: Estimated improvement delta
-  const score = solved ? 1 : 0;
+  const score = resolveGlickoScore(outcome, options.hinted);
   const delta = v * gOpp * (score - E);
 
   // Step 5: New volatility sigma'
@@ -184,10 +200,7 @@ export function updatePuzzleRating(
   const muPrime = mu + phiPrime * phiPrime * gOpp * (score - E);
 
   // Step 8: Convert back to original Glicko scale
-  let rawNextRating = fromMu(muPrime);
-  if (solved && options.hinted && rawNextRating > currentRating) {
-    rawNextRating = currentRating + (rawNextRating - currentRating) * 0.5;
-  }
+  const rawNextRating = fromMu(muPrime);
 
   const nextRating = Math.round(clamp(rawNextRating, MIN_RATING, MAX_RATING));
   const nextRd = Math.round(clamp(fromPhi(phiPrime), MIN_RD, MAX_RD) * 10) / 10;

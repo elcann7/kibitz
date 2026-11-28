@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
+import { DEFAULT_PIECE_SET, normalizePieceSet } from '../data/pieceSets';
 import type {
   AnalysisRecord,
   DailyActivityRecord,
@@ -9,6 +10,7 @@ import type {
   SettingsRecord,
   SrsCardRecord,
   ThemeMode,
+  ThemeProgressRecord,
 } from '../types/models';
 
 export class OutpostDB extends Dexie {
@@ -19,6 +21,7 @@ export class OutpostDB extends Dexie {
   srsCards!: EntityTable<SrsCardRecord, 'id'>;
   settings!: EntityTable<SettingsRecord, 'id'>;
   dailyActivity!: EntityTable<DailyActivityRecord, 'date'>;
+  themeProgress!: EntityTable<ThemeProgressRecord, 'theme'>;
 
   constructor(name = 'outpost-db') {
     super(name);
@@ -57,6 +60,18 @@ export class OutpostDB extends Dexie {
       settings: 'id',
       dailyActivity: 'date, updatedAt',
     });
+
+    // Version 4: persistent per-theme puzzle stream cursor & resume state.
+    this.version(4).stores({
+      games: 'id, endTime, status, timeClass, openingEco, importedAt, source',
+      analyses: 'gameId, createdAt',
+      evalCache: 'fen, depth, updatedAt',
+      puzzleProgress: 'id, source, gameId, rating, *themes, nextDueAt, lastAttemptAt',
+      srsCards: 'id, kind, refId, courseId, lineId, dueAt',
+      settings: 'id',
+      dailyActivity: 'date, updatedAt',
+      themeProgress: 'theme, updatedAt',
+    });
   }
 }
 
@@ -84,7 +99,7 @@ export function createDefaultSettings(): SettingsRecord {
     theme: detectSystemTheme(),
     themeExplicit: false,
     boardTheme: 'olive',
-    pieceSet: 'cburnett',
+    pieceSet: DEFAULT_PIECE_SET,
     soundEnabled: true,
     soundVolume: 0.4,
     engineDepth: 16,
@@ -104,6 +119,7 @@ export async function loadSettings(): Promise<SettingsRecord> {
     return {
       ...createDefaultSettings(),
       ...existing,
+      pieceSet: normalizePieceSet(existing.pieceSet),
       id: 'default',
     };
   }
@@ -132,16 +148,25 @@ export async function clearEvalCache(): Promise<number> {
 }
 
 export async function exportDatabase(): Promise<OutpostExportBundle> {
-  const [games, analyses, evalCache, puzzleProgress, srsCards, settings, dailyActivity] =
-    await Promise.all([
-      db.games.toArray(),
-      db.analyses.toArray(),
-      db.evalCache.toArray(),
-      db.puzzleProgress.toArray(),
-      db.srsCards.toArray(),
-      db.settings.toArray(),
-      db.dailyActivity.toArray(),
-    ]);
+  const [
+    games,
+    analyses,
+    evalCache,
+    puzzleProgress,
+    srsCards,
+    settings,
+    dailyActivity,
+    themeProgress,
+  ] = await Promise.all([
+    db.games.toArray(),
+    db.analyses.toArray(),
+    db.evalCache.toArray(),
+    db.puzzleProgress.toArray(),
+    db.srsCards.toArray(),
+    db.settings.toArray(),
+    db.dailyActivity.toArray(),
+    db.themeProgress.toArray(),
+  ]);
 
   return {
     version: 1,
@@ -154,6 +179,7 @@ export async function exportDatabase(): Promise<OutpostExportBundle> {
       srsCards,
       settings,
       dailyActivity,
+      themeProgress,
     },
   };
 }
@@ -186,6 +212,9 @@ export function validateExportBundle(input: unknown): OutpostExportBundle {
   if (tables.dailyActivity !== undefined && !Array.isArray(tables.dailyActivity)) {
     throw new Error('Invalid backup: "dailyActivity" must be an array');
   }
+  if (tables.themeProgress !== undefined && !Array.isArray(tables.themeProgress)) {
+    throw new Error('Invalid backup: "themeProgress" must be an array');
+  }
 
   return input as unknown as OutpostExportBundle;
 }
@@ -202,6 +231,7 @@ export async function importDatabase(raw: unknown): Promise<void> {
       db.srsCards,
       db.settings,
       db.dailyActivity,
+      db.themeProgress,
     ],
     async () => {
       await Promise.all([
@@ -212,6 +242,7 @@ export async function importDatabase(raw: unknown): Promise<void> {
         db.srsCards.clear(),
         db.settings.clear(),
         db.dailyActivity.clear(),
+        db.themeProgress.clear(),
       ]);
 
       if (bundle.tables.games.length > 0) await db.games.bulkPut(bundle.tables.games);
@@ -226,6 +257,9 @@ export async function importDatabase(raw: unknown): Promise<void> {
       }
       if (bundle.tables.dailyActivity && bundle.tables.dailyActivity.length > 0) {
         await db.dailyActivity.bulkPut(bundle.tables.dailyActivity);
+      }
+      if (bundle.tables.themeProgress && bundle.tables.themeProgress.length > 0) {
+        await db.themeProgress.bulkPut(bundle.tables.themeProgress);
       }
     },
   );

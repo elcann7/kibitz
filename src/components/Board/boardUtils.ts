@@ -1,5 +1,14 @@
-import type { PlayerColor } from '../../types/models';
-import type { FileChar, PieceCode, RankChar, Square } from './types';
+import { DEFAULT_PIECE_SET } from '../../data/pieceSets';
+import type { PieceSet, PlayerColor } from '../../types/models';
+import type {
+  AnnotationArrow,
+  AnnotationCircle,
+  AnnotationColor,
+  FileChar,
+  PieceCode,
+  RankChar,
+  Square,
+} from './types';
 
 export const FILES: readonly FileChar[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 export const RANKS: readonly RankChar[] = ['1', '2', '3', '4', '5', '6', '7', '8'];
@@ -85,8 +94,55 @@ export function isLightSquare(square: Square): boolean {
   return (fileIdx + rankIdx) % 2 === 1;
 }
 
-export function getPieceImageUrl(piece: PieceCode, pieceSet: 'cburnett' = 'cburnett'): string {
+export function getPieceImageUrl(
+  piece: PieceCode,
+  pieceSet: PieceSet = DEFAULT_PIECE_SET,
+): string {
   return `/pieces/${pieceSet}/${piece}.svg`;
+}
+
+export function resolveAnnotationColor(mods: {
+  shiftKey?: boolean;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+}): AnnotationColor {
+  if (mods.shiftKey) return 'red';
+  if (mods.ctrlKey || mods.metaKey) return 'blue';
+  if (mods.altKey) return 'orange';
+  return 'green';
+}
+
+export function toggleAnnotationCircle(
+  circles: readonly AnnotationCircle[],
+  square: Square,
+  color: AnnotationColor,
+): AnnotationCircle[] {
+  const existing = circles.find((c) => c.square === square);
+  if (existing && existing.color === color) {
+    return circles.filter((c) => c.square !== square);
+  }
+  if (existing) {
+    return circles.map((c) => (c.square === square ? { square, color } : c));
+  }
+  return [...circles, { square, color }];
+}
+
+export function toggleAnnotationArrow(
+  arrows: readonly AnnotationArrow[],
+  from: Square,
+  to: Square,
+  color: AnnotationColor,
+): AnnotationArrow[] {
+  if (from === to) return [...arrows];
+  const existing = arrows.find((a) => a.from === from && a.to === to);
+  if (existing && existing.color === color) {
+    return arrows.filter((a) => !(a.from === from && a.to === to));
+  }
+  if (existing) {
+    return arrows.map((a) => (a.from === from && a.to === to ? { from, to, color } : a));
+  }
+  return [...arrows, { from, to, color }];
 }
 
 export function canMovePiece(

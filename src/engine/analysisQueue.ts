@@ -98,6 +98,29 @@ class AnalysisQueueManager {
     void this.processNext();
   }
 
+  public async enqueueMany(gameIds: readonly string[]): Promise<void> {
+    const toAdd: string[] = [];
+    for (const gameId of gameIds) {
+      if (this.activeGameId === gameId || this.queue.includes(gameId)) continue;
+      toAdd.push(gameId);
+    }
+    if (toAdd.length === 0) return;
+
+    await Promise.all(
+      toAdd.map((id) =>
+        db.games.update(id, {
+          status: 'queued',
+          analysisProgress: 0,
+          analysisError: undefined,
+        }),
+      ),
+    );
+
+    this.queue.push(...toAdd);
+    this.emit();
+    void this.processNext();
+  }
+
   public async cancel(gameId: string): Promise<void> {
     const idx = this.queue.indexOf(gameId);
     if (idx >= 0) {
@@ -116,7 +139,10 @@ class AnalysisQueueManager {
     }
   }
 
-  public cancelAll(): void {
+  public async cancelAll(): Promise<void> {
+    const affectedIds = new Set<string>(this.queue);
+    if (this.activeGameId) affectedIds.add(this.activeGameId);
+
     this.queue = [];
     if (this.activeAbort) {
       this.activeAbort.abort();
@@ -124,10 +150,23 @@ class AnalysisQueueManager {
     this.progressByGameId = {};
     analysisEngine.cancelAll();
     this.emit();
+
+    // Ensure every queued or analysing game in Dexie returns to 'idle'
+    const allGames = await db.games.toArray();
+    for (const g of allGames) {
+      if (g.status === 'queued' || g.status === 'analysing') {
+        affectedIds.add(g.id);
+      }
+    }
+    await Promise.all(
+      [...affectedIds].map((id) =>
+        db.games.update(id, { status: 'idle', analysisProgress: 0 }),
+      ),
+    );
   }
 
   public terminate(): void {
-    this.cancelAll();
+    void this.cancelAll();
     analysisEngine.terminate();
   }
 

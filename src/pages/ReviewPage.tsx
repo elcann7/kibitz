@@ -1272,7 +1272,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
   const checkSquare = findCheckedKingSquare(boardFen);
 
   const arrows: BoardArrow[] = (() => {
-    // Variation arrows
+    // Variation mode: show played move + live best-move arrow for the side to move immediately
     if (variation) {
       const list: BoardArrow[] = [];
       if (activeVariationMove) {
@@ -1281,24 +1281,30 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
           to: activeVariationMove.to,
           variant: 'played',
         });
-        const bestUci = activeVariationMove.plyResult?.bestUci;
-        const best = uciToSquares(bestUci);
-        const cls = activeVariationMove.plyResult?.cls;
-        const bestDiffers = best !== null && !sameUci(bestUci, activeVariationMove.uci);
-        const notBest =
-          cls !== undefined &&
-          cls !== 'best' &&
-          cls !== 'brilliant' &&
-          cls !== 'great' &&
-          cls !== 'book';
-        if ((showBest || notBest) && bestDiffers && best) {
-          list.push({ from: best.from, to: best.to, variant: 'best' });
-        } else if (showBest && best) {
-          list.push({ from: best.from, to: best.to, variant: 'best' });
+      }
+      const liveBestUci =
+        liveEval && liveEval.fen === boardFen ? liveEval.lines[0]?.uci : undefined;
+      const liveBest = uciToSquares(liveBestUci);
+      if (liveBest) {
+        list.push({ from: liveBest.from, to: liveBest.to, variant: 'best' });
+      }
+      return list;
+    }
+
+    // Engine lines ON (outside retry): show played move + live best-move arrow for the side to move immediately
+    if (engineLinesEnabled && !retry.active) {
+      const list: BoardArrow[] = [];
+      if (currentMove) {
+        const played = uciToSquares(currentMove.uci);
+        if (played) {
+          list.push({ from: played.from, to: played.to, variant: 'played' });
         }
-      } else if (showBest && liveEval?.lines[0]) {
-        const best = uciToSquares(liveEval.lines[0].uci);
-        if (best) list.push({ from: best.from, to: best.to, variant: 'best' });
+      }
+      const activeEval =
+        liveEval && liveEval.fen === boardFen ? liveEval : storedEval;
+      const liveBest = uciToSquares(activeEval?.lines[0]?.uci);
+      if (liveBest) {
+        list.push({ from: liveBest.from, to: liveBest.to, variant: 'best' });
       }
       return list;
     }

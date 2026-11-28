@@ -4,6 +4,7 @@ import {
   computeInitialPuzzleRating,
   isStatsCacheFresh,
   mapChessComGameToRecord,
+  shouldAutoAnalyseGame,
   STATS_CACHE_TTL_MS,
   type ChessComApiGame,
 } from './chesscom';
@@ -53,6 +54,46 @@ describe('chess.com game mapper', () => {
     expect(rec?.playerColor).toBe('black');
     expect(rec?.result).toBe('loss');
     expect(rec?.status).toBe('idle');
+  });
+
+  it('auto-analyses only new games finished after accountConnectedAt (never backlog)', () => {
+    const connectedAtMs = 1_732_100_000_000;
+    // Initial backlog import: never auto-analyse even if autoAnalyse is on
+    expect(
+      shouldAutoAnalyseGame({
+        autoAnalyse: true,
+        isFirstImport: true,
+        endTimeMs: connectedAtMs + 60_000,
+        connectedAtMs,
+      }),
+    ).toBe(false);
+    // Game finished before account connection: never auto-analyse
+    expect(
+      shouldAutoAnalyseGame({
+        autoAnalyse: true,
+        isFirstImport: false,
+        endTimeMs: connectedAtMs - 1_000,
+        connectedAtMs,
+      }),
+    ).toBe(false);
+    // New game finished after connection with autoAnalyse on: auto-analyse
+    expect(
+      shouldAutoAnalyseGame({
+        autoAnalyse: true,
+        isFirstImport: false,
+        endTimeMs: connectedAtMs + 10_000,
+        connectedAtMs,
+      }),
+    ).toBe(true);
+    // New game finished after connection with autoAnalyse off: stay idle
+    expect(
+      shouldAutoAnalyseGame({
+        autoAnalyse: false,
+        isFirstImport: false,
+        endTimeMs: connectedAtMs + 10_000,
+        connectedAtMs,
+      }),
+    ).toBe(false);
   });
 });
 

@@ -12,19 +12,25 @@ import { isCardDue, openingSrsCardId } from './srs';
 export interface CourseProgressStats {
   courseId: string;
   totalLines: number;
+  /** Lines passed cleanly in Drill mode (SM-2 repetitions >= 1). Learn mode alone does not count. */
   learnedLines: number;
+  /** Lines unlocked for drill (SRS card exists from Learn or Drill). */
+  unlockedLines: number;
   dueLines: number;
 }
 
 export interface OpeningsProgressSummary {
   totalDue: number;
   totalLearned: number;
+  totalUnlocked: number;
   totalLines: number;
   byCourse: Record<string, CourseProgressStats>;
 }
 
 /**
  * Pure computation of opening progress & due counts from `srsCards`.
+ * Only cards that have passed at least one clean Drill (`repetitions >= 1`) count as drilled/learned;
+ * finishing Learn mode creates a card with `repetitions = 0` that unlocks Drill and makes it due.
  */
 export function computeOpeningsProgress(
   openingCards: readonly SrsCardRecord[],
@@ -39,18 +45,23 @@ export function computeOpeningsProgress(
 
   let totalDue = 0;
   let totalLearned = 0;
+  let totalUnlocked = 0;
   let totalLines = 0;
   const byCourse: Record<string, CourseProgressStats> = {};
 
   for (const course of COURSES) {
     const lines = getCourseLines(course);
     let learnedLines = 0;
+    let unlockedLines = 0;
     let dueLines = 0;
 
     for (const { line } of lines) {
       const card = cardById.get(openingSrsCardId(course.id, line.id));
       if (card) {
-        learnedLines += 1;
+        unlockedLines += 1;
+        if (card.repetitions >= 1) {
+          learnedLines += 1;
+        }
         if (isCardDue(card, now)) {
           dueLines += 1;
         }
@@ -59,17 +70,19 @@ export function computeOpeningsProgress(
 
     totalLines += lines.length;
     totalLearned += learnedLines;
+    totalUnlocked += unlockedLines;
     totalDue += dueLines;
 
     byCourse[course.id] = {
       courseId: course.id,
       totalLines: lines.length,
       learnedLines,
+      unlockedLines,
       dueLines,
     };
   }
 
-  return { totalDue, totalLearned, totalLines, byCourse };
+  return { totalDue, totalLearned, totalUnlocked, totalLines, byCourse };
 }
 
 /**
@@ -94,20 +107,23 @@ export async function getOpeningsProgressSummary(
 /**
  * Reactive hook returning all opening SRS cards from Dexie.
  */
-export function useOpeningSrsCards(): SrsCardRecord[] {
-  const [cards, setCards] = useState<SrsCardRecord[]>([]);
+export function useOpeningSrsCards(): { cards: SrsCardRecord[]; loaded: boolean } {
+  const [state, setState] = useState<{ cards: SrsCardRecord[]; loaded: boolean }>({
+    cards: [],
+    loaded: false,
+  });
 
   useEffect(() => {
     const sub = liveQuery(() =>
       db.srsCards.where('kind').equals('opening').toArray(),
     ).subscribe({
-      next: (rows) => setCards(rows),
-      error: () => setCards([]),
+      next: (rows) => setState({ cards: rows, loaded: true }),
+      error: () => setState({ cards: [], loaded: true }),
     });
     return () => sub.unsubscribe();
   }, []);
 
-  return cards;
+  return state;
 }
 
 /**
@@ -116,7 +132,7 @@ export function useOpeningSrsCards(): SrsCardRecord[] {
  * Reusable by the Today screen in Phase 5.
  */
 export function useOpeningDueCount(): number {
-  const cards = useOpeningSrsCards();
+  const { cards } = useOpeningSrsCards();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -134,8 +150,9 @@ export function useOpeningsProgress(): {
   summary: OpeningsProgressSummary;
   cardsById: Map<string, SrsCardRecord>;
   now: number;
+  loaded: boolean;
 } {
-  const cards = useOpeningSrsCards();
+  const { cards, loaded } = useOpeningSrsCards();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -152,5 +169,6 @@ export function useOpeningsProgress(): {
     summary: computeOpeningsProgress(cards, now),
     cardsById,
     now,
+    loaded,
   };
 }

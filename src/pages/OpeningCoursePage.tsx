@@ -6,6 +6,7 @@ import {
   COURSES,
   findCourseLine,
   getCourseById,
+  getCourseLevelKey,
   getCourseLines,
 } from '../training/courses';
 import { useOpeningsProgress } from '../training/openingsProgress';
@@ -23,7 +24,7 @@ import './OpeningsPage.css';
 export function OpeningsGlobalDrillPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const { cardsById, now } = useOpeningsProgress();
+  const { cardsById, now, loaded } = useOpeningsProgress();
 
   const dueQueue = useMemo<DrillQueueItem[]>(() => {
     const items: Array<{ item: DrillQueueItem; dueAt: number }> = [];
@@ -38,6 +39,8 @@ export function OpeningsGlobalDrillPage() {
     items.sort((a, b) => a.dueAt - b.dueAt);
     return items.map((x) => x.item);
   }, [cardsById, now]);
+
+  if (!loaded) return null;
 
   return (
     <OpeningDrillView
@@ -56,7 +59,7 @@ export function OpeningCoursePage() {
   const { courseId: rawCourseId } = useParams<{ courseId: string }>();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t, lang } = useI18n();
-  const { summary, cardsById, now } = useOpeningsProgress();
+  const { summary, cardsById, now, loaded } = useOpeningsProgress();
 
   const courseId = rawCourseId ? decodeURIComponent(rawCourseId) : '';
   const course = getCourseById(courseId);
@@ -119,6 +122,8 @@ export function OpeningCoursePage() {
 
   // --- Drill mode ---
   if (mode === 'drill') {
+    if (!loaded && !activeLineId) return null;
+
     let drillQueue: DrillQueueItem[] = [];
 
     if (activeLineId) {
@@ -128,7 +133,10 @@ export function OpeningCoursePage() {
       }
     } else if (drillScope === 'learned') {
       drillQueue = flatLines
-        .filter(({ line }) => cardsById.has(openingSrsCardId(course.id, line.id)))
+        .filter(({ line }) => {
+          const card = cardsById.get(openingSrsCardId(course.id, line.id));
+          return card !== undefined && card.repetitions >= 1;
+        })
         .map(({ chapter, line }) => ({ course, chapter, line }));
     } else {
       // Default: due lines in this course
@@ -179,9 +187,7 @@ export function OpeningCoursePage() {
             />
             <h1 className="openings-header__title">{course.title[lang]}</h1>
             <span className="course-row__level">
-              {course.id === 'principles'
-                ? t('openings.level.beginner')
-                : t('openings.level.beginnerIntermediate')}
+              {t(getCourseLevelKey(course))}
             </span>
           </div>
           <p className="openings-header__subtitle">{course.description[lang]}</p>
@@ -256,13 +262,18 @@ export function OpeningCoursePage() {
               {chapter.lines.map((line) => {
                 const card = cardsById.get(openingSrsCardId(course.id, line.id));
                 const isDue = card ? isCardDue(card, now) : false;
+                const isPassed = card ? card.repetitions >= 1 : false;
+                const isUnlockedOnly =
+                  card !== undefined && card.repetitions === 0 && !card.lastReviewedAt;
                 const statusLabel = !card
                   ? t('openings.status.new')
-                  : isDue
-                    ? t('openings.status.due')
-                    : t('openings.status.nextIn', {
-                        interval: formatTimeUntilDue(card.dueAt, lang, now),
-                      });
+                  : isUnlockedOnly
+                    ? t('openings.status.readyToDrill')
+                    : isDue
+                      ? t('openings.status.due')
+                      : t('openings.status.nextIn', {
+                          interval: formatTimeUntilDue(card.dueAt, lang, now),
+                        });
 
                 const moveCount = Math.ceil(line.moves.length / 2);
 
@@ -275,7 +286,14 @@ export function OpeningCoursePage() {
                           <span className="line-row__tag">{t('openings.tag.gambit')}</span>
                         )}
                         {line.isTrap && (
-                          <span className="line-row__tag">{t('openings.tag.trap')}</span>
+                          <span className="line-row__tag line-row__tag--trap">
+                            {t('openings.tag.trap')}
+                          </span>
+                        )}
+                        {line.dubious && (
+                          <span className="line-row__tag line-row__tag--risky">
+                            {t('openings.tag.risky')}
+                          </span>
                         )}
                       </div>
                       <div className="line-row__meta font-mono">
@@ -285,7 +303,7 @@ export function OpeningCoursePage() {
                           className={
                             isDue
                               ? 'line-row__status line-row__status--due'
-                              : card
+                              : isPassed
                                 ? 'line-row__status line-row__status--learned'
                                 : 'line-row__status'
                           }

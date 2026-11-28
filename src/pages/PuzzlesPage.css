@@ -298,6 +298,20 @@
   color: var(--text);
 }
 
+.themes-list__right {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.themes-list__progress {
+  font-size: var(--text-sm);
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .themes-list__count {
   font-size: var(--text-sm);
   color: var(--muted);

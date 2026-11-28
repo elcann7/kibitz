@@ -60,6 +60,40 @@
   color: var(--text);
 }
 
+/* Side filter & grouped sections */
+.openings-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.openings-side-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.openings-side-section__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.openings-side-section__title {
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.openings-side-section__count {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
 /* Course list (vertical list, no card grid) */
 .courses-list {
   list-style: none;
@@ -322,6 +356,16 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
   padding: 1px 6px;
+}
+
+.line-row__tag--trap {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.line-row__tag--risky {
+  border-color: var(--class-mistake);
+  color: var(--class-mistake);
 }
 
 .line-row__meta {

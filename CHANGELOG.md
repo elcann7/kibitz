@@ -1,5 +1,38 @@
 # Changelog
 
+## Product Owner Fixes — Openings, Analysis Board, Queue, Controls, Integrity, Progress, Pieces & Annotations (2026-11-28)
+
+### Built
+- **Openings (`src/training/courses.ts`, `src/pages/OpeningsPage.tsx`, `src/pages/OpeningCoursePage.tsx`, `src/components/Openings/`):**
+  - Switched course loading to automatic `import.meta.glob('../data/courses/*.json', { eager: true, import: 'default' })` so new course files are picked up automatically.
+  - Grouped the course list into **As White** and **As Black** sections with a side filter (`All` / `As White` / `As Black`), displayed `course.level` labels, and rendered `Trap` and `Risky` (`dubious`) tags on lines with a short warning callout in Learn mode.
+  - Verified and hardened Black courses: Black at bottom by default, White's opening move auto-played on entry in Learn mode and reliably on ply 0 in Drill mode, and frozen drill session queues so Dexie updates never shift indices mid-session.
+- **Standalone Analysis Board & Live Best-Move Arrows (`src/pages/AnalysisPage.tsx`, `src/pages/ReviewPage.tsx`, `src/App.tsx`, `src/components/Layout/AppShell.tsx`):**
+  - Added `/analysis` (`Analysis` / `Analiz` in sidebar & mobile tab bar): offline study-only board for both sides (never touches chess.com), start position or pasted FEN/PGN loader, Copy FEN, undo/redo + move list, flip, dedicated separate `LiveStockfishEngine` worker (`MultiPV 3`), vertical `EvalBar`, top-3 figurine SAN lines, and an immediate best-move arrow for the side to move as soon as the engine emits a line.
+  - Added the same live best-move arrow for the side to move in Review variation mode and whenever **Engine lines** is turned on.
+- **Analysis Queue Control (`src/services/chesscom.ts`, `src/engine/analysisQueue.ts`, `src/pages/GamesPage.tsx`, `src/components/ConnectAccountForm.tsx`, `src/pages/SettingsPage.tsx`):**
+  - Connecting a username no longer auto-queues the imported backlog; imported games start as `Not analysed` (`idle`).
+  - Auto-analyse now applies strictly to new games finishing after `accountConnectedAt` found by polling.
+  - Added `Analyse all` and `Cancel all` buttons alongside per-row `Analyse` on `/games`, and fixed `analysisQueue.cancelAll()` to reset queued/analysing rows in Dexie back to `idle`.
+- **Native Controls (`src/styles/global.css`, `src/styles/tokens.css`, `src/pages/SettingsPage.tsx`):**
+  - Styled native range sliders (track, `--range-pct` filled bar, thumb), thin token-coloured scrollbars, selects with themed chevron, checkboxes, radios, text/search/number inputs, textareas, and focus rings across both Dark and Light themes.
+- **Training Integrity (`src/components/Puzzles/PuzzlePlayer.tsx`, `src/training/glicko2.ts`, `src/training/srs.ts`, `src/training/activity.ts`, `src/components/Openings/OpeningDrillView.tsx`, `src/components/Openings/OpeningLearnView.tsx`, `src/training/openingsProgress.ts`):**
+  - Hinted puzzles now record as `'assisted'` (Glicko-2 score `0.5`, scheduled to SRS as failed, never counted as solved).
+  - Locked puzzle results on the first outcome so replaying after `Show solution` or a wrong move never alters rating, SRS, solved counts, or status tone.
+  - Opening Drill hints or wrong moves fail the line (SM-2 `'again'`); finishing Learn mode only unlocks Drill and never counts as drilled/learned or Today drill activity.
+- **Persistent Puzzle Progress (`src/db/index.ts`, `src/training/puzzles.ts`, `src/pages/PuzzlesPage.tsx`):**
+  - Bumped Dexie to v4 (`themeProgress` store, included in JSON export/import).
+  - Daily and Themes streams never serve an already-solved puzzle again; failed/assisted Lichess puzzles return strictly via SRS and clear their Lichess SRS card once cleanly solved.
+  - Each theme remembers its cursor position and unfinished puzzle ID in `themeProgress` so players resume right where they left off, with solved/attempted counts shown per theme.
+- **Piece Sets & Credits (`src/data/pieceSets.ts`, `src/components/Board/`, `src/components/FigurineSan.tsx`, `src/pages/SettingsPage.tsx`, `README.md`):**
+  - Added all 8 sets (`staunty` default for new users, `cburnett`, `merida`, `maestro`, `cardinal`, `california`, `chessnut`, `fantasy`) with an instant live-preview picker in Settings applying immediately to every board and figurine move list.
+  - Added the full piece-sets credits table in Settings → About and fixed `README.md` (`cburnett` GPLv2+, all 8 sets and licences, `LICENSE` GPL-3.0).
+- **Board Annotations (`src/components/Board/Board.tsx`, `src/components/Board/boardUtils.ts`):**
+  - Added lichess/chess.com-style right-drag arrows and right-click square circles (green default, Shift = red, Ctrl/Meta = blue, Alt = orange; semi-transparent, no glow), suppressed board context menu, left-click anywhere clears annotations, and annotations clear automatically on position changes across every board.
+
+### Known Missing
+- None for this batch.
+
 ## Phase 5 — Today, Progress, Vercel Deploy Config & Polish (2026-11-28)
 
 ### Built

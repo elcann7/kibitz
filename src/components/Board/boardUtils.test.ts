@@ -3,9 +3,13 @@ import {
   canMovePiece,
   coordsToSquare,
   diffBoardPositions,
+  getPieceImageUrl,
   isLightSquare,
   parseFenPieces,
+  resolveAnnotationColor,
   squareToCoords,
+  toggleAnnotationArrow,
+  toggleAnnotationCircle,
 } from './boardUtils';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -86,5 +90,35 @@ describe('boardUtils', () => {
     expect(canMovePiece('bK', 'black')).toBe(true);
     expect(canMovePiece('wQ', 'both')).toBe(true);
     expect(canMovePiece('wQ', 'none')).toBe(false);
+  });
+
+  it('resolves piece image URLs across sets with staunty default', () => {
+    expect(getPieceImageUrl('wK')).toBe('/pieces/staunty/wK.svg');
+    expect(getPieceImageUrl('bQ', 'merida')).toBe('/pieces/merida/bQ.svg');
+  });
+
+  it('resolves board annotation colours and toggles circles and arrows', () => {
+    expect(resolveAnnotationColor({})).toBe('green');
+    expect(resolveAnnotationColor({ shiftKey: true })).toBe('red');
+    expect(resolveAnnotationColor({ ctrlKey: true })).toBe('blue');
+    expect(resolveAnnotationColor({ altKey: true })).toBe('orange');
+
+    // Toggle circle add -> colour replace -> remove
+    let circles = toggleAnnotationCircle([], 'e4', 'green');
+    expect(circles).toEqual([{ square: 'e4', color: 'green' }]);
+    circles = toggleAnnotationCircle(circles, 'e4', 'red');
+    expect(circles).toEqual([{ square: 'e4', color: 'red' }]);
+    circles = toggleAnnotationCircle(circles, 'e4', 'red');
+    expect(circles).toEqual([]);
+
+    // Toggle arrow add -> colour replace -> remove; ignore same square
+    let arrows = toggleAnnotationArrow([], 'e2', 'e2', 'green');
+    expect(arrows).toEqual([]);
+    arrows = toggleAnnotationArrow([], 'e2', 'e4', 'green');
+    expect(arrows).toEqual([{ from: 'e2', to: 'e4', color: 'green' }]);
+    arrows = toggleAnnotationArrow(arrows, 'e2', 'e4', 'blue');
+    expect(arrows).toEqual([{ from: 'e2', to: 'e4', color: 'blue' }]);
+    arrows = toggleAnnotationArrow(arrows, 'e2', 'e4', 'blue');
+    expect(arrows).toEqual([]);
   });
 });

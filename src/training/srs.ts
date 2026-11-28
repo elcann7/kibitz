@@ -9,7 +9,7 @@
  *   resets interval to 10 min, repetitions to 0, ease -= 0.2 (min 1.3), lapses += 1.
  */
 import { db } from '../db';
-import type { SrsCardRecord } from '../types/models';
+import type { PuzzleAttemptResult, SrsCardRecord } from '../types/models';
 
 export const SRS_DEFAULT_EASE = 2.5;
 export const SRS_MIN_EASE = 1.3;
@@ -230,18 +230,22 @@ export async function recordOpeningDrillSrs(
 
 /**
  * Records a puzzle outcome into SRS:
- * - On failure: creates (if missing) or lapses the puzzle's SRS card (due in 10 min).
- * - On solve: if an SRS card exists for this puzzle (previously failed or personal), advances it.
+ * - On failure or assisted (hinted): creates (if missing) or lapses the puzzle's SRS card (due in 10 min).
+ * - On clean solve:
+ *   - For Lichess puzzles: clears any pending SRS card so an already-solved puzzle is never served again.
+ *   - For personal puzzles: advances the existing SM-2 card interval.
  */
 export async function recordPuzzleSrs(
   puzzleId: string,
-  solved: boolean,
+  outcome: boolean | PuzzleAttemptResult,
   now = Date.now(),
+  source: 'lichess' | 'personal' = 'lichess',
 ): Promise<SrsCardRecord | null> {
   const id = puzzleSrsCardId(puzzleId);
   const existing = await db.srsCards.get(id);
+  const solvedCleanly = outcome === true || outcome === 'solved';
 
-  if (!solved) {
+  if (!solvedCleanly) {
     const base =
       existing ??
       createSrsCard({
@@ -256,6 +260,10 @@ export async function recordPuzzleSrs(
   }
 
   if (!existing) return null;
+  if (source === 'lichess') {
+    await db.srsCards.delete(id);
+    return null;
+  }
   const updated = reviewSrsCard(existing, true, now);
   await db.srsCards.put(updated);
   return updated;

@@ -11,7 +11,8 @@ No backend server, no accounts, no paid APIs. Everything lives in your browser's
 ## Features
 
 - **Today (`/`)**: daily training checklist in order — new games since your last visit with Review buttons, 10 daily rating-adapted puzzles, due opening drill cards, and due personal mistake puzzles, plus a per-day activity streak and a chess.com rapid rating goal bar.
-- **Games (`/games`)**: automatic polling of finished chess.com archive games (serial requests, `ETag`/`If-None-Match`, 429 backoff, Page Visibility API), Paste-PGN import preserving `%clk` timestamps, and a background Stockfish 19 analysis queue.
+- **Games (`/games`)**: automatic polling of finished chess.com archive games (serial requests, `ETag`/`If-None-Match`, 429 backoff, Page Visibility API), Paste-PGN import preserving `%clk` timestamps, and an on-demand Stockfish 19 analysis queue (existing backlog stays manual; auto-analyse queues only new games finished after connecting).
+- **Analysis (`/analysis`)**: standalone offline study board for both sides — start position or pasted FEN/PGN, undo/redo, flip, board annotations, live MultiPV-3 Stockfish 19 lines in figurine SAN, eval bar, and immediate best-move arrows.
 - **Review (`/review/:id`)**: move-by-move classification (`Brilliant` … `Blunder`), clickable evaluation graph, figurine SAN move list, rule-based AZ/EN coach explanations (`src/coach/motifs.ts` + `src/coach/explain.ts`), `Show best` and interactive `Retry`, plus free variation analysis powered by a dedicated live MultiPV-3 Stockfish Web Worker.
 - **Puzzles (`/puzzles`)**: 44.9k Lichess puzzles across ratings `400–2699` (lazy-loaded per rating bucket), Glicko-2 puzzle rating, 70+ tactical themes, and personal mistake puzzles extracted automatically from your analysed games with SM-2 spaced repetition.
 - **Openings (`/openings`)**: 5 engine-validated opening courses (Opening Principles, Italian Game for White, `1.e4 e5` for Black, Queen's Gambit Declined for Black, and Gambits & Trap Refutations) with interactive **Learn** and Chessable-style **Drill** modes backed by SM-2 SRS.
@@ -107,10 +108,26 @@ Game phases for Progress statistics use `gamePhase()` in `src/engine/classify.ts
 
 ## Data sources & licences
 
-- **Kibitz** — [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.en.html)
+- **Kibitz** — [GPL-3.0](LICENSE) (see `LICENSE` in the repository root)
 - **Stockfish 19** (`stockfish` npm package) — GPL-3.0
-- **cburnett SVG chess pieces** (`public/pieces/cburnett/`) — Colin M.L. Burnett, CC BY-SA 3.0 (via Lichess)
 - **Lichess Puzzle Database** (`public/puzzles/`) — CC0 Public Domain (`https://database.lichess.org/#puzzles`)
 - **Lichess Chess Openings** (`src/data/openings.json` from `lichess-org/chess-openings`) — CC0 Public Domain
 - **chess.js** — BSD-2-Clause
 - **IBM Plex Sans, IBM Plex Mono, Source Serif 4** (`@fontsource`) — SIL Open Font License 1.1
+
+### Piece sets (`public/pieces/`)
+
+All SVG piece sets are taken from the lichess.org source tree (`public/piece/<set>`); see [`public/pieces/CREDITS.md`](public/pieces/CREDITS.md):
+
+| Set | Author | Licence |
+| --- | --- | --- |
+| `cburnett` | Colin M.L. Burnett | GPLv2+ |
+| `merida` | Armando Hernandez Marroquin | GPLv2+ |
+| `chessnut` | Alexis Luengas | Apache 2.0 |
+| `fantasy` | Maurizio Monge | MIT |
+| `staunty` (default) | sadsnake1 | CC BY-NC-SA 4.0 |
+| `maestro` | sadsnake1 | CC BY-NC-SA 4.0 |
+| `cardinal` | sadsnake1 | CC BY-NC-SA 4.0 |
+| `california` | Jerry S. | CC BY-NC-SA 4.0 |
+
+The CC BY-NC-SA 4.0 sets may not be used commercially. Kibitz is free and non-commercial.

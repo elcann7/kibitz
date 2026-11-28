@@ -6,9 +6,15 @@ export {
   getPieceImageUrl,
   isLightSquare,
   parseFenPieces,
+  resolveAnnotationColor,
   squareToCoords,
+  toggleAnnotationArrow,
+  toggleAnnotationCircle,
 } from './boardUtils';
 export type {
+  AnnotationArrow,
+  AnnotationCircle,
+  AnnotationColor,
   BoardArrow,
   BoardArrowVariant,
   BoardProps,

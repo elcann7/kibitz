@@ -6,7 +6,15 @@ export type ThemeMode = 'dark' | 'light';
 
 export type BoardTheme = 'olive' | 'walnut' | 'slate';
 
-export type PieceSet = 'cburnett';
+export type PieceSet =
+  | 'cburnett'
+  | 'merida'
+  | 'staunty'
+  | 'maestro'
+  | 'cardinal'
+  | 'california'
+  | 'chessnut'
+  | 'fantasy';
 
 export type EngineDepth = 14 | 16 | 18 | 20;
 
@@ -100,6 +108,8 @@ export interface EvalCacheRecord {
   updatedAt: number;
 }
 
+export type PuzzleAttemptResult = 'solved' | 'assisted' | 'failed';
+
 export interface PuzzleProgressRecord {
   id: string;
   source: 'lichess' | 'personal';
@@ -110,8 +120,9 @@ export interface PuzzleProgressRecord {
   themes: string[];
   attempts: number;
   solvedCount: number;
+  assistedCount?: number;
   failedCount: number;
-  lastResult?: 'solved' | 'failed';
+  lastResult?: PuzzleAttemptResult;
   lastAttemptAt?: number;
   nextDueAt?: number;
   /** Personal puzzle context metadata. */
@@ -122,6 +133,20 @@ export interface PuzzleProgressRecord {
   classification?: MoveClass;
   opponentName?: string;
   createdAt?: number;
+}
+
+export interface ThemeProgressRecord {
+  /** Lichess theme key (e.g. 'fork', 'pin'). */
+  theme: string;
+  /** Current unfinished puzzle id so the user resumes exactly where they stopped. */
+  currentPuzzleId?: string;
+  /** Rating bucket of the current puzzle. */
+  currentBucket?: number;
+  /** 0-based cursor index inside the deterministic theme stream. */
+  cursorIndex: number;
+  /** Rating anchor used to keep the theme stream ordering stable across visits. */
+  anchorRating: number;
+  updatedAt: number;
 }
 
 export interface SrsCardRecord {
@@ -176,6 +201,10 @@ export interface SettingsRecord {
   archiveEtags?: Record<string, string>;
   /** Lowercased username for which initial 2-month backfill already ran. */
   initialImportUsername?: string;
+  /** Timestamp (ms) when the current chess.com username was connected; only games ending after this are auto-analysed. */
+  accountConnectedAt?: number;
+  /** Lowercased username corresponding to accountConnectedAt. */
+  accountConnectedUsername?: string;
 }
 
 export interface DailyActivityRecord {
@@ -208,5 +237,6 @@ export interface OutpostExportBundle {
     srsCards: SrsCardRecord[];
     settings: SettingsRecord[];
     dailyActivity?: DailyActivityRecord[];
+    themeProgress?: ThemeProgressRecord[];
   };
 }

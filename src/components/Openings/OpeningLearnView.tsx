@@ -12,16 +12,19 @@ import {
   Target,
 } from 'lucide-react';
 import type { Course, CourseChapter, CourseLine } from '../../data/courses/schema';
-import { playSound } from '../../audio/sounds';
 import { useAppStore } from '../../store/useAppStore';
 import { useI18n } from '../../i18n/useI18n';
 import { Board, type BoardArrow } from '../Board';
 import { computeCourseLine, type ComputedLinePly } from '../../training/courses';
 import { findCheckedKingSquare, playMoveFeedbackSound } from '../../training/chessHelpers';
 import { ensureOpeningSrsCard } from '../../training/srs';
-import { recordOpeningActivity } from '../../training/activity';
 import type { PlayerColor } from '../../types/models';
 import './OpeningTrainer.css';
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 export interface OpeningLearnViewProps {
   course: Course;
@@ -63,22 +66,32 @@ function OpeningLearnViewInner({
 
   const learnedTriggeredRef = useRef<boolean>(false);
   const movesListRef = useRef<HTMLDivElement | null>(null);
+  const opponentReplyTimerRef = useRef<number | null>(null);
+
+  const clearOpponentReplyTimer = useCallback(() => {
+    if (opponentReplyTimerRef.current !== null) {
+      window.clearTimeout(opponentReplyTimerRef.current);
+      opponentReplyTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => clearOpponentReplyTimer(), [clearOpponentReplyTimer]);
 
   const markCompleteIfNeeded = useCallback(
     (nextPly: number) => {
       if (plies.length > 0 && nextPly >= plies.length - 1 && !learnedTriggeredRef.current) {
         learnedTriggeredRef.current = true;
         setLearnedNow(true);
+        // Unlocks the line in Drill mode only; does not count as drilled/learned or Today drill activity.
         void ensureOpeningSrsCard(course.id, line.id);
-        void recordOpeningActivity();
-        playSound('success');
       }
     },
     [course.id, line.id, plies.length],
   );
 
   const goToPly = useCallback(
-    (nextIdx: number, withSound = true) => {
+    (nextIdx: number, withSound = true, autoReplyOpponent = false) => {
+      clearOpponentReplyTimer();
       const bounded = Math.max(-1, Math.min(plies.length - 1, nextIdx));
       setPlyIdx(bounded);
       if (withSound && bounded >= 0) {
@@ -88,10 +101,57 @@ function OpeningLearnViewInner({
       if (bounded >= plies.length - 1) {
         setAutoPlaying(false);
         markCompleteIfNeeded(bounded);
+        return;
+      }
+
+      // When stepping forward onto our own move that has no note, auto-play the opponent's reply
+      if (autoReplyOpponent && bounded >= 0) {
+        const landed = plies[bounded];
+        const nextMove = plies[bounded + 1];
+        const landedHasNote = Boolean(line.notes[String(bounded)]);
+        if (
+          landed &&
+          nextMove &&
+          landed.color === course.side &&
+          nextMove.color !== course.side &&
+          !landedHasNote
+        ) {
+          const delay = prefersReducedMotion() ? 0 : 380;
+          opponentReplyTimerRef.current = window.setTimeout(() => {
+            opponentReplyTimerRef.current = null;
+            setPlyIdx(bounded + 1);
+            playMoveFeedbackSound(nextMove.san);
+            if (bounded + 1 >= plies.length - 1) {
+              markCompleteIfNeeded(bounded + 1);
+            }
+          }, delay);
+        }
       }
     },
-    [markCompleteIfNeeded, plies],
+    [clearOpponentReplyTimer, course.side, line.notes, markCompleteIfNeeded, plies],
   );
+
+  // For Black courses (or any line where opponent moves first), auto-play opponent's opening move on entry
+  const initialAutoPlayedRef = useRef(false);
+  useEffect(() => {
+    if (initialAutoPlayedRef.current) return;
+    initialAutoPlayedRef.current = true;
+    const firstPly = plies[0];
+    if (!firstPly || firstPly.color === course.side) return;
+
+    const delay = prefersReducedMotion() ? 0 : 340;
+    opponentReplyTimerRef.current = window.setTimeout(() => {
+      opponentReplyTimerRef.current = null;
+      setPlyIdx((prev) => {
+        if (prev !== -1) return prev;
+        playMoveFeedbackSound(firstPly.san);
+        if (plies.length === 1) {
+          markCompleteIfNeeded(0);
+        }
+        return 0;
+      });
+    }, delay);
+  }, [course.side, markCompleteIfNeeded, plies]);
 
   // Auto-play timer: pauses slightly longer on plies with notes so learner can read them
   useEffect(() => {
@@ -156,7 +216,7 @@ function OpeningLearnViewInner({
         case 'ArrowRight':
           event.preventDefault();
           setAutoPlaying(false);
-          goToPly(plyIdx + 1, true);
+          goToPly(plyIdx + 1, true, true);
           break;
         case 'Home':
           event.preventDefault();
@@ -291,10 +351,23 @@ function OpeningLearnViewInner({
                   <span className="trainer-tag">{t('openings.tag.gambit')}</span>
                 )}
                 {line.isTrap && (
-                  <span className="trainer-tag">{t('openings.tag.trap')}</span>
+                  <span className="trainer-tag trainer-tag--trap">
+                    {t('openings.tag.trap')}
+                  </span>
+                )}
+                {line.dubious && (
+                  <span className="trainer-tag trainer-tag--risky">
+                    {t('openings.tag.risky')}
+                  </span>
                 )}
               </div>
             </div>
+
+            {line.dubious && (
+              <div className="trainer-warning-banner" role="note">
+                {t('openings.learn.dubiousWarning')}
+              </div>
+            )}
 
             {atEnd && learnedNow ? (
               <div className="trainer-note-box trainer-note-box--success">
@@ -360,7 +433,7 @@ function OpeningLearnViewInner({
                 className="btn btn-sm"
                 onClick={() => {
                   setAutoPlaying(false);
-                  goToPly(plyIdx + 1, true);
+                  goToPly(plyIdx + 1, true, true);
                 }}
                 disabled={plyIdx >= plies.length - 1}
                 aria-label={t('review.btn.next')}
