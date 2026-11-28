@@ -181,6 +181,11 @@
   border-color: var(--danger);
 }
 
+/* Playable, but there is a stronger move: try again without a failure. */
+.coach-bubble__retry-box--close {
+  border-color: var(--class-inaccuracy);
+}
+
 .coach-bubble__retry-row {
   display: inline-flex;
   align-items: center;

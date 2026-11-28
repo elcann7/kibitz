@@ -153,7 +153,9 @@ Respect API etiquette: serial requests only, handle 429 with backoff, `If-None-M
 - Right panel, top to bottom:
   1. **Coach line**: badge 40px + "Nf5 is a Blunder" + 1-3 sentences in Source Serif explaining
      why, in the current language (see §8). Buttons: `Show best`, `Retry` (player must find a
-     better move on the board; correct = success sound, keeps going), `Next`.
+     better move on the board; graded like personal puzzles: within 3 win% of the best = success, within
+     6% = "playable, but stronger exists, try again", worse = fail; `gradeAlternative` in
+     `src/coach/wrongMove.ts`), `Next`.
   2. **Eval graph** (SVG area chart, white-advantage up), clickable, dots coloured by class for
      Mistake/Miss/Blunder/Brilliant/Great.
   3. **Move list**: two columns, SAN in Plex Mono, small badge after each move, current move

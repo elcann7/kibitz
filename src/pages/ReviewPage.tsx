@@ -24,6 +24,7 @@ import { db } from '../db';
 import { filterGamesForAccount, projectGameForAccount } from '../services/accountGames';
 import { recordGameReviewed } from '../training/activity';
 import { explain } from '../coach/explain';
+import { gradeAlternative } from '../coach/wrongMove';
 import { formatPlayerRating } from '../data/bots';
 import { lookupOpeningByFen } from '../data/openings';
 import { analysisQueue, type QueueSnapshot } from '../engine/analysisQueue';
@@ -61,7 +62,7 @@ import './ReviewPage.css';
 interface RetryState {
   active: boolean;
   checking: boolean;
-  status: 'idle' | 'success' | 'fail';
+  status: 'idle' | 'success' | 'close' | 'fail';
   triedSan?: string;
   triedMove?: { from: Square; to: Square };
   displayFen?: string;
@@ -1027,7 +1028,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
       if (secondLine && sameUci(tryUci, secondLine.uci)) {
         const winAfterTry = forColor(winWhite(secondLine.score), mover);
         const loss = Math.max(0, currentMove.result.winBefore - winAfterTry);
-        if (loss <= 2) {
+        if (gradeAlternative(loss) === 'accept') {
           playSound('success');
           setRetry({
             active: true,
@@ -1043,7 +1044,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
           setRetry({
             active: true,
             checking: false,
-            status: 'fail',
+            status: gradeAlternative(loss) === 'close' ? 'close' : 'fail',
             triedSan: applied.san,
             lossPct: loss,
           });
@@ -1078,7 +1079,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
           if (controller.signal.aborted) return;
           const winAfterTry = forColor(positionWinWhite(pe), mover);
           const loss = Math.max(0, currentMove.result.winBefore - winAfterTry);
-          if (loss <= 2) {
+          if (gradeAlternative(loss) === 'accept') {
             playSound('success');
             setRetry({
               active: true,
@@ -1094,7 +1095,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
             setRetry({
               active: true,
               checking: false,
-              status: 'fail',
+              status: gradeAlternative(loss) === 'close' ? 'close' : 'fail',
               triedSan: applied.san,
               lossPct: loss,
             });
@@ -1726,6 +1727,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
                         'coach-bubble__retry-box',
                         retry.status === 'success' ? 'coach-bubble__retry-box--success' : '',
                         retry.status === 'fail' ? 'coach-bubble__retry-box--fail' : '',
+                        retry.status === 'close' ? 'coach-bubble__retry-box--close' : '',
                       ]
                         .filter(Boolean)
                         .join(' ')}
@@ -1739,6 +1741,8 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
                         <p className="coach-bubble__serif">
                           {t('review.retry.success', { san: retry.triedSan ?? '' })}
                         </p>
+                      ) : retry.status === 'close' ? (
+                        <span>{t('review.retry.close', { san: retry.triedSan ?? '', loss: Math.round(retry.lossPct ?? 0) })}</span>
                       ) : retry.status === 'fail' ? (
                         <p className="coach-bubble__serif">
                           {t('review.retry.fail', {

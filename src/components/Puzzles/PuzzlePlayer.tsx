@@ -44,7 +44,7 @@ import type {
   PuzzleAttemptResult,
   PuzzleProgressRecord,
 } from '../../types/models';
-import { explainWrongMove } from '../../coach/wrongMove';
+import { explainWrongMove, gradeAlternative } from '../../coach/wrongMove';
 import { quickCheckEngine } from '../../engine/stockfish';
 import './PuzzlePlayer.css';
 
@@ -132,6 +132,9 @@ function PuzzlePlayerInner({
   // A new puzzle never inherits the previous puzzle's refutation.
   const refutation = refutationState?.puzzleId === puzzle.id ? refutationState : null;
   const refutationReqRef = useRef(0);
+  // A different move that also fixes the mistake (puzzles from your own games only).
+  const [altNoteState, setAltNote] = useState<{ puzzleId: string; san: string; bestSan: string } | null>(null);
+  const altNote = altNoteState?.puzzleId === puzzle.id ? altNoteState : null;
   const boardTheme = useAppStore((s) => s.settings.boardTheme);
   const puzzleRating = useAppStore((s) => s.settings.puzzleRating);
   const puzzleRd = useAppStore((s) => s.settings.puzzleRd);
@@ -327,6 +330,7 @@ function PuzzlePlayerInner({
     setViewIndex(0);
     setMoveIdx(0);
     setFeedback('none');
+    setAltNote(null);
     setHintSquare(null);
     if (puzzle.hasSetupMove && puzzle.moves[0]) {
       setPhase('setup');
@@ -471,11 +475,17 @@ function PuzzlePlayerInner({
       setAttempts(nextAttempts);
 
       if (!isCorrect) {
-        playSound('fail');
-        setFeedback('wrong');
-        if (lockedResultRef.current === null) {
-          void lockAndPersistOutcome('failed', nextAttempts);
-        }
+        // A puzzle from your own game is a real position, not a composed puzzle with one
+        // answer: any move that also fixes the mistake counts, so let the engine judge first.
+        const gradeByEngine = puzzle.source === 'personal';
+        const markWrong = () => {
+          playSound('fail');
+          setFeedback('wrong');
+          if (lockedResultRef.current === null) {
+            void lockAndPersistOutcome('failed', nextAttempts);
+          }
+        };
+        if (!gradeByEngine) markWrong();
         // Play the wrong move out: show it, then how the opponent punishes it, and why.
         const fenBefore = latestStep.fen;
         const reqId = ++refutationReqRef.current;
@@ -493,6 +503,60 @@ function PuzzlePlayerInner({
         void explainWrongMove(fenBefore, playedUci, lang, evaluateQuick, { depth: 12 })
           .then((fb) => {
             if (refutationReqRef.current !== reqId) return;
+            if (gradeByEngine) {
+              const grade = gradeAlternative(fb.result.loss);
+              if (grade === 'accept') {
+                // Counts as solved: the line ends here, since the stored solution no longer applies.
+                setRefutation(null);
+                setHintSquare(null);
+                const bestChess = new Chess(fenBefore);
+                const best = applyUciMove(bestChess, expectedUci);
+                setAltNote({ puzzleId: puzzle.id, san: applied.san, bestSan: best?.san ?? expectedUci });
+                const altTimeline = [
+                  ...timeline,
+                  {
+                    fen: chess.fen(),
+                    san: applied.san,
+                    uci: playedUci,
+                    from: applied.from as Square,
+                    to: applied.to as Square,
+                    moveNumber: moveNum,
+                    color: turn,
+                  },
+                ];
+                setTimeline(altTimeline);
+                setViewIndex(altTimeline.length - 1);
+                setMoveIdx(puzzle.moves.length);
+                setFeedback('none');
+                setPhase('solved');
+                if (lockedResultRef.current === null) {
+                  const outcome: PuzzleAttemptResult = usedHintRef.current ? 'assisted' : 'solved';
+                  playSound(outcome === 'solved' ? 'success' : 'move');
+                  void lockAndPersistOutcome(outcome, nextAttempts);
+                } else {
+                  playMoveFeedbackSound(applied.san);
+                }
+                return;
+              }
+              if (grade === 'close') {
+                // Decent, but clearly not the fix: try again without counting it as a failure.
+                playSound('fail');
+                setFeedback('keepGoing');
+                setRefutation({
+                  puzzleId: puzzle.id,
+                  wrongFrom: applied.from as Square,
+                  wrongTo: applied.to as Square,
+                  fenAfterWrong: fb.fenAfterWrong,
+                  stage: 'explained',
+                  replyUci: null,
+                  fenAfterReply: null,
+                  headline: t('puzzles.status.close', { san: applied.san }),
+                  sentences: [],
+                });
+                return;
+              }
+              markWrong();
+            }
             const base: PuzzleRefutation = {
               puzzleId: puzzle.id,
               wrongFrom: applied.from as Square,
@@ -515,6 +579,7 @@ function PuzzlePlayerInner({
           })
           .catch(() => {
             if (refutationReqRef.current !== reqId) return;
+            if (gradeByEngine) markWrong();
             setRefutation((r) => (r ? { ...r, stage: 'explained' } : r));
           });
         return;
@@ -601,7 +666,9 @@ function PuzzlePlayerInner({
       phase,
       puzzle.id,
       puzzle.moves,
+      puzzle.source,
       schedule,
+      t,
       timeline,
     ],
   );
@@ -732,6 +799,7 @@ function PuzzlePlayerInner({
       if (isReplay && lockedResult === 'solved') {
         return t('puzzles.status.replayLockedSolved');
       }
+      if (altNote) return t('puzzles.status.alsoWorks', { san: altNote.san, best: altNote.bestSan });
       return t('puzzles.status.solved');
     }
     if (phase === 'solution') return t('puzzles.status.solutionShown');

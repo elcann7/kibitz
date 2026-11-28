@@ -25,6 +25,25 @@ export interface WrongMoveFeedback {
 }
 
 /**
+ * How a move other than the engine's first choice is graded when the position has no
+ * single forced answer (your own game mistakes, Review "Retry"):
+ *  - 'accept': loses at most ACCEPT_LOSS win% vs the best move: it also fixes the mistake;
+ *  - 'close':  loses at most CLOSE_LOSS: a decent move, but there is a clearly stronger one
+ *              (try again, not counted as a failure);
+ *  - 'wrong':  anything worse.
+ * The tolerance also absorbs the noise of quick, shallow engine checks.
+ */
+export const ACCEPT_LOSS = 3;
+export const CLOSE_LOSS = 6;
+export type AlternativeGrade = 'accept' | 'close' | 'wrong';
+
+export function gradeAlternative(lossPct: number): AlternativeGrade {
+  if (lossPct <= ACCEPT_LOSS) return 'accept';
+  if (lossPct <= CLOSE_LOSS) return 'close';
+  return 'wrong';
+}
+
+/**
  * @param expectedUci the move the lesson/drill wanted (shown as "better" when the engine agrees).
  */
 export async function explainWrongMove(
