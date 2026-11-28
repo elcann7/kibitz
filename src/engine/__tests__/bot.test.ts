@@ -23,7 +23,7 @@ const afterE4 = (() => {
 
 describe('bots', () => {
   it('max level always plays the engine move', async () => {
-    for (let i = 0; i < 5; i++) expect(await chooseBotMove(afterE4, byRating(3000), fakeEval)).toBe('e7e5');
+    for (let i = 0; i < 5; i++) expect(await chooseBotMove(afterE4, byRating(3500), fakeEval)).toBe('e7e5');
   });
 
   it('weak bots spread their choices, strong bots mostly play the best move', async () => {

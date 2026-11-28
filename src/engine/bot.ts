@@ -15,6 +15,8 @@ export interface BotLevel {
   id: string;
   /** Approximate playing strength shown to the user. */
   rating: number;
+  /** Full-strength engine: shown as 'Max' instead of a number. */
+  isMax?: boolean;
   /** Search depth for the candidate moves. */
   depth: number;
   /** Number of candidate moves considered. */
@@ -38,7 +40,9 @@ export const BOT_LEVELS: BotLevel[] = [
   { id: 'r2000', rating: 2000, depth: 13, multiPv: 3, temperature: 0.8, blunderRate: 0 },
   { id: 'r2200', rating: 2200, depth: 14, multiPv: 3, temperature: 0.45, blunderRate: 0 },
   { id: 'r2500', rating: 2500, depth: 16, multiPv: 2, temperature: 0.2, blunderRate: 0 },
-  { id: 'max', rating: 3000, depth: 18, multiPv: 1, temperature: 0, blunderRate: 0 },
+  // Full Stockfish 19 strength (~3500+ at long time controls). In the browser it plays a
+  // deep fixed-depth search; still far beyond any human, so no number is shown.
+  { id: 'max', rating: 3500, isMax: true, depth: 22, multiPv: 1, temperature: 0, blunderRate: 0 },
 ];
 
 export type BotEvaluate = (fen: string, opts: { depth: number; multiPv: number }) => Promise<PositionEval>;
