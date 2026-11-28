@@ -56,3 +56,34 @@ describe('bots', () => {
     expect(() => c.move({ from: mv.slice(0, 2), to: mv.slice(2, 4) })).not.toThrow();
   });
 });
+
+describe('plausible mistakes', () => {
+  it('prefers a natural losing move over an aimless one and ignores good moves', async () => {
+    const { pickPlausibleMistake } = await import('../bot');
+    const c = new Chess();
+    c.move('e4');
+    c.move('e5');
+    const fen = c.fen();
+    // best Nf3 (+30); Qh5 loses ~12 (natural: early queen); h3 loses ~12 (edge pawn); Ke2 loses ~20 (king walk)
+    const pe = {
+      fen,
+      depth: 8,
+      lines: [
+        { uci: 'g1f3', score: { type: 'cp' as const, value: 30 }, pv: ['g1f3'] },
+        { uci: 'd1h5', score: { type: 'cp' as const, value: -60 }, pv: ['d1h5'] },
+        { uci: 'h2h3', score: { type: 'cp' as const, value: -60 }, pv: ['h2h3'] },
+        { uci: 'e1e2', score: { type: 'cp' as const, value: -150 }, pv: ['e1e2'] },
+      ],
+    };
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const counts: Record<string, number> = {};
+    for (let i = 0; i < 400; i++) {
+      const m = pickPlausibleMistake(fen, pe, rnd)!;
+      counts[m] = (counts[m] ?? 0) + 1;
+    }
+    expect(counts['g1f3']).toBeUndefined();
+    expect(counts['d1h5']!).toBeGreaterThan(counts['h2h3'] ?? 0);
+    expect(counts['d1h5']!).toBeGreaterThan(counts['e1e2'] ?? 0);
+  });
+});

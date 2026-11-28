@@ -167,11 +167,11 @@ Respect API etiquette: serial requests only, handle 429 with backoff, `If-None-M
 Modes (tabs): `Daily` (10, rating-adapted), `Themes` (fork, pin, skewer, mateIn1, mateIn2,
 hangingPiece, discoveredAttack, backRankMate, trappedPiece, endgame...), `My mistakes`.
 Board + side panel: "White to move", theme shown only after solving, attempts, hint (highlights
-the piece to move, costs rating gain), solution. Puzzle rating: Glicko-2-lite (start 600,
+the piece to move, costs rating gain), solution. Puzzle rating: Glicko-2 (starts from the user's chess.com rating, rapid > blitz > 1200, clamped 400-2600,
 RD 350). Failed puzzles re-enter queue via SRS.
 
 ### 6.5 Openings (`/openings`)
-This is the learning core. Courses chosen for 600 → 1500 (simple, principled, trap-aware):
+This is the learning core. Courses from beginner to intermediate (principled, trap-aware), for White and Black:
 - **Principles** (5 short interactive lessons: centre, develop, castle, don't move a piece twice,
   don't bring the queen out early, each with 1-2 board exercises).
 - **White: Italian Game** — Giuoco Piano (c3+d4 plan), vs Two Knights (4.Ng5 & Fried Liver ideas),

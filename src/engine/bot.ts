@@ -3,9 +3,9 @@
  *
  * Instead of a crippled engine we search a few candidate moves (MultiPV) and pick
  * one at random, weighted by how good it is. Weaker bots pick from a flatter
- * distribution, search less deeply and sometimes make an outright blunder
- * (a random legal move), which is how real low-rated games look. Ratings are
- * approximate labels calibrated by feel, not measured Elo.
+ * distribution, search less deeply and sometimes make a human-looking mistake
+ * (pickPlausibleMistake: a natural move that loses 8-60 win%). Ratings are
+ * approximate labels, not measured Elo.
  */
 import { Chess } from 'chess.js';
 import type { PositionEval } from './types';
@@ -76,7 +76,10 @@ export async function chooseBotMove(
   }
 
   if (level.blunderRate > 0 && random() < level.blunderRate) {
-    return uciOf(legal[Math.floor(random() * legal.length)]!);
+    // A human mistake, not a random move: a natural-looking move that really loses something.
+    const wide = await evaluate(fen, { depth: Math.max(4, level.depth - 2), multiPv: Math.min(12, legal.length) });
+    const mistake = pickPlausibleMistake(fen, wide, random);
+    if (mistake) return mistake;
   }
 
   const pe = await evaluate(fen, { depth: level.depth, multiPv: Math.min(level.multiPv, legal.length) });
@@ -101,6 +104,56 @@ export async function chooseBotMove(
 export function botThinkMs(level: BotLevel, random: Random = Math.random): number {
   const base = 350 + level.rating / 6;
   return Math.round(base + random() * base * 0.8);
+}
+
+/** Loss band (win% points) that counts as a real but human-sized mistake. */
+const MISTAKE_MIN_LOSS = 8;
+const MISTAKE_MAX_LOSS = 60;
+
+/**
+ * Chooses among engine candidates that lose 8-60 win% the one a human would most
+ * plausibly play: captures, checks, developing and central moves are attractive;
+ * aimless king walks and edge-pawn pushes are not. Returns null when no candidate
+ * falls in the band (then the bot simply plays its normal move).
+ */
+export function pickPlausibleMistake(fen: string, pe: PositionEval, random: Random = Math.random): string | null {
+  const mover = sideToMove(fen);
+  const lines = pe.lines.filter((l) => l.uci);
+  if (lines.length < 2) return null;
+  const wins = lines.map((l) => forColor(winWhite(l.score), mover));
+  const best = Math.max(...wins);
+  const chess = new Chess(fen);
+  const moveNo = chess.moveNumber();
+  const pool: Array<{ uci: string; weight: number }> = [];
+  lines.forEach((l, i) => {
+    const loss = best - wins[i]!;
+    if (loss < MISTAKE_MIN_LOSS || loss > MISTAKE_MAX_LOSS) return;
+    let m;
+    try {
+      m = chess.move({ from: l.uci.slice(0, 2), to: l.uci.slice(2, 4), promotion: l.uci[4] });
+    } catch {
+      return;
+    }
+    const check = chess.inCheck();
+    chess.undo();
+    let natural = 0;
+    if (m.captured) natural += 2.5;
+    if (check) natural += 1.5;
+    if ((m.piece === 'n' || m.piece === 'b') && moveNo <= 12) natural += 1.5;
+    if (m.piece === 'p' && 'cdef'.includes(m.to[0]!)) natural += 1;
+    if (m.piece === 'q' && moveNo <= 10) natural += 1; // the early queen sortie
+    if (m.piece === 'k' && !m.isKingsideCastle() && !m.isQueensideCastle()) natural -= 2;
+    if (m.piece === 'p' && 'ah'.includes(m.to[0]!)) natural -= 1;
+    pool.push({ uci: l.uci, weight: Math.exp(natural / 1.5) });
+  });
+  if (pool.length === 0) return null;
+  const total = pool.reduce((a, b) => a + b.weight, 0);
+  let r = random() * total;
+  for (const c of pool) {
+    r -= c.weight;
+    if (r <= 0) return c.uci;
+  }
+  return pool[pool.length - 1]!.uci;
 }
 
 function uciOf(m: { from: string; to: string; promotion?: string }): string {
