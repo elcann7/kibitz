@@ -6,7 +6,9 @@
  *  3. Stockfish (depth 14 by default): none of OUR moves loses more than
  *     MAX_LOSS win% versus the engine's best move (gambit lines get GAMBIT_LOSS),
  *     unless the line is a trap line and the move belongs to the opponent,
- *  4. the final position is acceptable for our side (≥ -0.6, gambits ≥ -1.2).
+ *  4. the final position is acceptable for our side (≥ -0.6, gambits ≥ -1.2),
+ *  5. `dubious` trap lines: our moves may lose up to 30 win% but the line must end
+ *     with our side at least +2.0 (the trap worked).
  *
  * Usage: node scripts/validate-courses.mjs [--depth 14] [--no-engine] [file...]
  * Exit code 1 when any line fails (used by `npm run validate:courses`).
@@ -30,6 +32,8 @@ const MAX_LOSS = 8; // win% points a repertoire move may lose vs best
 const GAMBIT_LOSS = 14;
 const FINAL_MIN = -60; // centipawns, our POV
 const FINAL_MIN_GAMBIT = -120;
+const DUBIOUS_LOSS = 30; // a deliberately risky trap move may lose this much win%
+const FINAL_MIN_DUBIOUS = 200; // ...but the trap must have worked by the end of the line
 
 const winFromCp = (cp) => {
   const c = Math.max(-1000, Math.min(1000, cp));
@@ -125,7 +129,7 @@ async function validateCourse(path) {
 
       // Engine checks for our moves.
       const ours = course.side;
-      const limit = line.isGambit ? GAMBIT_LOSS : MAX_LOSS;
+      const limit = line.dubious ? DUBIOUS_LOSS : line.isGambit ? GAMBIT_LOSS : MAX_LOSS;
       for (let i = 0; i < line.moves.length; i++) {
         const mover = new Chess(fens[i]).turn();
         if (mover !== ours) continue;
@@ -139,7 +143,7 @@ async function validateCourse(path) {
       const finalFen = fens[fens.length - 1];
       const stm = new Chess(finalFen).turn();
       const finalEval = (await evalFen(finalFen)) * (stm === ours ? 1 : -1);
-      const min = line.isGambit ? FINAL_MIN_GAMBIT : FINAL_MIN;
+      const min = line.dubious ? FINAL_MIN_DUBIOUS : line.isGambit ? FINAL_MIN_GAMBIT : FINAL_MIN;
       if (finalEval < min) fail(lw, `final position is ${finalEval}cp for our side (min ${min})`);
       process.stdout.write('.');
     }

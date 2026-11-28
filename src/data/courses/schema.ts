@@ -25,6 +25,13 @@ export interface CourseLine {
   isGambit?: boolean;
   /** Lines that show a trap the opponent may fall into (the trap move is in `moves`). */
   isTrap?: boolean;
+  /**
+   * Our side plays objectively dubious moves on purpose (e.g. Stafford, Englund, Blackburne
+   * Shilling) to set a trap. Shown with a 'Risky' label and a note on how a strong opponent
+   * refutes it. Validated differently: the line must end with our side clearly winning
+   * after the opponent falls for the trap.
+   */
+  dubious?: boolean;
   startFen?: string;
 }
 
@@ -40,5 +47,7 @@ export interface Course {
   description: Text;
   /** The side the learner plays in this course. */
   side: Color;
+  /** Rough audience level, shown as a label. */
+  level?: 'beginner' | 'intermediate' | 'advanced';
   chapters: CourseChapter[];
 }
