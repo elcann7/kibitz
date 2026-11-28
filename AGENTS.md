@@ -9,8 +9,8 @@
   delete them. Import and use them through their exported API:
   - `src/engine/winprob.ts`, `src/engine/classify.ts`, `src/engine/accuracy.ts`, `src/engine/types.ts`
   - `src/engine/__tests__/**`, `src/engine/bot.ts`, `src/engine/resources.ts`
-  - `src/coach/**`, `src/data/courses/schema.ts`
-  - `scripts/build-puzzles.py`, `scripts/validate-courses.mjs`
+  - `src/coach/**`, `src/data/courses/schema.ts`, `src/data/lessons/schema.ts`
+  - `scripts/build-puzzles.py`, `scripts/validate-courses.mjs`, `scripts/validate-lessons.mjs`
   If you need something from them that is missing, write it down in `NOTES-FOR-LEAD.md` instead.
 - No neon, glow, glassmorphism, gradient backgrounds, emoji in UI, decorative icon chips.
 - Before finishing a phase: `npm run build`, `npm run lint`, `npx tsc -b` must pass. Add an entry
