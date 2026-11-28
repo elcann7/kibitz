@@ -1,0 +1,3642 @@
+{
+  "lessons": [
+    {
+      "id": "opening-italian-game",
+      "title": {
+        "en": "Italian Game",
+        "az": "Italian Game"
+      },
+      "level": "beginner",
+      "category": "opening",
+      "side": "w",
+      "ideas": [
+        {
+          "en": "White develops rapidly toward the center and targets the weak f7-square with Bc4. After securing Castling, White either prepares d4 with c3 or plays a slower Giuoco Pianissimo with d3 and Nbd2-f1-g3.",
+          "az": "Ağlar mərkəzə sürətlə inkişaf edir və Bc4 ilə zəif f7 xanasını hədəfə alır. Castling etdikdən sonra Ağlar ya c3 ilə d4 irəliləyişinə hazırlaşır, ya da d3 və Nbd2-f1-g3 manevri ilə sakit Giuoco Pianissimo planını seçir."
+        },
+        {
+          "en": "Black aims for harmonious piece development with ...Bc5 and ...Nf6, fighting for the d4-square and often tucking the bishop back to a7 after ...a6 so it cannot be harassed by d4 or Na4.",
+          "az": "Qaralar ...Bc5 və ...Nf6 ilə fiqurları ahəngdar inkişaf etdirməyə, d4 xanası uğrunda mübarizə aparmağa və ...a6 sonrası fili a7-yə çəkərək d4 və ya Na4 hücumlarından qorumağa çalışır."
+        },
+        {
+          "en": "The pawn structure remains symmetrical in the quiet lines (e4/d3 vs e5/d6), but when White succeeds in playing c3 and d4, an open center or an isolated d4-pawn dynamic arises.",
+          "az": "Sakit variantlarda piyada strukturu simmetrik qalır (e4/d3 qarşı e5/d6), lakin Ağlar c3 və d4 oynadıqda mərkəz açılır və ya təcrid olunmuş d4 piyadası ilə dinamik oyun yaranır."
+        },
+        {
+          "en": "Typical plans for White include expanding on the queenside with a4 and b4, transferring the knight via d2-f1-g3 to f5, or striking with d4 at the right moment when Black is behind in development.",
+          "az": "Ağların tipik planlarına a4 və b4 ilə vəzir cinahında genişlənmək, atı d2-f1-g3 marşrutu ilə f5-ə köçürmək və ya Qaralar inkişafda geri qaldıqda d4 zərbəsini vurmaq daxildir."
+        },
+        {
+          "en": "Watch out for early traps on both sides: Black must avoid ...Nd4? (Blackburne Shilling Gambit, refuted by Nxd4!) and ...Nxd5? after Ng5 d5 exd5, while White must never grab e5 carelessly when ...Qg5 or ...Qd4 creates double attacks.",
+          "az": "Hər iki tərəf erkən tələlərdən çəkinməlidir: Qaralar ...Nd4? (Blackburne Shilling Gambit — Nxd4! ilə təkzib olunur) və Ng5 d5 exd5 sonrası ...Nxd5? kimi səhvlərdən qaçmalı, Ağlar isə ...Qg5 və ya ...Qd4 əks-hücumlarına qarşı diqqətli olmalıdır."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bc4",
+        "Bc5",
+        "c3",
+        "Nf6",
+        "d3",
+        "d6",
+        "O-O",
+        "a6",
+        "Re1",
+        "Ba7",
+        "h3",
+        "O-O"
+      ],
+      "youtubeQuery": "Italian Game opening explained",
+      "challenges": [
+        {
+          "id": "italian-c1-center-c3",
+          "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          "prompt": {
+            "en": "Prepare a strong pawn center by supporting the d4 advance.",
+            "az": "d4 irəliləyişini dəstəkləyərək güclü piyada mərkəzinə hazırlaşın."
+          },
+          "solution": [
+            "c2c3"
+          ],
+          "success": {
+            "en": "c3 prepares d4 with Tempo against the c5-bishop and gives the c4-bishop a retreat to c2 if needed.",
+            "az": "c3 gedişi c5-dəki filə qarşı Tempo ilə d4 oynamağa hazırlaşır və lazım gələrsə c4 filinə c2 geri çəkilmə xanası yaradır."
+          },
+          "hint": {
+            "en": "Support the d4 square with a queenside pawn.",
+            "az": "Vəzir cinahındakı bir piyada ilə d4 xanasını dəstəkləyin."
+          }
+        },
+        {
+          "id": "italian-c2-recapture-d4",
+          "fen": "r1bqk2r/pppp1ppp/2n2n2/2b5/2BpP3/2P2N2/PP3PPP/RNBQK2R w KQkq - 0 6",
+          "prompt": {
+            "en": "Recapture in the center and neutralize Black's check while keeping your lead in development.",
+            "az": "Mərkəzdə piyadanı geri alın və inkişaf üstünlüyünü qoruyaraq Qaraların Check-ini neytrallaşdırın."
+          },
+          "solution": [
+            "c3d4",
+            "c5b4",
+            "c1d2",
+            "b4d2",
+            "b1d2"
+          ],
+          "success": {
+            "en": "After cxd4 Bb4+ Bd2 Bxd2+ Nbxd2, White maintains a strong central pawn duo and smooth development.",
+            "az": "cxd4 Bb4+ Bd2 Bxd2+ Nbxd2 ardıcıllığından sonra Ağlar güclü mərkəz piyada cütlüyünü və rahat inkişafı saxlayır."
+          },
+          "hint": {
+            "en": "Take back on d4 with the c-pawn, then block the check on d2.",
+            "az": "d4-də c-piyadası ilə vurun, sonra d2-də Check-i bağlayın."
+          }
+        },
+        {
+          "id": "italian-c3-blackburne-refute",
+          "fen": "r1bqkbnr/pppp1ppp/8/4p3/2BnP3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+          "prompt": {
+            "en": "Black tries the Blackburne Shilling trap! Avoid grabbing e5 and take the cleanest advantage.",
+            "az": "Qaralar Blackburne Shilling tələsini qurur! e5-i vurmaqdan yayınıb ən təmiz üstünlüyü əldə edin."
+          },
+          "solution": [
+            "f3d4",
+            "e5d4",
+            "e1g1"
+          ],
+          "success": {
+            "en": "Nxd4 exd4 O-O refutes ...Nd4 cleanly: White avoids 4.Nxe5? Qg5! and enjoys a huge lead in development.",
+            "az": "Nxd4 exd4 O-O gedişləri ...Nd4 tələsini təmiz təkzib edir: Ağlar 4.Nxe5? Qg5! təhlükəsindən qaçır və böyük inkişaf üstünlüyü qazanır."
+          },
+          "hint": {
+            "en": "Eliminate the intruding knight on d4 first, then secure your king.",
+            "az": "Əvvəlcə d4-dəki atı vurun, sonra şahınızı təhlükəsizliyə alın."
+          }
+        },
+        {
+          "id": "italian-c4-fried-liver",
+          "fen": "r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 6",
+          "prompt": {
+            "en": "Black recaptured on d5 with the knight—a classic blunder! Launch the Fried Liver Attack.",
+            "az": "Qaralar d5-də atla vurdu — klassik səhv! Fried Liver Attack kombinasiyasını başladın."
+          },
+          "solution": [
+            "g5f7",
+            "e8f7",
+            "d1f3"
+          ],
+          "success": {
+            "en": "Nxf7! Kxf7 Qf3+! exposes the Black king and pins the d5-knight, giving White a devastating attack.",
+            "az": "Nxf7! Kxf7 Qf3+! gedişləri Qara şahı açığa çıxarır və d5 atını Pin altında saxlayaraq Ağlara dağıdıcı hücum verir."
+          },
+          "hint": {
+            "en": "Sacrifice the knight on f7 to drag the Black king into the open, then attack d5 with Check.",
+            "az": "Qara şahı açığa çıxarmaq üçün f7-də atı qurban verin, sonra d5-ə Check ilə hücum edin."
+          }
+        },
+        {
+          "id": "italian-c5-legal-trap",
+          "fen": "r2qkbnr/ppp2ppp/2np4/4p2b/2B1P3/2N2N1P/PPPP1PP1/R1BQK2R w KQkq - 1 6",
+          "prompt": {
+            "en": "Black kept the bishop on the h5-d1 diagonal. Find the famous tactical strike!",
+            "az": "Qaralar fili h5-d1 diaqonalında saxladı. Məşhur taktiki zərbəni tapın!"
+          },
+          "solution": [
+            "f3e5",
+            "h5d1",
+            "c4f7",
+            "e8e7",
+            "c3d5"
+          ],
+          "success": {
+            "en": "Legal's Mate! After 1...Bxd1 2.Bxf7+ Ke7 3.Nd5#, Black is checkmated; if 1...Nxe5, White wins a pawn with Qxh5.",
+            "az": "Legal Mate! 1...Bxd1 2.Bxf7+ Ke7 3.Nd5# sonrası Qara şah Mate olur; 1...Nxe5 oynanılarsa, Ağlar Qxh5 ilə piyada qazanır."
+          },
+          "hint": {
+            "en": "Ignore the Pin on f3 and take the e5-pawn!",
+            "az": "f3-dəki Pin-ə məhəl qoymayın və e5 piyadasını vurun!"
+          }
+        },
+        {
+          "id": "italian-c6-d4-break",
+          "fen": "r1bq1rk1/bpp1nppp/p2p1n2/4p3/P1B1P3/2PP1N1P/1P3PP1/RNBQR1K1 w - - 1 10",
+          "prompt": {
+            "en": "Black has rerouted the knight to e7. Strike in the center right away!",
+            "az": "Qaralar atı e7-yə çəkib. Dərhal mərkəzdə zərbə endirin!"
+          },
+          "solution": [
+            "d3d4"
+          ],
+          "success": {
+            "en": "d4! With Black's knight leaving c6, White immediately opens the center under ideal conditions.",
+            "az": "d4! Qaraların atı c6-nı tərk etdiyi üçün Ağlar dərhal ən əlverişli şəraitdə mərkəzi açır."
+          },
+          "hint": {
+            "en": "Push the d-pawn two squares to challenge e5.",
+            "az": "e5-ə təzyiq göstərmək üçün d-piyadasını iki xana irəli sürün."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-ruy-lopez",
+      "title": {
+        "en": "Ruy Lopez",
+        "az": "Ruy Lopez"
+      },
+      "level": "intermediate",
+      "category": "opening",
+      "side": "w",
+      "ideas": [
+        {
+          "en": "White puts immediate long-term pressure on Black's e5-pawn and c6-defender with Bb5. Unlike the Italian, White keeps the bishop flexible on the a4-e8 or b3-g8 diagonal and builds a massive center with c3 and d4.",
+          "az": "Ağlar Bb5 gedişi ilə Qaraların e5 piyadasına və onu qoruyan c6 atına uzunmüddətli təzyiq göstərir. Italian Game-dən fərqli olaraq, Ağlar fili a4-e8 və ya b3-g8 diaqonalında saxlayır və c3-d4 ilə güclü mərkəz qurur."
+        },
+        {
+          "en": "Black typically chases the bishop with ...a6 and ...b5, plays ...Be7 and Castling, and seeks counterplay either with ...Na5 and ...c5 (Chigorin) or with ...d5 (Marshall Attack) or ...Bb7 and ...Re8.",
+          "az": "Qaralar adətən ...a6 və ...b5 ilə fili qovur, ...Be7 və Castling edir, sonra isə ...Na5 və ...c5 (Chigorin), yaxud ...d5 (Marshall Attack) və ya ...Bb7-...Re8 ilə əks-oyun axtarır."
+        },
+        {
+          "en": "The center often locks into an e4/d4 vs e5/d6 formation, or opens after ...exd4 cxd4, giving White space advantage and kingside attacking prospects.",
+          "az": "Mərkəz tez-tez e4/d4 qarşı e5/d6 strukturuna keçir və ya ...exd4 cxd4 sonrası açılaraq Ağlara fəza üstünlüyü və şah cinahında hücum şansları verir."
+        },
+        {
+          "en": "White's classic maneuver is Nbd2-f1-g3 (or e3), placing knights on f5 or d5 while keeping h3 to stop ...Bg4.",
+          "az": "Ağların klassik manevri h3 ilə ...Bg4 gedişinin qarşısını almaq və Nbd2-f1-g3 marşrutu ilə atları f5 və ya d5 xanasına yerləşdirməkdir."
+        },
+        {
+          "en": "Be careful of tactical traps: White must watch out for the Noah's Ark Trap (...c5 followed by ...c4 trapping the b3-bishop), while Black must beware of Nxe5 or d4 breaks before e5 is overprotected.",
+          "az": "Taktiki tələlərə diqqət edin: Ağlar Noah's Ark Trap təhlükəsindən (...c5 və ...c4 ilə b3 filinin tutulması) qaçmalı, Qaralar isə e5-i yetərincə qorumadan Nxe5 və ya d4 zərbələrinə düşməməlidir."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "Bb5",
+        "a6",
+        "Ba4",
+        "Nf6",
+        "O-O",
+        "Be7",
+        "Re1",
+        "b5",
+        "Bb3",
+        "d6",
+        "c3",
+        "O-O",
+        "h3"
+      ],
+      "youtubeQuery": "Ruy Lopez opening explained",
+      "challenges": [
+        {
+          "id": "ruy-c1-open-d4",
+          "fen": "r1bqkb1r/1ppp1ppp/p1n5/4p3/B3n3/5N2/PPPP1PPP/RNBQ1RK1 w kq - 0 6",
+          "prompt": {
+            "en": "Black played the Open Variation with ...Nxe4. How does White immediately fight for the center and open the e-file?",
+            "az": "Qaralar ...Nxe4 ilə Open Variation oynadı. Ağlar mərkəz uğrunda mübarizəni və e-xəttinin açılmasını necə sürətləndirir?"
+          },
+          "solution": [
+            "d2d4"
+          ],
+          "success": {
+            "en": "d4! White opens lines before Black can consolidate, threatening Re1 and dxe5.",
+            "az": "d4! Qaralar möhkəmlənməmiş Ağlar xətləri açır və Re1 ilə dxe5 təhdidləri yaradır."
+          },
+          "hint": {
+            "en": "Strike the center with the d-pawn.",
+            "az": "d-piyadası ilə mərkəzə zərbə vurun."
+          }
+        },
+        {
+          "id": "ruy-c2-mortimer-refute",
+          "fen": "r1bqkb1r/pppp1ppp/2nn4/1B2p3/8/5N2/PPPP1PPP/RNBQR1K1 w kq - 2 6",
+          "prompt": {
+            "en": "Black retreated the knight to d6. Win back the pawn with strong tactical threats!",
+            "az": "Qaralar atı d6-ya çəkdi. Güclü taktiki təhdidlərlə piyadanı geri alın!"
+          },
+          "solution": [
+            "f3e5"
+          ],
+          "success": {
+            "en": "Nxe5! If 6...Nxb5, 7.Nxc6+ wins the queen by Discovered attack!",
+            "az": "Nxe5! Əgər 6...Nxb5 oynanılarsa, 7.Nxc6+ Discovered attack ilə vəziri udur!"
+          },
+          "hint": {
+            "en": "Take on e5 with the knight—what happens if Black captures on b5?",
+            "az": "Atla e5-dəki piyadanı vurun — Qaralar b5-i vursa nə baş verər?"
+          }
+        },
+        {
+          "id": "ruy-c3-noahs-ark-avoid",
+          "fen": "r1bqkbnr/2p2ppp/p2p4/1p6/3pP3/1B6/PPP2PPP/RNBQK2R w KQkq - 0 8",
+          "prompt": {
+            "en": "Do not fall into Noah's Ark Trap with Qxd4?? (...c5 traps the bishop!). What should White play instead?",
+            "az": "Qxd4?? ilə Noah's Ark Trap tələsinə düşməyin (...c5 fili tutur!). Ağlar əvəzinə nə oynamalıdır?"
+          },
+          "solution": [
+            "c2c3"
+          ],
+          "success": {
+            "en": "c3! White sacrifices or undermines d4 to keep the bishop safe and stay ahead in development.",
+            "az": "c3! Ağlar d4 piyadasını sarsıdaraq fili təhlükədən qoruyur və inkişafda öndə qalır."
+          },
+          "hint": {
+            "en": "Undermine the d4-pawn or open a square for the bishop with a pawn push.",
+            "az": "d4 piyadasını sarsıdın və ya fil üçün geri çəkilmə yolu açın."
+          }
+        },
+        {
+          "id": "ruy-c4-chigorin-d4",
+          "fen": "r1bq1rk1/4bppp/p2p1n2/npp1p3/4P3/2P2N1P/PPBP1PP1/RNBQR1K1 w - - 0 11",
+          "prompt": {
+            "en": "This is the main Chigorin tabiya. Execute White's key central break!",
+            "az": "Bu, əsas Chigorin tabiyasıdır. Ağların əsas mərkəz irəliləyişini icra edin!"
+          },
+          "solution": [
+            "d2d4"
+          ],
+          "success": {
+            "en": "d4! White claims central space and prepares Nbd2-f1-g3.",
+            "az": "d4! Ağlar mərkəzdə fəza qazanır və Nbd2-f1-g3 planına hazırlaşır."
+          },
+          "hint": {
+            "en": "Advance the d-pawn to challenge e5 and c5.",
+            "az": "e5 və c5-ə təzyiq etmək üçün d-piyadasını irəli sürün."
+          }
+        },
+        {
+          "id": "ruy-c5-tarrasch-trap",
+          "fen": "r2q1rk1/4bppp/pn1p1n2/1pp5/3PP1b1/1P3N2/P1B2PPP/RNBQR1K1 w - - 1 15",
+          "prompt": {
+            "en": "Black has created tension on d4. Complete White's queenside development harmoniously.",
+            "az": "Qaralar d4-də gərginlik yaradıb. Ağların vəzir cinahı inkişafını ahəngdar tamamlayın."
+          },
+          "solution": [
+            "b1d2"
+          ],
+          "success": {
+            "en": "Nbd2 develops cleanly, defends e4, and prepares h3 or Bb2.",
+            "az": "Nbd2 təmiz inkişaf edir, e4-ü qoruyur və h3 və ya Bb2 gedişlərinə hazırlaşır."
+          },
+          "hint": {
+            "en": "Bring the b1-knight out to support e4 and c4.",
+            "az": "b1 atını e4 və c4 xanalarını dəstəkləyən xanaya çıxarın."
+          }
+        },
+        {
+          "id": "ruy-c6-berlin-d4",
+          "fen": "r1bk1b1r/ppp2ppp/2p5/4Pn2/8/5N2/PPP2PPP/RNB2RK1 w - - 0 9",
+          "prompt": {
+            "en": "We are in the famous Berlin Endgame! White wants to control the kingside and stop ...Bg4 or ...Nh4 ideas. What is the main positional move?",
+            "az": "Məşhur Berlin Endgame mövqeyindəyik! Ağlar şah cinahını nəzarətdə saxlamaq və ...Bg4 ideyalarını dayandırmaq istəyir. Əsas pozisional gediş hansıdır?"
+          },
+          "solution": [
+            "h2h3"
+          ],
+          "success": {
+            "en": "h3! Preventing ...Bg4 (or developing Nc3/Rd1 cleanly) is key to White's endgame edge in the Berlin.",
+            "az": "h3! ...Bg4 gedişinin qarşısını almaq Berlin sonluğunda Ağların üstünlüyü üçün əsasdır."
+          },
+          "hint": {
+            "en": "Stop ...Bg4 and prepare g4 or Rd1 with a quiet pawn move.",
+            "az": "Sakit bir piyada gedişi ilə ...Bg4-ün qarşısını alın."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-scotch-game",
+      "title": {
+        "en": "Scotch Game",
+        "az": "Scotch Game"
+      },
+      "level": "beginner",
+      "category": "opening",
+      "side": "w",
+      "ideas": [
+        {
+          "en": "White strikes the center immediately on move 3 with d4, avoiding the slow maneuvering of the Ruy Lopez and forcing Black to surrender the e5-outpost early.",
+          "az": "Ağlar 3-cü gedişdə dərhal d4 ilə mərkəzə zərbə vurur, Ruy Lopez-in uzun manevrlərindən qaçır və Qaraları e5 dayaq nöqtəsini erkən tərk etməyə məcbur edir."
+        },
+        {
+          "en": "Black usually responds with 4...Bc5 (targeting the d4-knight) or 4...Nf6 (counterattacking e4). Both lead to sharp, tactical positions.",
+          "az": "Qaralar adətən 4...Bc5 (d4 atına təzyiq) və ya 4...Nf6 (e4-ə əks-hücum) ilə cavab verir. Hər iki xətt kəskin və taktiki mövqelərə gətirir."
+        },
+        {
+          "en": "In the 4...Nf6 5.Nxc6 bxc6 6.e5 Qe7 7.Qe2 Nd5 line, White gains kingside space with e5 and targets Black's doubled c-pawns in the endgame.",
+          "az": "4...Nf6 5.Nxc6 bxc6 6.e5 Qe7 7.Qe2 Nd5 xəttində Ağlar e5 ilə şah cinahında fəza qazanır və sonluqda Qaraların qoşalaşmış c-piyadalarını hədəfə alır."
+        },
+        {
+          "en": "In the 4...Bc5 line, White calmly defends d4 with Be3 and c3, then develops Bc4 or Qd2 and targets the c7-pawn or Black's kingside.",
+          "az": "4...Bc5 xəttində Ağlar d4-ü Be3 və c3 ilə sakitcə qoruyur, sonra Bc4 və ya Qd2 çıxaraq c7 piyadasına və ya Qaraların şah cinahına hücum edir."
+        },
+        {
+          "en": "Black must avoid premature queen sorties like 4...Qh4?! which lose time after 5.Nc3 Bb4 6.Be2, and watch out for c3/Qb3 or Nb5 tactics.",
+          "az": "Qaralar 4...Qh4?! kimi vaxtından əvvəl vəzir çıxışlarından çəkinməlidir (5.Nc3 Bb4 6.Be2 sonrası vaxt itirir) və c3/Qb3 və ya Nb5 taktikalarına diqqət etməlidir."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "e5",
+        "Nf3",
+        "Nc6",
+        "d4",
+        "exd4",
+        "Nxd4",
+        "Bc5",
+        "Be3",
+        "Qf6",
+        "c3",
+        "Nge7",
+        "Bc4"
+      ],
+      "youtubeQuery": "Scotch Game opening explained",
+      "challenges": [
+        {
+          "id": "scotch-c1-central-break",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+          "prompt": {
+            "en": "Play the defining move of the Scotch Game to open the center immediately.",
+            "az": "Mərkəzi dərhal açmaq üçün Scotch Game-in əsas gedişini oynayın."
+          },
+          "solution": [
+            "d2d4"
+          ],
+          "success": {
+            "en": "d4! Black almost has to play ...exd4, conceding central space.",
+            "az": "d4! Qaralar demək olar ki, ...exd4 oynamağa məcbur olur və mərkəz fəzasını verir."
+          },
+          "hint": {
+            "en": "Challenge the e5-pawn with the d-pawn.",
+            "az": "d-piyadası ilə e5-ə hücum edin."
+          }
+        },
+        {
+          "id": "scotch-c2-be3-defend",
+          "fen": "r1bqk1nr/pppp1ppp/2n5/2b5/3NP3/8/PPP2PPP/RNBQKB1R w KQkq - 1 5",
+          "prompt": {
+            "en": "Black attacks the d4-knight with ...Bc5. Defend it while developing a piece and threatening Nxc6!",
+            "az": "Qaralar ...Bc5 ilə d4 atına hücum edir. Həm fiqur inkişaf etdirin, həm də Nxc6 təhdidi ilə atı qoruyun!"
+          },
+          "solution": [
+            "c1e3"
+          ],
+          "success": {
+            "en": "Be3 develops with Tempo! Because the c5-bishop is now undefended against Nxc6, Black normally plays ...Qf6.",
+            "az": "Be3 Tempo ilə inkişaf edir! c5 fili Nxc6 zərbəsinə qarşı qorumasız qaldığı üçün Qaralar adətən ...Qf6 oynayır."
+          },
+          "hint": {
+            "en": "Develop the dark-squared bishop to defend d4.",
+            "az": "d4-ü qorumaq üçün qara xanalı fili inkişaf etdirin."
+          }
+        },
+        {
+          "id": "scotch-c3-mieses-e5",
+          "fen": "r1bqkb1r/p1pp1ppp/2p2n2/8/4P3/8/PPP2PPP/RNBQKB1R w KQkq - 0 6",
+          "prompt": {
+            "en": "Enter the Mieses Variation! Drive the f6-knight away and unpin your pawn.",
+            "az": "Mieses Variation xəttinə keçin! f6 atını qovun və piyadanızı Pin-dən azad edin."
+          },
+          "solution": [
+            "e4e5",
+            "d8e7",
+            "d1e2"
+          ],
+          "success": {
+            "en": "e5 Qe7 Qe2! The f6-knight must move to d5, giving White a clear space advantage.",
+            "az": "e5 Qe7 Qe2! f6 atı d5-ə çəkilməyə məcbur olur və Ağlar aydın fəza üstünlüyü qazanır."
+          },
+          "hint": {
+            "en": "Push e5, then put your queen on e2 when Black pins the pawn.",
+            "az": "e5 sürün, Qaralar piyadanı Pin etdikdə vəziri e2-yə qoyun."
+          }
+        },
+        {
+          "id": "scotch-c4-punish-qh4",
+          "fen": "r1b1kbnr/pppp1ppp/2n5/8/3NP2q/8/PPP2PPP/RNBQKB1R w KQkq - 1 5",
+          "prompt": {
+            "en": "Black brings the queen out early to h4 attacking e4. Defend e4 with development!",
+            "az": "Qaralar e4-ə hücum edərək vəziri erkən h4-ə çıxarıb. İnkişafla e4-ü qoruyun!"
+          },
+          "solution": [
+            "b1c3"
+          ],
+          "success": {
+            "en": "Nc3 defends e4 cleanly while developing and eyeing Nb5 against c7.",
+            "az": "Nc3 həm inkişaf edir, həm e4-ü təmiz qoruyur, həm də c7-yə qarşı Nb5 təhdidi yaradır."
+          },
+          "hint": {
+            "en": "Develop the queenside knight to defend e4.",
+            "az": "e4-ü qorumaq üçün vəzir cinahı atını inkişaf etdirin."
+          }
+        },
+        {
+          "id": "scotch-c5-gambit-c3",
+          "fen": "r1bqk1nr/pppp1ppp/2n5/2b5/2BpP3/5N2/PPP2PPP/RNBQK2R w KQkq - 2 5",
+          "prompt": {
+            "en": "In the Scotch Gambit (4.Bc4), Black defends d4 with ...Bc5. Challenge the d4-pawn immediately!",
+            "az": "Scotch Gambit-də (4.Bc4) Qaralar ...Bc5 ilə d4-ü saxlamağa çalışır. Dərhal d4 piyadasına hücum edin!"
+          },
+          "solution": [
+            "c2c3"
+          ],
+          "success": {
+            "en": "c3! If 5...dxc3, 6.Bxf7+ Kxf7 7.Qd5+ wins the bishop back with an attack; otherwise Black transposes to the Italian.",
+            "az": "c3! Əgər 5...dxc3 oynanılarsa, 6.Bxf7+ Kxf7 7.Qd5+ fili hücumla geri alır; əks halda oyun Italian Game-ə keçir."
+          },
+          "hint": {
+            "en": "Offer a pawn or force ...Nf6 transposing to the Italian with c3.",
+            "az": "c3 oynayaraq d4-ü qırın."
+          }
+        },
+        {
+          "id": "scotch-c6-punish-bb4-check",
+          "fen": "r1b1k2r/ppppnppp/6q1/2b1n3/3NP3/2P1B3/PP2BPPP/RN1QK2R w KQkq - 5 9",
+          "prompt": {
+            "en": "Black's queen attacks g2 and e4. How does White calmly defend both and gain a huge lead?",
+            "az": "Qara vəzir g2 və e4-ə hücum edir. Ağlar hər ikisini sakitcə necə qoruyur və böyük üstünlük qazanır?"
+          },
+          "solution": [
+            "e1g1"
+          ],
+          "success": {
+            "en": "O-O! Castling defends g2, and 9...Qxe4? fails to 10.Nd2 followed by f4/Bf3 with massive Tempo.",
+            "az": "O-O! Castling g2-ni qoruyur və 9...Qxe4? gedişi 10.Nd2 və f4/Bf3 ilə böyük Tempo itkisinə səbəb olur."
+          },
+          "hint": {
+            "en": "Castle! Look at what happens if Black takes on e4.",
+            "az": "Castling edin! Qaralar e4-ü vursa nə baş verəcəyinə baxın."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-vienna-game",
+      "title": {
+        "en": "Vienna Game",
+        "az": "Vienna Game"
+      },
+      "level": "beginner",
+      "category": "opening",
+      "side": "w",
+      "ideas": [
+        {
+          "en": "White plays 2.Nc3 before committing the f1-bishop or the f-pawn, keeping the option of a delayed King's Gambit (f4) without allowing ...Qh4+ checks.",
+          "az": "Ağlar f1 filini və ya f-piyadasını tərpətməzdən əvvəl 2.Nc3 oynayır; bu, ...Qh4+ Check-inə imkan vermədən gecikdirilmiş King's Gambit (f4) oynamaq seçimi yaradır."
+        },
+        {
+          "en": "Against 2...Nf6, White either plays 3.f4 (Vienna Gambit) or 3.Bc4 preparing d3 and f4. Against 2...Nc6, White often plays 3.Bc4 and 4.d3 or 3.f4.",
+          "az": "2...Nf6 qarşısında Ağlar ya 3.f4 (Vienna Gambit), ya da d3 və f4 hazırlayan 3.Bc4 seçir. 2...Nc6 qarşısında isə 3.Bc4 və 4.d3 və ya 3.f4 oynanılır."
+        },
+        {
+          "en": "In the Vienna Gambit (2...Nf6 3.f4), accepting with 3...exf4? is a major mistake because 4.e5! drives the knight back to g8!",
+          "az": "Vienna Gambit-də (2...Nf6 3.f4) piyadanı 3...exf4? ilə qəbul etmək ciddi səhvdir, çünki 4.e5! atı g8-ə qovur!"
+        },
+        {
+          "en": "Black's best response to 3.f4 is the central counterstrike 3...d5!, leading to rich, balanced play around e4 and e5.",
+          "az": "3.f4-ə Qaraların ən yaxşı cavabı 3...d5! mərkəz əks-zərbəsidir ki, bu da e4 və e5 ətrafında zəngin oyun yaradır."
+        },
+        {
+          "en": "Watch out for the Copycat trap: 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nxe4! 4.Qh5 Nd6 5.Bb3 Nc6 6.Nb5 g6 7.Qf3 f5 8.Qd5 Qe7 9.Nxc7+ — a classic tactical battleground!",
+          "az": "Copycat tələsinə diqqət edin: 1.e4 e5 2.Nc3 Nf6 3.Bc4 Nxe4! 4.Qh5 Nd6 5.Bb3 Nc6 kimi xətlərdə c7 və f7 üzərindən kəskin taktiki mübarizə gedir."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "e5",
+        "Nc3",
+        "Nf6",
+        "f4",
+        "d5",
+        "fxe5",
+        "Nxe4",
+        "Nf3",
+        "Be7",
+        "d4"
+      ],
+      "youtubeQuery": "Vienna Game opening explained",
+      "challenges": [
+        {
+          "id": "vienna-c1-gambit-push",
+          "fen": "rnbqkb1r/pppp1ppp/5n2/4p3/4P3/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 3",
+          "prompt": {
+            "en": "Play the aggressive Vienna Gambit!",
+            "az": "Aqressiv Vienna Gambit gedişini oynayın!"
+          },
+          "solution": [
+            "f2f4"
+          ],
+          "success": {
+            "en": "f4! Unlike the King's Gambit, White has already covered e4 with Nc3 so ...Qh4+ is harmless.",
+            "az": "f4! King's Gambit-dən fərqli olaraq Ağlar e4-ü Nc3 ilə artıq qoruyub."
+          },
+          "hint": {
+            "en": "Strike at Black's e5-pawn with your f-pawn.",
+            "az": "f-piyadası ilə Qaraların e5 piyadasına hücum edin."
+          }
+        },
+        {
+          "id": "vienna-c2-punish-exf4",
+          "fen": "rnbqkb1r/pppp1ppp/5n2/8/4Pp2/2N5/PPPP2PP/R1BQKBNR w KQkq - 0 4",
+          "prompt": {
+            "en": "Black made the classic mistake 3...exf4? in the Vienna Gambit. Punish it immediately!",
+            "az": "Qaralar Vienna Gambit-də 3...exf4? klassik səhvini etdi. Dərhal cəzalandırın!"
+          },
+          "solution": [
+            "e4e5",
+            "f6g8",
+            "g1f3"
+          ],
+          "success": {
+            "en": "e5! The knight has no good square and must retreat to g8, leaving White with a huge lead in space and development.",
+            "az": "e5! Atın yaxşı xanası qalmır və g8-ə qayıtmağa məcbur olur, Ağlar isə böyük fəza və inkişaf üstünlüyü qazanır."
+          },
+          "hint": {
+            "en": "Chase the f6-knight with your center pawn, then develop.",
+            "az": "Mərkəz piyadası ilə f6 atını qovun, sonra inkişaf edin."
+          }
+        },
+        {
+          "id": "vienna-c3-main-d4",
+          "fen": "rnbqk2r/ppp1bppp/8/3pP3/4n3/2N2N2/PPPP2PP/R1BQKB1R w KQkq - 2 6",
+          "prompt": {
+            "en": "Black countered with 3...d5 and ...Be7. Claim the center before Castling!",
+            "az": "Qaralar 3...d5 və ...Be7 ilə əks-hücum etdi. Castling etməzdən əvvəl mərkəzi tutun!"
+          },
+          "solution": [
+            "d2d4"
+          ],
+          "success": {
+            "en": "d4! White establishes a rock-solid center and prepares Bd3 and O-O.",
+            "az": "d4! Ağlar möhkəm mərkəz qurur və Bd3 ilə O-O gedişlərinə hazırlaşır."
+          },
+          "hint": {
+            "en": "Fix a pawn on d4 to support e5 and open the c1-bishop.",
+            "az": "e5-i dəstəkləmək və c1 filini açmaq üçün d4 oynayın."
+          }
+        },
+        {
+          "id": "vienna-c4-copycat-qh5",
+          "fen": "rnbqkb1r/pppp1ppp/8/4p3/2B1n3/2N5/PPPP1PPP/R1BQK1NR w KQkq - 0 4",
+          "prompt": {
+            "en": "Black took on e4 with the center-fork trick! Create a double threat against e5 and f7.",
+            "az": "Qaralar e4-ü vurub mərkəz çəngəli tələsini işlətdi! e5 və f7-yə qarşı ikili təhdid yaradın."
+          },
+          "solution": [
+            "d1h5"
+          ],
+          "success": {
+            "en": "Qh5! Threatening Qxf7#, forcing ...Nd6 or ...Nc6 and preventing Black from comfortably consolidating the center.",
+            "az": "Qh5! Qxf7# təhdidi yaradır, ...Nd6 və ya ...Nc6 gedişlərini məcbur edir və Qaraların mərkəzi rahat möhkəmləndirməsinə imkan vermir."
+          },
+          "hint": {
+            "en": "Do not play 4.Nxe4? d5! Instead bring your queen out to attack f7 and e5.",
+            "az": "4.Nxe4? d5! səhvindən qaçın — f7 və e5-ə hücum etmək üçün vəziri çıxarın."
+          }
+        },
+        {
+          "id": "vienna-c5-bc5-na4",
+          "fen": "rnbqk2r/ppp2ppp/3p1n2/2b1p3/2B1P3/2NP4/PPP2PPP/R1BQK1NR w KQkq - 0 5",
+          "prompt": {
+            "en": "With d3 played and Black's bishop on c5, launch White's thematic kingside pawn break.",
+            "az": "d3 oynanılıb və Qara fil c5-dədir. Ağların tematik şah cinahı piyada zərbəsini vurun."
+          },
+          "solution": [
+            "f2f4"
+          ],
+          "success": {
+            "en": "f4! White gets a dream King's Gambit setup with Bc4, Nc3, and d3 already in place.",
+            "az": "f4! Ağlar Bc4, Nc3 və d3 ilə ideal King's Gambit quruluşuna nail olur."
+          },
+          "hint": {
+            "en": "Open the f-file to attack f7.",
+            "az": "f7-yə hücum etmək üçün f-xəttini açın."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-kings-gambit",
+      "title": {
+        "en": "King's Gambit",
+        "az": "King's Gambit"
+      },
+      "level": "intermediate",
+      "category": "opening",
+      "side": "w",
+      "ideas": [
+        {
+          "en": "White sacrifices the f-pawn on move 2 to deflect Black's e5-pawn from the center, gain rapid development, and open the f-file toward f7.",
+          "az": "Ağlar 2-ci gedişdə f-piyadasını qurban verərək Qaraların e5 piyadasını mərkəzdən uzaqlaşdırır, sürətli inkişaf və f7-yə yönəlmiş açıq f-xətti qazanır."
+        },
+        {
+          "en": "Black can accept (2...exf4) and either defend the extra pawn aggressively with ...g5 or return it with ...d5 for rapid development, or decline with 2...Bc5 or the Falkbeer Countergambit 2...d5.",
+          "az": "Qaralar qurbanı qəbul edib (2...exf4) ya ...g5 ilə piyadanı aqressiv qoruyur, ya ...d5 ilə geri qaytarıb inkişaf alır, yaxud 2...Bc5 və ya 2...d5 (Falkbeer Countergambit) ilə imtina edir."
+        },
+        {
+          "en": "White's pawn structure trades the f-pawn for central dominance with d4 and e4, and open lines for the c1-bishop and f1-rook after Castling.",
+          "az": "Ağların piyada strukturu f-piyadası qarşılığında d4 və e4 ilə mərkəz üstünlüyünə, eləcə də Castling sonrası c1 fili və f1 topu üçün açıq xətlərə söykənir."
+        },
+        {
+          "en": "After 3.Nf3 g5, White immediately challenges the pawn chain with 4.h4! (preventing ...h6/...Bg7 consolidation) or 4.Bc4.",
+          "az": "3.Nf3 g5 sonrasında Ağlar dərhal 4.h4! (...h6/...Bg7 möhkəmlənməsini pozmaq üçün) və ya 4.Bc4 ilə piyada zəncirini parçalayır."
+        },
+        {
+          "en": "Because the e1-h4 diagonal is weakened, 3.Nf3 is crucial to stop ...Qh4+. In the Bishop's Gambit (3.Bc4 Qh4+ 4.Kf1), White gives up Castling rights in exchange for Tempo on the queen.",
+          "az": "e1-h4 diaqonalı zəiflədiyi üçün 3.Nf3 ...Qh4+ gedişini dayandırmaq baxımından vacibdir. Bishop's Gambit-də (3.Bc4 Qh4+ 4.Kf1) isə Ağlar Castling hüququnu vəzirə qarşı Tempo qazanmağa dəyişir."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "e5",
+        "f4",
+        "exf4",
+        "Nf3",
+        "g5",
+        "h4",
+        "g4",
+        "Ne5",
+        "Nf6",
+        "Bc4",
+        "d5",
+        "exd5"
+      ],
+      "youtubeQuery": "King's Gambit opening explained",
+      "challenges": [
+        {
+          "id": "kg-c1-nf3-stop-qh4",
+          "fen": "rnbqkbnr/pppp1ppp/8/8/4Pp2/8/PPPP2PP/RNBQKBNR w KQkq - 0 3",
+          "prompt": {
+            "en": "Black accepted the King's Gambit. Play the main move that develops and stops ...Qh4+.",
+            "az": "Qaralar King's Gambit-i qəbul etdi. Həm inkişaf edən, həm də ...Qh4+ gedişini dayandıran əsas gedişi tapın."
+          },
+          "solution": [
+            "g1f3"
+          ],
+          "success": {
+            "en": "Nf3 develops with Tempo and covers h4 so Black cannot disrupt White's king.",
+            "az": "Nf3 inkişaf edir və h4 xanasını nəzarətdə saxlayaraq Qaraların şaha hücumunu əngəlləyir."
+          },
+          "hint": {
+            "en": "Develop your kingside knight.",
+            "az": "Şah cinahındakı atı inkişaf etdirin."
+          }
+        },
+        {
+          "id": "kg-c2-kieseritzky-h4",
+          "fen": "rnbqkbnr/pppp1p1p/8/6p1/4Pp2/5N2/PPPP2PP/RNBQKB1R w KQkq - 0 4",
+          "prompt": {
+            "en": "Black defends f4 with ...g5. Undermine the kingside pawn chain and leap into e5!",
+            "az": "Qaralar f4-ü ...g5 ilə qoruyur. Şah cinahı piyada zəncirini sarsıdın və e5-ə sıçrayın!"
+          },
+          "solution": [
+            "h2h4",
+            "g5g4",
+            "f3e5"
+          ],
+          "success": {
+            "en": "h4 g4 Ne5! White enters the sharp Kieseritzky Gambit, attacking g4 and eyeing f7.",
+            "az": "h4 g4 Ne5! Ağlar kəskin Kieseritzky Gambit-ə keçərək g4-ə hücum edir və f7-ni nişan alır."
+          },
+          "hint": {
+            "en": "Strike g5 with the h-pawn; when Black pushes ...g4, jump to e5 (Kieseritzky Gambit).",
+            "az": "h-piyadası ilə g5-ə vurun; Qaralar ...g4 sürdükdə atla e5-ə tullayın."
+          }
+        },
+        {
+          "id": "kg-c3-declined-nc3",
+          "fen": "rnbqk1nr/pppp1ppp/8/2b1p3/4PP2/8/PPPP2PP/RNBQKBNR w KQkq - 1 3",
+          "prompt": {
+            "en": "Black declined the Gambit with 2...Bc5 (stopping White from Castling easily). Develop harmoniously!",
+            "az": "Qaralar 2...Bc5 ilə Gambit-dən imtina etdi. Ahəngdar şəkildə inkişaf edin!"
+          },
+          "solution": [
+            "g1f3",
+            "d7d6",
+            "b1c3"
+          ],
+          "success": {
+            "en": "Nf3 followed by Nc3 builds strong central control and prepares Na4 or Bc4.",
+            "az": "Nf3 və ardınca Nc3 mərkəzə güclü nəzarət qurur və Na4 və ya Bc4 gedişlərinə zəmin yaradır."
+          },
+          "hint": {
+            "en": "Bring out both knights to f3 and c3.",
+            "az": "Hər iki atı f3 və c3 xanalarına çıxarın."
+          }
+        },
+        {
+          "id": "kg-c4-falkbeer-exd5",
+          "fen": "rnbqkbnr/ppp2ppp/8/3pp3/4PP2/8/PPPP2PP/RNBQKBNR w KQkq - 0 3",
+          "prompt": {
+            "en": "Black plays the Falkbeer Countergambit (2...d5). Take the right pawn and challenge Black's advanced pawn!",
+            "az": "Qaralar Falkbeer Countergambit (2...d5) oynayır. Düzgün piyadanı vurun və Qaraların irəli çıxmış piyadasını sarsıdın!"
+          },
+          "solution": [
+            "e4d5",
+            "e5e4",
+            "d2d3"
+          ],
+          "success": {
+            "en": "exd5 e4 d3! White avoids the ...Qh4+ disaster and immediately chips away at Black's e4 wedge.",
+            "az": "exd5 e4 d3! Ağlar ...Qh4+ fəlakətindən yayınır və dərhal Qaraların e4 piyadasını parçalayır."
+          },
+          "hint": {
+            "en": "Never take on e5 (2.fxe5?? Qh4+); capture on d5 and then undermine e4 with d3.",
+            "az": "fxe5?? vurmayın (Qh4+ gələr); d5-i vurun, sonra d3 ilə e4-ü sarsıdın."
+          }
+        },
+        {
+          "id": "kg-c5-modern-d4",
+          "fen": "rnbqkbnr/ppp2ppp/8/3p4/4Pp2/5N2/PPPP2PP/RNBQKB1R w KQkq - 0 4",
+          "prompt": {
+            "en": "Black plays the Modern Defence 3...d5 to return the pawn. Take on d5 and develop with Check!",
+            "az": "Qaralar piyadanı geri qaytarmaq üçün 3...d5 oynayır. d5-i vurun və Check ilə inkişaf edin!"
+          },
+          "solution": [
+            "e4d5",
+            "g8f6",
+            "f1b5"
+          ],
+          "success": {
+            "en": "exd5 Nf6 Bb5+! White disrupts Black's coordination and prepares d4 and O-O.",
+            "az": "exd5 Nf6 Bb5+! Ağlar Qaraların koordinasiyasını pozur və d4 ilə O-O-ya hazırlaşır."
+          },
+          "hint": {
+            "en": "Capture d5, and after ...Nf6 give Check on b5.",
+            "az": "d5-i vurun və ...Nf6 sonrası b5-dən Check verin."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-sicilian-najdorf",
+      "title": {
+        "en": "Sicilian Najdorf",
+        "az": "Sicilian Najdorf"
+      },
+      "level": "advanced",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "With 5...a6, Black denies White's pieces the b5-square (stopping Bb5+, Ndb5, and Nc3-b5) while preparing flexible queenside expansion with ...b5 and ...Bb7.",
+          "az": "5...a6 gedişi ilə Qaralar Ağların fiqurlarına b5 xanasını bağlayır (Bb5+, Ndb5 və Nc3-b5 təhlükələrini aradan qaldırır), eyni zamanda ...b5 və ...Bb7 ilə vəzir cinahı genişlənməsinə hazırlaşır."
+        },
+        {
+          "en": "White has many aggressive responses: 6.Bg5 (main line), 6.Be3 (English Attack with f3, Qd2, O-O-O, g4), 6.Bc4 (Fischer-Sozin), or 6.Be2 (positional).",
+          "az": "Ağların bir çox aqressiv cavabı var: 6.Bg5 (əsas xətt), 6.Be3 (f3, Qd2, O-O-O, g4 ilə English Attack), 6.Bc4 (Fischer-Sozin) və ya 6.Be2 (pozisional)."
+        },
+        {
+          "en": "Depending on White's 6th move, Black chooses between two key structures: ...e5 (Boleslavsky hole on d5, dynamic play against e4 and on the c-file) or ...e6 (Scheveningen small center, solid d5 control).",
+          "az": "Ağların 6-cı gedişindən asılı olaraq Qaralar iki əsas strukturdan birini seçir: ...e5 (d5-də boşluq qalsa da e4-ə və c-xəttində dinamik oyun) və ya ...e6 (möhkəm Scheveningen mərkəzi)."
+        },
+        {
+          "en": "In opposite-side Castling battles (English Attack), Black attacks via the half-open c-file with ...Rc8, ...b5-b4, and ...Nc4, or strikes in the center with ...d5 at the right moment.",
+          "az": "Əks tərəflərə Castling döyüşlərində (English Attack) Qaralar yarı-açıq c-xətti ilə ...Rc8, ...b5-b4, ...Nc4 oynayır və ya fürsət yarananda ...d5 mərkəz zərbəsini endirir."
+        },
+        {
+          "en": "Tactical alertness is vital: in 6.Bg5 e6 7.f4, Black must avoid passive play and use moves like ...Be7, ...Qb6 (Poisoned Pawn), or ...h6 to challenge White's initiative.",
+          "az": "Taktiki sayıqlıq vacibdir: 6.Bg5 e6 7.f4 xəttində Qaralar passiv qalmamalı, ...Be7, ...Qb6 (Poisoned Pawn) və ya ...h6 ilə təşəbbüs uğrunda mübarizə aparmalıdır."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "c5",
+        "Nf3",
+        "d6",
+        "d4",
+        "cxd4",
+        "Nxd4",
+        "Nf6",
+        "Nc3",
+        "a6",
+        "Be3",
+        "e5",
+        "Nb3",
+        "Be6",
+        "f3",
+        "Be7",
+        "Qd2",
+        "O-O"
+      ],
+      "youtubeQuery": "Sicilian Najdorf opening explained",
+      "challenges": [
+        {
+          "id": "najdorf-c1-a6-define",
+          "fen": "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5",
+          "prompt": {
+            "en": "Play the flexible signature move of the Sicilian Najdorf.",
+            "az": "Sicilian Najdorf-un elastik imza gedişini oynayın."
+          },
+          "solution": [
+            "a7a6"
+          ],
+          "success": {
+            "en": "5...a6! It prevents Bb5+/Ndb5 and leaves Black's central pawn setup (...e5 or ...e6) completely flexible.",
+            "az": "5...a6! Bb5+/Ndb5 təhdidlərini dayandırır və Qaraların mərkəz seçimini (...e5 və ya ...e6) tam açıq saxlayır."
+          },
+          "hint": {
+            "en": "Cover the b5-square with a wing pawn.",
+            "az": "Cinah piyadası ilə b5 xanasını nəzarətə götürün."
+          }
+        },
+        {
+          "id": "najdorf-c2-english-e5",
+          "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N1B3/PPP2PPP/R2QKB1R b KQkq - 1 6",
+          "prompt": {
+            "en": "White played 6.Be3 (English Attack). Drive the d4-knight back and fight for central space!",
+            "az": "Ağlar 6.Be3 (English Attack) oynadı. d4 atını geri qovun və mərkəz fəzası uğrunda mübarizə aparın!"
+          },
+          "solution": [
+            "e7e5"
+          ],
+          "success": {
+            "en": "6...e5! This gains Tempo against the d4-knight and takes control of the d4-square.",
+            "az": "6...e5! d4 atına qarşı Tempo qazanır və d4 xanasını nəzarətə götürür."
+          },
+          "hint": {
+            "en": "Kick the knight with the e-pawn (Boleslavsky structure).",
+            "az": "e-piyadası ilə atı qovun (Boleslavsky strukturu)."
+          }
+        },
+        {
+          "id": "najdorf-c3-sozin-e6",
+          "fen": "rnbqkb1r/1p2pppp/p2p1n2/8/2BNP3/2N5/PPP2PPP/R1BQK2R b KQkq - 1 6",
+          "prompt": {
+            "en": "White played the Fischer-Sozin Attack (6.Bc4), aiming at f7 and e6. Blunt the c4-bishop!",
+            "az": "Ağlar f7 və e6-nı hədəfləyən Fischer-Sozin Attack (6.Bc4) oynadı. c4 filinin diaqonalını bağlayın!"
+          },
+          "solution": [
+            "e7e6"
+          ],
+          "success": {
+            "en": "6...e6! It shuts down the a2-g8 diagonal and prepares ...b5 to push the bishop back.",
+            "az": "6...e6! a2-g8 diaqonalını bağlayır və fili sıxışdırmaq üçün ...b5-ə hazırlaşır."
+          },
+          "hint": {
+            "en": "Build the Scheveningen barrier on e6.",
+            "az": "e6-da Scheveningen səddini qurun."
+          }
+        },
+        {
+          "id": "najdorf-c4-bg5-e6",
+          "fen": "rnbqkb1r/1p2pppp/p2p1n2/6B1/3NP3/2N5/PPP2PPP/R2QKB1R b KQkq - 1 6",
+          "prompt": {
+            "en": "White pins the f6-knight with 6.Bg5. Protect f6 cleanly and stop Bxf6 from ruining your pawns!",
+            "az": "Ağlar 6.Bg5 ilə f6 atını Pin edir. f6-nı təmiz qoruyun və piyada strukturunuzu qoruyun!"
+          },
+          "solution": [
+            "e7e6"
+          ],
+          "success": {
+            "en": "6...e6! Now 7.Bxf6 Qxf6 keeps the structure intact, while ...Be7 will break the Pin.",
+            "az": "6...e6! İndi 7.Bxf6 Qxf6 piyada strukturunu bütöv saxlayır, ...Be7 isə Pin-i qıracaq."
+          },
+          "hint": {
+            "en": "Open the diagonal for your dark-squared bishop.",
+            "az": "Qara xanalı filiniz üçün diaqonal açın."
+          }
+        },
+        {
+          "id": "najdorf-c5-bg5-be7",
+          "fen": "rnbqkb1r/1p3ppp/p2ppn2/6B1/3NPP2/2N5/PPP3PP/R2QKB1R b KQkq - 0 7",
+          "prompt": {
+            "en": "White played 7.f4, threatening e5! Unpin the f6-knight reliably.",
+            "az": "Ağlar e5 təhdidi ilə 7.f4 oynadı! f6 atını etibarlı şəkildə Pin-dən çıxarın."
+          },
+          "solution": [
+            "f8e7"
+          ],
+          "success": {
+            "en": "7...Be7 breaks the Pin, defends f6, and prepares ...O-O or ...h6.",
+            "az": "7...Be7 Pin-i qırır, f6-nı müdafiə edir və ...O-O və ya ...h6 gedişlərinə hazırlaşır."
+          },
+          "hint": {
+            "en": "Develop the dark-squared bishop to break the Pin and prepare Castling.",
+            "az": "Pin-i qırmaq və Castling-ə hazırlaşmaq üçün qara xanalı fili inkişaf etdirin."
+          }
+        },
+        {
+          "id": "najdorf-c6-adams-b5",
+          "fen": "rnbqkb1r/1p3ppp/p2p1n2/4p3/4P3/2N4P/PPP1NPP1/R1BQKB1R b KQkq - 1 7",
+          "prompt": {
+            "en": "White played the Adams Attack (6.h3) and retreated Nde2. Develop while eyeing the d5-square and queenside!",
+            "az": "Ağlar Adams Attack (6.h3) oynadı və atı e2-yə çəkdi. d5 xanasına nəzarət edərək inkişaf edin!"
+          },
+          "solution": [
+            "c8e6"
+          ],
+          "success": {
+            "en": "7...Be6 controls d5, develops smoothly, and prepares ...Nbd7 and ...Rc8.",
+            "az": "7...Be6 d5-ə nəzarət edir, rahat inkişaf edir və ...Nbd7 ilə ...Rc8-ə hazırlaşır."
+          },
+          "hint": {
+            "en": "Put your light-squared bishop on its natural Najdorf outpost.",
+            "az": "Ağ xanalı fili Najdorf-dakı təbii xanasına qoyun."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-sicilian-dragon",
+      "title": {
+        "en": "Sicilian Dragon",
+        "az": "Sicilian Dragon"
+      },
+      "level": "intermediate",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "Black fianchettoes the dark-squared bishop on g7 (\"the Dragon\"), creating a long-range laser down the h8-a1 diagonal straight toward White's queenside.",
+          "az": "Qaralar qara xanalı fili g7-də Fianchetto edir (\"Əjdaha\"), beləliklə h8-a1 diaqonalı boyunca Ağların vəzir cinahına güclü təzyiq yaradır."
+        },
+        {
+          "en": "White's sharpest test is the Yugoslav Attack (Be3, f3, Qd2, O-O-O, Bc4, h4-h5), aiming to trade off the g7-bishop with Bh6 and deliver checkmate on the h-file.",
+          "az": "Ağların ən kəskin cavabı Yugoslav Attack-dır (Be3, f3, Qd2, O-O-O, Bc4, h4-h5): məqsəd Bh6 ilə g7 filini dəyişmək və h-xəttindən Mate etməkdir."
+        },
+        {
+          "en": "Because the kings sit on opposite wings, the game becomes a pure race: White storms with h4-h5-g4, while Black attacks on the c-file and the h8-a1 diagonal.",
+          "az": "Şahlar əks cinahlarda olduğu üçün oyun əsl sürət yarışına çevrilir: Ağlar h4-h5-g4 ilə hücum edir, Qaralar isə c-xətti və h8-a1 diaqonalı ilə əks-zərbə vurur."
+        },
+        {
+          "en": "Black's signature tactical weapons are the ...Rxc3! exchange sacrifice (shattering White's queenside pawns and exposing the king) and the central ...d5 break.",
+          "az": "Qaraların əsas taktiki silahları ...Rxc3! keyfiyyət qurbanı (Ağların vəzir cinahı piyadalarını dağıdaraq şahı açmaq üçün) və ...d5 mərkəz zərbəsidir."
+        },
+        {
+          "en": "Do not play 6...Ng4? before ...Bg7 because 7.Bb5+ wins! Always complete ...Bg7 and ...O-O before launching queenside counterplay.",
+          "az": "...Bg7 oynamadan 6...Ng4? gedişini etməyin, çünki 7.Bb5+ uduzur! Vəzir cinahı əks-oyunundan əvvəl mütləq ...Bg7 və ...O-O gedişlərini tamamlayın."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "c5",
+        "Nf3",
+        "d6",
+        "d4",
+        "cxd4",
+        "Nxd4",
+        "Nf6",
+        "Nc3",
+        "g6",
+        "Be3",
+        "Bg7",
+        "f3",
+        "O-O",
+        "Qd2",
+        "Nc6",
+        "Bc4",
+        "Bd7"
+      ],
+      "youtubeQuery": "Sicilian Dragon opening explained",
+      "challenges": [
+        {
+          "id": "dragon-c1-g6",
+          "fen": "rnbqkb1r/pp2pppp/3p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R b KQkq - 2 5",
+          "prompt": {
+            "en": "Enter the Sicilian Dragon by preparing the kingside Fianchetto.",
+            "az": "Şah cinahında Fianchetto hazırlayaraq Sicilian Dragon-a keçin."
+          },
+          "solution": [
+            "g7g6"
+          ],
+          "success": {
+            "en": "5...g6 prepares ...Bg7, turning the dark-squared bishop into a monster on the long diagonal.",
+            "az": "5...g6 gedişi ...Bg7-yə zəmin yaradır və qara xanalı fili uzun diaqonalda canavara çevirir."
+          },
+          "hint": {
+            "en": "Push the g-pawn one square.",
+            "az": "g-piyadasını bir xana irəli sürün."
+          }
+        },
+        {
+          "id": "dragon-c2-stop-ng4-trap",
+          "fen": "rnbqkb1r/pp2pp1p/3p1np1/8/3NP3/2N1B3/PPP2PPP/R2QKB1R b KQkq - 1 6",
+          "prompt": {
+            "en": "White played 6.Be3. Avoid the 6...Ng4? Bb5+ trap and complete your Fianchetto!",
+            "az": "Ağlar 6.Be3 oynadı. 6...Ng4? Bb5+ tələsindən qaçın və Fianchetto-nu tamamlayın!"
+          },
+          "solution": [
+            "f8g7"
+          ],
+          "success": {
+            "en": "6...Bg7! Only after ...Bg7 (and defending d7) is White's Bb5+ neutralized.",
+            "az": "6...Bg7! Yalnız ...Bg7 sonrasında Ağların Bb5+ təhlükəsi neytrallaşır."
+          },
+          "hint": {
+            "en": "Place the bishop on g7.",
+            "az": "Fili g7 xanasına yerləşdirin."
+          }
+        },
+        {
+          "id": "dragon-c3-nc6-yugoslav",
+          "fen": "rnbq1rk1/pp2ppbp/3p1np1/8/3NP3/2N1BP2/PPPQ2PP/R3KB1R b KQ - 2 8",
+          "prompt": {
+            "en": "White plays the Yugoslav Attack (Be3, f3, Qd2). Develop your knight toward d4 and prepare ...Bd7/...Rc8.",
+            "az": "Ağlar Yugoslav Attack (Be3, f3, Qd2) oynayır. Atınızı d4-ə təzyiqlə inkişaf etdirin."
+          },
+          "solution": [
+            "b8c6"
+          ],
+          "success": {
+            "en": "8...Nc6 pressures d4 and prepares ...Bd7 and ...Rc8 to launch the queenside counterattack.",
+            "az": "8...Nc6 d4-ə təzyiq edir və vəzir cinahı əks-hücumu üçün ...Bd7 və ...Rc8 gedişlərini hazırlayır."
+          },
+          "hint": {
+            "en": "Develop the queenside knight to c6.",
+            "az": "Vəzir cinahı atını c6-ya çıxarın."
+          }
+        },
+        {
+          "id": "dragon-c4-punish-ng4-white",
+          "fen": "r1bq1rk1/pp2ppbp/2np1np1/8/3NP3/2N1BP2/PPPQ2PP/2KR1B1R b - - 4 9",
+          "prompt": {
+            "en": "White skipped Bc4 and castled queenside immediately! Strike in the center right now!",
+            "az": "Ağlar Bc4-ü buraxıb dərhal vəzir cinahına Castling etdi! Dərhal mərkəzdə zərbə endirin!"
+          },
+          "solution": [
+            "d6d5"
+          ],
+          "success": {
+            "en": "9...d5! This classic central break immediately challenges White's center and activates Black's pieces.",
+            "az": "9...d5! Bu klassik mərkəz zərbəsi Ağların mərkəzini dərhal sarsıdır və Qaraların fiqurlarını aktivləşdirir."
+          },
+          "hint": {
+            "en": "Because White has not stopped it with Bc4, push the d-pawn!",
+            "az": "Ağlar Bc4 ilə dayandırmadığı üçün d-piyadasını irəli sürün!"
+          }
+        },
+        {
+          "id": "dragon-c5-rxc3-sac",
+          "fen": "2rq1rk1/pp1bpp1p/3p1npQ/8/3NP1P1/2NR1P2/PPP5/2K4R b - - 2 18",
+          "prompt": {
+            "en": "White defended c3 with Rd3, but your attack is faster! Unleash the signature Dragon exchange sacrifice!",
+            "az": "Ağlar c3-ü Rd3 ilə qorudu, amma sizin hücumunuz daha sürətlidir! Sicilian Dragon-un imza keyfiyyət qurbanını verin!"
+          },
+          "solution": [
+            "c8c3"
+          ],
+          "success": {
+            "en": "Rxc3! Black shatters White's king shelter and follows up with ...Qa5/...Rxc2.",
+            "az": "Rxc3! Qaralar Ağların şah sığınacağını dağıdır və ...Qa5/...Rxc2 ilə güclü hücum alır."
+          },
+          "hint": {
+            "en": "Smash the queenside shield on c3 with the c4-rook!",
+            "az": "c4 topu ilə c3-dəki vəzir cinahı qalxanını dağıdın!"
+          }
+        },
+        {
+          "id": "dragon-c6-be2-nc6",
+          "fen": "r1bq1rk1/pp2ppbp/2np1np1/8/4P3/1NN1B3/PPP1BPPP/R2Q1RK1 b - - 7 9",
+          "prompt": {
+            "en": "Against the Classical Dragon (Be2, O-O, Nb3), develop your light-squared bishop to control d5 and prepare ...Rc8 or ...d5.",
+            "az": "Classical Dragon-a (Be2, O-O, Nb3) qarşı d5-ə nəzarət etmək üçün ağ xanalı filinizi inkişaf etdirin."
+          },
+          "solution": [
+            "c8e6"
+          ],
+          "success": {
+            "en": "9...Be6 fights for d5 and supports ...Na5 or ...d5.",
+            "az": "9...Be6 d5 uğrunda mübarizə aparır və ...Na5 və ya ...d5 gedişlərini dəstəkləyir."
+          },
+          "hint": {
+            "en": "Place the c8-bishop on e6.",
+            "az": "c8 filini e6-ya qoyun."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-sicilian-alapin",
+      "title": {
+        "en": "Sicilian Alapin",
+        "az": "Sicilian Alapin"
+      },
+      "level": "beginner",
+      "category": "opening",
+      "side": "w",
+      "ideas": [
+        {
+          "en": "White plays 2.c3 to avoid the massive theory of the Open Sicilian (2.Nf3 and 3.d4) and aims to build a classic two-pawn center with d4.",
+          "az": "Ağlar Open Sicilian-ın (2.Nf3 və 3.d4) ağır nəzəriyyəsindən qaçmaq və d4 ilə klassik iki piyadalı mərkəz qurmaq üçün 2.c3 oynayır."
+        },
+        {
+          "en": "Black has two main replies: 2...d5 (immediately challenging the center before White can play d4) and 2...Nf6 (attacking e4).",
+          "az": "Qaraların iki əsas cavabı var: 2...d5 (Ağlar d4 oynamazdan əvvəl dərhal mərkəzə zərbə) və 2...Nf6 (e4-ə hücum)."
+        },
+        {
+          "en": "After 2...d5 3.exd5 Qxd5 4.d4, Black often ends up with an isolated d5-pawn (IQP) or symmetrical open center, while White enjoys smooth development and Tempo against the queen.",
+          "az": "2...d5 3.exd5 Qxd5 4.d4 sonrasında oyun tez-tez təcrid olunmuş d-piyadası (IQP) və ya açıq mərkəzə gəlir, Ağlar isə vəzirə qarşı Tempo ilə rahat inkişaf alır."
+        },
+        {
+          "en": "Against 2...Nf6 3.e5 Nd5 4.d4 cxd4, White recaptures with 5.cxd4 (or Nf3 Nc6 Bc4), gaining space and active piece play.",
+          "az": "2...Nf6 3.e5 Nd5 4.d4 cxd4 qarşısında Ağlar 5.cxd4 (və ya Nf3 Nc6 Bc4) oynayaraq fəza və aktiv fiqur oyunu qazanır."
+        },
+        {
+          "en": "Common mistakes for Black include 2...Nc6? or 2...d6? which let White build an uncontested d4+e4 pawn center without having to trade c-for-d.",
+          "az": "Qaraların tez-tez etdiyi səhvlər 2...Nc6? və ya 2...d6? gedişləridir ki, bunlar Ağlara maneəsiz d4+e4 piyada mərkəzi qurmağa imkan verir."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "c5",
+        "c3",
+        "d5",
+        "exd5",
+        "Qxd5",
+        "d4",
+        "Nf6",
+        "Nf3",
+        "e6",
+        "Bd3"
+      ],
+      "youtubeQuery": "Sicilian Alapin opening explained",
+      "challenges": [
+        {
+          "id": "alapin-c1-c3",
+          "fen": "rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+          "prompt": {
+            "en": "Sidestep the Open Sicilian and prepare a solid d4 pawn center.",
+            "az": "Open Sicilian-dan yan keçin və möhkəm d4 piyada mərkəzinə hazırlaşın."
+          },
+          "solution": [
+            "c2c3"
+          ],
+          "success": {
+            "en": "2.c3 defines the Alapin Variation, preparing d4 while sidestepping Najdorf and Dragon theory.",
+            "az": "2.c3 Alapin Variation-ı başladır, d4-ü hazırlayır və Najdorf/Dragon nəzəriyyəsindən yayınır."
+          },
+          "hint": {
+            "en": "Support d4 with the c-pawn.",
+            "az": "c-piyadası ilə d4-ü dəstəkləyin."
+          }
+        },
+        {
+          "id": "alapin-c2-d5-d4",
+          "fen": "rnb1kbnr/pp2pppp/8/2pq4/8/2P5/PP1P1PPP/RNBQKBNR w KQkq - 0 4",
+          "prompt": {
+            "en": "Black took back on d5 with the queen. Claim central space immediately!",
+            "az": "Qaralar d5-də vəzirlə vurdu. Dərhal mərkəz fəzasını tutun!"
+          },
+          "solution": [
+            "d2d4"
+          ],
+          "success": {
+            "en": "4.d4! White stakes a claim in the center and prepares Nf3 and Be2/Bd3.",
+            "az": "4.d4! Ağlar mərkəzdə möhkəmlənir və Nf3 ilə Be2/Bd3 gedişlərinə hazırlaşır."
+          },
+          "hint": {
+            "en": "Push the d-pawn to challenge c5 and open the c1-bishop.",
+            "az": "c5-ə təzyiq etmək və c1 filini açmaq üçün d-piyadasını irəli sürün."
+          }
+        },
+        {
+          "id": "alapin-c3-nf6-e5",
+          "fen": "rnbqkb1r/pp1ppppp/5n2/2p5/4P3/2P5/PP1P1PPP/RNBQKBNR w KQkq - 1 3",
+          "prompt": {
+            "en": "Black attacks e4 with 2...Nf6. Push past it with Tempo and claim the center!",
+            "az": "Qaralar 2...Nf6 ilə e4-ə hücum edir. Tempo ilə irəli sürün və mərkəzi tutun!"
+          },
+          "solution": [
+            "e4e5",
+            "f6d5",
+            "d2d4"
+          ],
+          "success": {
+            "en": "e5 Nd5 d4! White gains space and prepares Nf3, Bc4, and O-O.",
+            "az": "e5 Nd5 d4! Ağlar fəza qazanır və Nf3, Bc4, O-O gedişlərinə hazırlaşır."
+          },
+          "hint": {
+            "en": "Advance e5 to chase the knight, then play d4.",
+            "az": "Atı qovmaq üçün e5 sürün, sonra d4 oynayın."
+          }
+        },
+        {
+          "id": "alapin-c4-punish-nc6",
+          "fen": "r1bqkbnr/pp1ppppp/2n5/2p5/4P3/2P5/PP1P1PPP/RNBQKBNR w KQkq - 1 3",
+          "prompt": {
+            "en": "Black played 2...Nc6 instead of challenging e4 or d4. Seize the full pawn center!",
+            "az": "Qaralar e4 və ya d4-ə təzyiq etmədən 2...Nc6 oynadı. Tam piyada mərkəzini ələ keçirin!"
+          },
+          "solution": [
+            "d2d4"
+          ],
+          "success": {
+            "en": "3.d4! White achieves the ideal e4+d4 center.",
+            "az": "3.d4! Ağlar ideal e4+d4 mərkəzini qurur."
+          },
+          "hint": {
+            "en": "Advance d4 immediately.",
+            "az": "Dərhal d4 irəli sürün."
+          }
+        },
+        {
+          "id": "alapin-c5-qa4-fork-trap",
+          "fen": "r1bq1rk1/pp2bppp/2npp3/3nP3/2BP4/5N2/PP2QPPP/RNB2RK1 w - - 6 10",
+          "prompt": {
+            "en": "Both sides are developing around the IQP. Bring your last minor piece toward the center.",
+            "az": "Hər iki tərəf təcrid olunmuş piyada ətrafında inkişaf edir. Sonuncu yüngül fiqurunuzu mərkəzə çıxarın."
+          },
+          "solution": [
+            "b1c3"
+          ],
+          "success": {
+            "en": "Nc3 challenges d5 and completes White's harmonious development.",
+            "az": "Nc3 d5-ə təzyiq göstərir və Ağların ahəngdar inkişafını tamamlayır."
+          },
+          "hint": {
+            "en": "Develop the b1-knight to c3.",
+            "az": "b1 atını c3-ə çıxarın."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-french-defence",
+      "title": {
+        "en": "French Defence",
+        "az": "French Defence"
+      },
+      "level": "beginner",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "With 1...e6 and 2...d5, Black builds a rock-solid light-square pawn chain (e6-d5) and immediately challenges White's e4-pawn.",
+          "az": "1...e6 və 2...d5 gedişləri ilə Qaralar möhkəm ağ xanalı piyada zənciri (e6-d5) qurur və dərhal Ağların e4 piyadasına qarşı mübarizə aparır."
+        },
+        {
+          "en": "White can play the Advance (3.e5), the Classical/Winawer (3.Nc3), the Tarrasch (3.Nd2), or the Exchange (3.exd5).",
+          "az": "Ağlar Advance (3.e5), Classical/Winawer (3.Nc3), Tarrasch (3.Nd2) və ya Exchange (3.exd5) variantlarını seçə bilər."
+        },
+        {
+          "en": "When White pushes e5, the center locks into a classic pawn chain: White attacks on the kingside (where the chain points), while Black attacks the base of White's chain (d4) with ...c5, ...Nc6, ...Qb6, and sometimes ...f6!",
+          "az": "Ağlar e5 sürdükdə mərkəz bağlanır: Ağlar şah cinahında hücum edir, Qaralar isə zəncirin əsasına (d4-ə) ...c5, ...Nc6, ...Qb6 və bəzən ...f6 ilə zərbə endirir!"
+        },
+        {
+          "en": "Black's main strategic challenge is the \"French bishop\" on c8, blocked by the e6-pawn. Black activates it via ...b6/...Ba6, ...Bd7-a4, or after ...f6.",
+          "az": "Qaraların əsas strateji məsələsi e6 piyadası arxasında qalan \"French bishop\"dur (c8 fili). Qaralar onu ...b6/...Ba6, ...Bd7-a4 və ya ...f6 sonrası aktivləşdirir."
+        },
+        {
+          "en": "Common traps: White must watch out for ...cxd4 and ...Qb6 hitting b2 and d4, and Black must never play ...O-O carelessly into the Greek Gift sacrifice (Bxh7+!) if White's pieces are aimed at h7.",
+          "az": "Tez-tez rast gəlinən tələlər: Ağlar ...cxd4 və ...Qb6 (b2 və d4-ə qoşa zərbə) təhlükəsindən qorunmalı, Qaralar isə Ağların fiqurları h7-yə yönəlibsə Greek Gift (Bxh7+!) qurbanına diqqət etməlidir."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "e6",
+        "d4",
+        "d5",
+        "Nc3",
+        "Bb4",
+        "e5",
+        "c5",
+        "a3",
+        "Bxc3+",
+        "bxc3",
+        "Ne7"
+      ],
+      "youtubeQuery": "French Defence opening explained",
+      "challenges": [
+        {
+          "id": "french-c1-advance-c5",
+          "fen": "rnbqkbnr/ppp2ppp/4p3/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+          "prompt": {
+            "en": "White chose the Advance Variation (3.e5). Immediately attack the base of White's pawn chain!",
+            "az": "Ağlar Advance Variation (3.e5) seçdi. Dərhal Ağların piyada zəncirinin əsasına hücum edin!"
+          },
+          "solution": [
+            "c7c5"
+          ],
+          "success": {
+            "en": "3...c5! Attacking d4 is the lifeblood of the French Defence.",
+            "az": "3...c5! d4-ə hücum French Defence-in əsas prinsipidir."
+          },
+          "hint": {
+            "en": "Strike the d4-pawn with the c-pawn.",
+            "az": "c-piyadası ilə d4 piyadasına zərbə vurun."
+          }
+        },
+        {
+          "id": "french-c2-winawer-bb4",
+          "fen": "rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 1 3",
+          "prompt": {
+            "en": "White played 3.Nc3. Pin the knight to put indirect pressure on e4 (Winawer Variation)!",
+            "az": "Ağlar 3.Nc3 oynadı. e4-ə dolayı təzyiq göstərmək üçün atı Pin edin (Winawer Variation)!"
+          },
+          "solution": [
+            "f8b4"
+          ],
+          "success": {
+            "en": "3...Bb4! The Pin threatens ...dxe4, forcing White to clarify the center with 4.e5 or 4.exd5.",
+            "az": "3...Bb4! Bu Pin ...dxe4 təhdidi yaradır və Ağları 4.e5 və ya 4.exd5 ilə mərkəzi müəyyənləşdirməyə məcbur edir."
+          },
+          "hint": {
+            "en": "Pin the c3-knight to the White king.",
+            "az": "c3 atını Ağ şaha Pin edin."
+          }
+        },
+        {
+          "id": "french-c3-milner-barry-trap",
+          "fen": "r1b1kbnr/pp3ppp/1qn1p3/3pP3/3P4/3B1N2/PP3PPP/RNBQK2R b KQkq - 0 7",
+          "prompt": {
+            "en": "Don't fall for the Milner-Barry trap! 7...Nxd4?? 8.Nxd4 Qxd4 9.Bb5+ wins the queen! What is Black's solid move instead?",
+            "az": "Milner-Barry tələsinə düşməyin! 7...Nxd4?? 8.Nxd4 Qxd4 9.Bb5+ vəziri udur! Qaralar əvəzinə hansı möhkəm gedişi oynamalıdır?"
+          },
+          "solution": [
+            "c8d7"
+          ],
+          "success": {
+            "en": "7...Bd7! Now Black really threatens ...Nxd4 because Bb5+ is covered.",
+            "az": "7...Bd7! İndi Bb5+ qarşısı alındığı üçün Qaralar həqiqətən ...Nxd4 təhdidini yaradır."
+          },
+          "hint": {
+            "en": "Stop Bb5+ first by developing the c8-bishop.",
+            "az": "Əvvəlcə c8 filini inkişaf etdirərək Bb5+ gedişinin qarşısını alın."
+          }
+        },
+        {
+          "id": "french-c4-punish-dxc5",
+          "fen": "rnbqkbnr/pp3ppp/4p3/2PpP3/8/8/PPP2PPP/RNBQKBNR b KQkq - 0 4",
+          "prompt": {
+            "en": "White gave up the d4-pawn with 4.dxc5?! Develop and target the weak e5-pawn right away!",
+            "az": "Ağlar 4.dxc5?! ilə d4 piyadasını verdi. İnkişaf edin və zəifləmiş e5 piyadasını dərhal hədəfə alın!"
+          },
+          "solution": [
+            "b8c6"
+          ],
+          "success": {
+            "en": "4...Nc6! Black attacks e5 and prepares ...Bxc5, effortlessly winning back the pawn with a great game.",
+            "az": "4...Nc6! Qaralar e5-ə hücum edir və ...Bxc5-ə hazırlaşaraq asanlıqla əla oyunla piyadanı geri alır."
+          },
+          "hint": {
+            "en": "Develop the b8-knight to attack e5; you will win c5 back later with ...Bxc5.",
+            "az": "e5-ə hücum etmək üçün b8 atını inkişaf etdirin; c5-i sonra ...Bxc5 ilə geri alacaqsınız."
+          }
+        },
+        {
+          "id": "french-c5-qb6-pressure",
+          "fen": "r1bqkbnr/pp3ppp/2n1p3/2ppP3/3P4/2P2N2/PP3PPP/RNBQKB1R b KQkq - 2 5",
+          "prompt": {
+            "en": "Pile maximum pressure on White's d4-pawn and b2-pawn simultaneously!",
+            "az": "Eyni anda Ağların d4 və b2 piyadalarına maksimum təzyiq göstərin!"
+          },
+          "solution": [
+            "d8b6"
+          ],
+          "success": {
+            "en": "5...Qb6! It hits d4 a third time and eyes b2, tying down White's dark-squared bishop.",
+            "az": "5...Qb6! d4-ə üçüncü dəfə zərbə endirir və b2-ni nişan alaraq Ağların qara xanalı filini bağlayır."
+          },
+          "hint": {
+            "en": "Bring your queen to the classic French square on b6.",
+            "az": "Vəzirinizi French Defence-in klassik b6 xanasına çıxarın."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-caro-kann-defence",
+      "title": {
+        "en": "Caro-Kann Defence",
+        "az": "Caro-Kann Defence"
+      },
+      "level": "beginner",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "Black prepares 2...d5 with 1...c6, fighting for the center while keeping the c8-h3 diagonal open so the light-squared bishop never gets trapped behind e6 as in the French Defence.",
+          "az": "Qaralar 1...c6 ilə 2...d5 gedişini hazırlayır: mərkəz uğrunda mübarizə aparır, eyni zamanda c8-h3 diaqonalını açıq saxlayaraq ağ xanalı fili e6 arxasında qapamır."
+        },
+        {
+          "en": "In the Classical Variation (3.Nc3 dxe4 4.Nxe4 Bf5), Black puts the bishop outside the pawn chain before playing ...e6, securing a solid, resilient structure.",
+          "az": "Classical Variation-da (3.Nc3 dxe4 4.Nxe4 Bf5) Qaralar ...e6 oynamazdan əvvəl fili piyada zəncirindən kənara çıxararaq çox möhkəm struktur qurur."
+        },
+        {
+          "en": "In the Advance Variation (3.e5 Bf5), Black develops the bishop first and then attacks White's center with ...c5 and ...e6, aiming for light-square control.",
+          "az": "Advance Variation-da (3.e5 Bf5) Qaralar əvvəlcə fili çıxarır, sonra ...c5 və ...e6 ilə Ağların mərkəzinə zərbə vurub ağ xanalara nəzarət edir."
+        },
+        {
+          "en": "Black's typical plans include trading off the light-squared bishops, challenging d4 with ...c5, and placing knights on f6/d7 or c6.",
+          "az": "Qaraların tipik planlarına ağ xanalı filləri dəyişmək, ...c5 ilə d4-ə təzyiq etmək və atları f6/d7 və ya c6 xanalarına yerləşdirmək daxildir."
+        },
+        {
+          "en": "Beware the famous smothered mate trap: 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nd7 5.Qe2 Ngf6?? 6.Nd6#! Always play 5...e6 or 4...Bf5 instead.",
+          "az": "Məşhur boğma Mate tələsindən qorunun: 1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nd7 5.Qe2 Ngf6?? 6.Nd6#! Buna görə 5...e6 və ya 4...Bf5 oynamaq lazımdır."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "c6",
+        "d4",
+        "d5",
+        "Nc3",
+        "dxe4",
+        "Nxe4",
+        "Bf5",
+        "Ng3",
+        "Bg6",
+        "h4",
+        "h6",
+        "Nf3",
+        "Nd7"
+      ],
+      "youtubeQuery": "Caro-Kann Defence opening explained",
+      "challenges": [
+        {
+          "id": "ck-c1-classical-bf5",
+          "fen": "rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq - 0 4",
+          "prompt": {
+            "en": "Play the hallmark Classical Caro-Kann move, developing the light-squared bishop with Tempo!",
+            "az": "Classical Caro-Kann-ın əsas gedişini oynayın və ağ xanalı fili Tempo ilə inkişaf etdirin!"
+          },
+          "solution": [
+            "c8f5"
+          ],
+          "success": {
+            "en": "4...Bf5! Black gets the bishop outside the pawn chain before playing ...e6.",
+            "az": "4...Bf5! Qaralar ...e6 oynamazdan əvvəl fili piyada zəncirindən kənara çıxarır."
+          },
+          "hint": {
+            "en": "Attack the e4-knight with your c8-bishop.",
+            "az": "c8 fili ilə e4 atına hücum edin."
+          }
+        },
+        {
+          "id": "ck-c2-h4-h6",
+          "fen": "rn1qkbnr/pp2pppp/2p3b1/8/3P3P/6N1/PPP2PP1/R1BQKBNR b KQkq - 0 6",
+          "prompt": {
+            "en": "White threatens h5 to trap the g6-bishop! Create a safe retreat square immediately.",
+            "az": "Ağlar h5 ilə g6 filini tutmaqla hədələyir! Dərhal təhlükəsiz geri çəkilmə xanası yaradın."
+          },
+          "solution": [
+            "h7h6"
+          ],
+          "success": {
+            "en": "6...h6! Now after 7.h5, the bishop tucks safely onto h7.",
+            "az": "6...h6! İndi 7.h5 oynanılarsa, fil təhlükəsiz şəkildə h7-yə çəkilir."
+          },
+          "hint": {
+            "en": "Give the bishop h7.",
+            "az": "Fil üçün h7 xanasını açın."
+          }
+        },
+        {
+          "id": "ck-c3-avoid-smothered-real",
+          "fen": "r1bqkbnr/pp1npppp/2p5/8/3PN3/8/PPP1QPPP/R1B1KBNR b KQkq - 2 5",
+          "prompt": {
+            "en": "Watch out! 5...Ngf6?? allows 6.Nd6#! Stop the smothered Mate threat right now.",
+            "az": "Diqqətli olun! 5...Ngf6?? gedişi 6.Nd6#! Mate-inə yol açır! Boğma Mate təhdidini dərhal dayandırın."
+          },
+          "solution": [
+            "e7e6"
+          ],
+          "success": {
+            "en": "5...e6! Covering d6 stops Nd6# completely and prepares ...Ngf6 safely.",
+            "az": "5...e6! d6-nı qoruyaraq Nd6# təhdidini tam dayandırır və ...Ngf6 üçün şərait yaradır."
+          },
+          "hint": {
+            "en": "Open the f8-bishop and cover d6.",
+            "az": "f8 filini açın və d6-nı nəzarətə götürün."
+          }
+        },
+        {
+          "id": "ck-c4-advance-c5",
+          "fen": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQK2R b KQkq - 1 5",
+          "prompt": {
+            "en": "White chose the Short Variation (4.Nf3 & 5.Be2) in the Advance Caro-Kann. Strike the d4-base!",
+            "az": "Ağlar Advance Caro-Kann-da Short Variation (4.Nf3 və 5.Be2) seçdi. d4 əsasına zərbə vurun!"
+          },
+          "solution": [
+            "c6c5"
+          ],
+          "success": {
+            "en": "5...c5! Black immediately attacks d4 and creates space for ...Nc6.",
+            "az": "5...c5! Qaralar dərhal d4-ə hücum edir və ...Nc6 üçün yer açır."
+          },
+          "hint": {
+            "en": "Challenge White's center with the c-pawn.",
+            "az": "c-piyadası ilə Ağların mərkəzinə hücum edin."
+          }
+        },
+        {
+          "id": "ck-c5-panov-nc6",
+          "fen": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq - 2 5",
+          "prompt": {
+            "en": "White plays the Panov-Botvinnik Attack (4.c4). Develop and put immediate pressure on d4!",
+            "az": "Ağlar Panov-Botvinnik Attack (4.c4) oynayır. İnkişaf edin və d4-ə dərhal təzyiq göstərin!"
+          },
+          "solution": [
+            "b8c6"
+          ],
+          "success": {
+            "en": "5...Nc6 adds pressure to d4 and keeps the center dynamic.",
+            "az": "5...Nc6 d4-ə təzyiqi artırır və mərkəzdə dinamikanı qoruyur."
+          },
+          "hint": {
+            "en": "Develop the b8-knight toward d4.",
+            "az": "b8 atını d4-ə təzyiq edəcək xanaya çıxarın."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-scandinavian-defence",
+      "title": {
+        "en": "Scandinavian Defence",
+        "az": "Scandinavian Defence"
+      },
+      "level": "beginner",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "Black challenges White's e4-pawn immediately on move 1 with 1...d5, forcing an open center right away and bypassing all 1.e4 e5 opening theory.",
+          "az": "Qaralar 1-ci gedişdə dərhal 1...d5 ilə Ağların e4 piyadasına hücum edir, mərkəzi dərhal açır və bütün 1.e4 e5 nəzəriyyəsindən yan keçir."
+        },
+        {
+          "en": "After 2.exd5 Qxd5 3.Nc3, Black's classic retreat is 3...Qa5 (pinning/pressuring the queenside and preserving an escape via c7-c6), though 3...Qd6 and 3...Qd8 are also played.",
+          "az": "2.exd5 Qxd5 3.Nc3 sonrası Qaraların klassik çəkilməsi 3...Qa5 gedişidir (həm təzyiq saxlayır, həm də c7-c6 qaçış yolu qurur), lakin 3...Qd6 və 3...Qd8 də oynanılır."
+        },
+        {
+          "en": "The resulting pawn structure resembles a Caro-Kann where Black has traded the d-pawn for White's e-pawn: Black plays ...c6 and ...e6, creating a rock-solid shelter after getting the c8-bishop out to f5 or g4!",
+          "az": "Yaranan piyada strukturu Caro-Kann-a bənzəyir: Qaralar c8 filini f5 və ya g4-ə çıxardıqdan sonra ...c6 və ...e6 ilə çox möhkəm struktur qurur."
+        },
+        {
+          "en": "Black can also play 2...Nf6 (Modern Scandinavian), aiming to recapture on d5 with the knight rather than bringing the queen out early.",
+          "az": "Qaralar vəziri erkən çıxarmamaq üçün 2...Nf6 (Modern Scandinavian) oynayaraq d5-i atla geri almağa da çalışa bilər."
+        },
+        {
+          "en": "Always watch out for queen traps on a5: play ...c6 early so the queen can return safely to c7 when White plays Bd2 or b4.",
+          "az": "Vəzirin a5-də tutulmamasına diqqət edin: Ağlar Bd2 və ya b4 oynadıqda vəzirin c7-yə qayıda bilməsi üçün vaxtında ...c6 oynayın."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "d5",
+        "exd5",
+        "Qxd5",
+        "Nc3",
+        "Qa5",
+        "d4",
+        "Nf6",
+        "Nf3",
+        "Bf5",
+        "Bc4",
+        "e6"
+      ],
+      "youtubeQuery": "Scandinavian Defence opening explained",
+      "challenges": [
+        {
+          "id": "scand-c1-qa5",
+          "fen": "rnb1kbnr/ppp1pppp/8/3q4/8/2N5/PPPP1PPP/R1BQKBNR b KQkq - 1 3",
+          "prompt": {
+            "en": "White attacks your queen with Tempo. Retreat to the classic active square of the Scandinavian!",
+            "az": "Ağlar Tempo ilə vəzirinizə hücum edir. Scandinavian-ın klassik aktiv xanasına çəkilin!"
+          },
+          "solution": [
+            "d5a5"
+          ],
+          "success": {
+            "en": "3...Qa5! The queen stays active, eyes e5 and the a5-e1 diagonal, and prepares ...c6.",
+            "az": "3...Qa5! Vəzir aktiv qalır, a5-e1 diaqonalını nəzarətdə saxlayır və ...c6 üçün hazırlaşır."
+          },
+          "hint": {
+            "en": "Pin the c3-knight along the a5-e1 diagonal.",
+            "az": "Vəziri a5-e1 diaqonalına yerləşdirin."
+          }
+        },
+        {
+          "id": "scand-c2-bf5-outside",
+          "fen": "rnb1kb1r/ppp1pppp/5n2/q7/3P4/2N2N2/PPP2PPP/R1BQKB1R b KQkq - 2 5",
+          "prompt": {
+            "en": "Before playing ...e6, develop your light-squared bishop outside the pawn chain!",
+            "az": "...e6 oynamazdan əvvəl ağ xanalı fili piyada zəncirindən kənara çıxarın!"
+          },
+          "solution": [
+            "c8f5"
+          ],
+          "success": {
+            "en": "5...Bf5 controls e4 and c2, and lets Black follow up cleanly with ...e6 and ...c6.",
+            "az": "5...Bf5 e4 və c2 xanalarına nəzarət edir və Qaralara rahatlıqla ...e6 və ...c6 oynamağa imkan verir."
+          },
+          "hint": {
+            "en": "Put the c8-bishop on f5 (or g4).",
+            "az": "c8 filini f5 xanasına qoyun."
+          }
+        },
+        {
+          "id": "scand-c3-c6-escape",
+          "fen": "rn2kb1r/ppp2ppp/4pn2/q4b2/2BP4/2N2N2/PPPB1PPP/R2QK2R b KQkq - 1 7",
+          "prompt": {
+            "en": "White played 7.Bd2, threatening a Discovered attack like Nd5 or Nb5 against the queen! Create a safe retreat.",
+            "az": "Ağlar 7.Bd2 oynayaraq vəzirə qarşı Nd5 və ya Nb5 kimi Discovered attack təhdidi yaratdı! Təhlükəsiz qaçış xanası açın."
+          },
+          "solution": [
+            "c7c6"
+          ],
+          "success": {
+            "en": "7...c6! It gives the queen a safe home on c7 and reinforces d5/b5.",
+            "az": "7...c6! Vəzirə c7-də təhlükəsiz yuva verir və d5/b5 xanalarını möhkəmləndirir."
+          },
+          "hint": {
+            "en": "Open the c7-square for your queen.",
+            "az": "Vəziriniz üçün c7 xanasını açın."
+          }
+        },
+        {
+          "id": "scand-c4-modern-nf6",
+          "fen": "rnbqkb1r/ppp1pppp/5n2/3P4/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+          "prompt": {
+            "en": "In the Modern Scandinavian (2...Nf6), White chose 3.d4 instead of trying to hold the pawn. Recapture cleanly!",
+            "az": "Modern Scandinavian-da (2...Nf6) Ağlar piyadanı saxlamaq əvəzinə 3.d4 oynadı. Piyadanı təmiz geri alın!"
+          },
+          "solution": [
+            "f6d5"
+          ],
+          "success": {
+            "en": "3...Nxd5! Black regains the pawn without exposing the queen and prepares ...g6/...Bg7 or ...Bf5.",
+            "az": "3...Nxd5! Qaralar vəziri risqə atmadan piyadanı geri alır və ...g6/...Bg7 və ya ...Bf5 planına hazırlaşır."
+          },
+          "hint": {
+            "en": "Take on d5 with the knight.",
+            "az": "d5-dəki piyadanı atla vurun."
+          }
+        },
+        {
+          "id": "scand-c5-punish-c4-icelandic",
+          "fen": "rnbqkb1r/ppp1pppp/5n2/3P4/2P5/8/PP1P1PPP/RNBQKBNR b KQkq - 0 3",
+          "prompt": {
+            "en": "White tries to cling to the extra pawn with 3.c4. Play the Icelandic Gambit to open lines against White's underdeveloped king!",
+            "az": "Ağlar 3.c4 ilə artıq piyadanı saxlamağa çalışır. İnkişaf etməmiş Ağ şaha qarşı xətləri açmaq üçün Icelandic Gambit oynayın!"
+          },
+          "solution": [
+            "e7e6"
+          ],
+          "success": {
+            "en": "3...e6! After 4.dxe6 Bxe6, Black gets rapid development and huge compensation for the pawn.",
+            "az": "3...e6! 4.dxe6 Bxe6 sonrası Qaralar sürətli inkişaf və piyada əvəzində güclü kompensasiya alır."
+          },
+          "hint": {
+            "en": "Undermine d5 with the e-pawn.",
+            "az": "e-piyadası ilə d5-i sarsıdın."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-pirc-defence",
+      "title": {
+        "en": "Pirc Defence",
+        "az": "Pirc Defence"
+      },
+      "level": "intermediate",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "The Pirc Defence is a hypermodern counterattacking opening: Black lets White build a big pawn center (e4+d4) and aims to undermine it later with ...c5 or ...e5 and pressure from the g7-bishop.",
+          "az": "Pirc Defence hipermodern əks-hücum açılışıdır: Qaralar Ağlara böyük piyada mərkəzi (e4+d4) qurmağa imkan verir, sonra isə g7 filinin təzyiqi ilə ...c5 və ya ...e5 gedişləri ilə onu dağıtmağı hədəfləyir."
+        },
+        {
+          "en": "White can respond solidly with Classical (4.Nf3 Bg7 5.Be2), aggressively with the Austrian Attack (4.f4), or with 4.Be3 (150 Attack: Qd2, O-O-O, Bh6).",
+          "az": "Ağlar sakit Classical (4.Nf3 Bg7 5.Be2), aqressiv Austrian Attack (4.f4) və ya 4.Be3 (150 Attack: Qd2, O-O-O, Bh6) xətlərini seçə bilər."
+        },
+        {
+          "en": "Black's pawn structure stays compact (...d6, ...g6, ...c6 or ...e5), keeping the g7-diagonal open and fighting for dark squares.",
+          "az": "Qaraların piyada strukturu yığcam qalır (...d6, ...g6, ...c6 və ya ...e5), g7 diaqonalını açıq saxlayır və qara xanalar uğrunda mübarizə aparır."
+        },
+        {
+          "en": "Against the Austrian Attack (f4), Black strikes back immediately with ...c5! or ...O-O followed by ...c5/...Nc6/...Bg4 to attack d4.",
+          "az": "Austrian Attack (f4) qarşısında Qaralar dərhal ...c5! və ya ...O-O sonrası d4-ə təzyiq edən ...c5/...Nc6/...Bg4 ilə əks-zərbə vurur."
+        },
+        {
+          "en": "Never let White push e5 unchallenged with tempo unless you have prepared ...Nd5 or ...dxe5; always coordinate ...O-O before opening the center.",
+          "az": "Hazır olmadan Ağların Tempo ilə e5 sürməsinə imkan verməyin; mərkəzi açmazdan əvvəl mütləq ...O-O ilə şahı təhlükəsizliyə alın."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "d6",
+        "d4",
+        "Nf6",
+        "Nc3",
+        "g6",
+        "Nf3",
+        "Bg7",
+        "Be2",
+        "O-O",
+        "O-O",
+        "c6"
+      ],
+      "youtubeQuery": "Pirc Defence opening explained",
+      "challenges": [
+        {
+          "id": "pirc-c1-g6",
+          "fen": "rnbqkb1r/ppp1pppp/3p1n2/8/3PP3/2N5/PPP2PPP/R1BQKBNR b KQkq - 2 3",
+          "prompt": {
+            "en": "White defended e4 with 3.Nc3. Prepare the kingside Fianchetto of the Pirc Defence.",
+            "az": "Ağlar 3.Nc3 ilə e4-ü qorudu. Pirc Defence-in şah cinahı Fianchetto-suna hazırlaşın."
+          },
+          "solution": [
+            "g7g6"
+          ],
+          "success": {
+            "en": "3...g6 prepares ...Bg7, eyeing the d4-square from afar.",
+            "az": "3...g6 gedişi ...Bg7-yə hazırlayır və uzaqdan d4 xanasını nişan alır."
+          },
+          "hint": {
+            "en": "Fianchetto the dark-squared bishop.",
+            "az": "Qara xanalı fili Fianchetto edin."
+          }
+        },
+        {
+          "id": "pirc-c2-austrian-strike",
+          "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/3PPP2/2N2N2/PPP3PP/R1BQKB1R b KQkq - 2 5",
+          "prompt": {
+            "en": "White launched the Austrian Attack (4.f4 and 5.Nf3). Strike at the d4-center immediately (or after ...O-O)!",
+            "az": "Ağlar Austrian Attack (4.f4 və 5.Nf3) başladıb. Dərhal d4 mərkəzinə zərbə endirin!"
+          },
+          "solution": [
+            "c7c5"
+          ],
+          "success": {
+            "en": "5...c5! If 6.dxc5 Qa5! wins the pawn back with strong play on the light squares and a5-e1 diagonal.",
+            "az": "5...c5! Əgər 6.dxc5 oynanılarsa, Qa5! ağ xanalarda güclü oyunla piyadanı geri alır."
+          },
+          "hint": {
+            "en": "Attack d4 with the c-pawn.",
+            "az": "c-piyadası ilə d4-ə hücum edin."
+          }
+        },
+        {
+          "id": "pirc-c3-classical-bg4",
+          "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/3PP3/2N2N2/PPP1BPPP/R1BQ1RK1 b - - 5 6",
+          "prompt": {
+            "en": "White played the Classical Pirc (Be2, O-O). Develop your light-squared bishop actively to pressure d4!",
+            "az": "Ağlar Classical Pirc (Be2, O-O) oynadı. d4-ə təzyiq göstərmək üçün ağ xanalı fili aktiv inkişaf etdirin!"
+          },
+          "solution": [
+            "c8g4"
+          ],
+          "success": {
+            "en": "6...Bg4! Black activates the c8-bishop and prepares ...Nc6 and ...e5 or ...Nfd7.",
+            "az": "6...Bg4! Qaralar c8 filini aktivləşdirir və ...Nc6 ilə ...e5 və ya ...Nfd7-yə hazırlaşır."
+          },
+          "hint": {
+            "en": "Pin the f3-knight (indirectly pressuring d4).",
+            "az": "d4-ə dolayı təzyiq etmək üçün f3 atını Pin edin."
+          }
+        },
+        {
+          "id": "pirc-c4-150-c6",
+          "fen": "rnbqk2r/ppp1ppbp/3p1np1/8/3PP3/2N1B3/PPPQ1PPP/R3KBNR b KQkq - 3 5",
+          "prompt": {
+            "en": "White sets up the 150 Attack (Be3 + Qd2, threatening Bh6). Before Castling into the storm, prepare queenside counterplay!",
+            "az": "Ağlar Bh6 təhdidi ilə 150 Attack (Be3 + Qd2) qurur. Fırtınaya Castling etməzdən əvvəl vəzir cinahı əks-oyununa hazırlaşın!"
+          },
+          "solution": [
+            "c7c6"
+          ],
+          "success": {
+            "en": "5...c6! Black delays Castling and prepares a rapid ...b5 queenside expansion.",
+            "az": "5...c6! Qaralar Castling-i təxirə salır və sürətli ...b5 vəzir cinahı hücumuna hazırlaşır."
+          },
+          "hint": {
+            "en": "Play ...c6 to prepare ...b5 and ...Qa5.",
+            "az": "...b5 və ...Qa5 gedişlərini hazırlamaq üçün ...c6 oynayın."
+          }
+        },
+        {
+          "id": "pirc-c5-punish-e5",
+          "fen": "rnbqkb1r/ppp1pp1p/3p1np1/4P3/3P4/2N5/PPP2PPP/R1BQKBNR b KQkq - 0 4",
+          "prompt": {
+            "en": "White pushed 4.e5?! prematurely before finishing development. Punish it by trading queens and attacking e5 and f2!",
+            "az": "Ağlar inkişafı tamamlamadan vaxtından əvvəl 4.e5?! sürdü. Vəzirləri dəyişib e5 və f2-yə hücum etməklə cəzalandırın!"
+          },
+          "solution": [
+            "d6e5",
+            "d4e5",
+            "d8d1",
+            "e1d1",
+            "f6g4"
+          ],
+          "success": {
+            "en": "4...dxe5 5.dxe5 Qxd1+ 6.Kxd1 Ng4! White loses Castling rights and cannot comfortably defend both e5 and f2.",
+            "az": "4...dxe5 5.dxe5 Qxd1+ 6.Kxd1 Ng4! Ağlar Castling hüququnu itirir və e5 ilə f2-ni eyni anda rahat qoruya bilmir."
+          },
+          "hint": {
+            "en": "Trade on e5, trade queens on d1, then jump with the f6-knight to g4!",
+            "az": "e5-də dəyişin, d1-də vəzirləri dəyişin, sonra f6 atını g4-ə sıçradın!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-alekhine-defence",
+      "title": {
+        "en": "Alekhine Defence",
+        "az": "Alekhine Defence"
+      },
+      "level": "intermediate",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "Black plays 1...Nf6 to provoke White's central pawns forward (e5, d4, c4), hoping to prove they become overextended targets for counterattack.",
+          "az": "Qaralar 1...Nf6 ilə Ağların mərkəz piyadalarını (e5, d4, c4) irəli sürməyə təhrik edir və sonradan onları həddindən artıq irəliləmiş hədəflərə çevirməyi planlaşdırır."
+        },
+        {
+          "en": "White's main tries are the Modern Variation (4.Nf3), the Four Pawns Attack (4.c4 Nb6 5.f4), and the Exchange Variation (4.c4 Nb6 5.exd6).",
+          "az": "Ağların əsas seçimləri Modern Variation (4.Nf3), Four Pawns Attack (4.c4 Nb6 5.f4) və Exchange Variation-dır (4.c4 Nb6 5.exd6)."
+        },
+        {
+          "en": "Black's core break is ...d6 (forcing White to defend or release e5), followed by ...dxe5 or ...c5 and piece pressure on d4 and e5 with ...Nc6, ...Bg4, and ...Bf5.",
+          "az": "Qaraların əsas zərbəsi ...d6-dır (Ağları e5-i müdafiə etməyə və ya buraxmağa məcbur edir), ardınca ...dxe5 və ya ...c5, eləcə də ...Nc6, ...Bg4 və ...Bf5 ilə d4 və e5-ə təzyiq gəlir."
+        },
+        {
+          "en": "In the Four Pawns Attack, Black must attack aggressively with ...dxe5 and ...Nc6/...Bf5/...e6, never letting White consolidate the huge pawn roller.",
+          "az": "Four Pawns Attack-da Qaralar dərhal ...dxe5 və ...Nc6/...Bf5/...e6 ilə əks-hücum etməli, Ağların nəhəng piyada mərkəzini möhkəmləndirməsinə imkan verməməlidir."
+        },
+        {
+          "en": "After 1.e4 Nf6 2.e5 Nd5, do not retreat to g8 or play 2...Ne4?? (3.d3 traps or drives the knight awkwardly); 2...Nd5 is the only good square.",
+          "az": "1.e4 Nf6 2.e5 Nd5 sonrası g8-ə qayıtmayın və 2...Ne4?? (3.d3 atı sıxışdırır) oynamayın; 2...Nd5 yeganə yaxşı xanadır."
+        }
+      ],
+      "mainLine": [
+        "e4",
+        "Nf6",
+        "e5",
+        "Nd5",
+        "d4",
+        "d6",
+        "Nf3",
+        "Bg4",
+        "Be2",
+        "e6",
+        "O-O",
+        "Be7"
+      ],
+      "youtubeQuery": "Alekhine Defence opening explained",
+      "challenges": [
+        {
+          "id": "alekhine-c1-nd5",
+          "fen": "rnbqkb1r/pppppppp/5n2/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2",
+          "prompt": {
+            "en": "White chased your knight immediately with 2.e5. Place it on the central Alekhine square!",
+            "az": "Ağlar 2.e5 ilə atınızı dərhal qovdu. Onu Alekhine Defence-in mərkəzi xanasına yerləşdirin!"
+          },
+          "solution": [
+            "f6d5"
+          ],
+          "success": {
+            "en": "2...Nd5! The knight sits actively in the center and awaits White's pawn advances.",
+            "az": "2...Nd5! At mərkəzdə aktiv mövqe tutur və Ağların piyada irəliləyişlərini gözləyir."
+          },
+          "hint": {
+            "en": "Centralize the knight to d5.",
+            "az": "Atı d5-də mərkəzləşdirin."
+          }
+        },
+        {
+          "id": "alekhine-c2-d6-undermine",
+          "fen": "rnbqkb1r/pppppppp/8/3nP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+          "prompt": {
+            "en": "Strike at White's advanced e5-pawn right away!",
+            "az": "Ağların irəli çıxmış e5 piyadasına dərhal zərbə vurun!"
+          },
+          "solution": [
+            "d7d6"
+          ],
+          "success": {
+            "en": "3...d6! Black immediately undermines the spearhead of White's center.",
+            "az": "3...d6! Qaralar dərhal Ağların mərkəzinin ucunu sarsıdır."
+          },
+          "hint": {
+            "en": "Challenge e5 with the d-pawn.",
+            "az": "d-piyadası ilə e5-ə hücum edin."
+          }
+        },
+        {
+          "id": "alekhine-c3-modern-bg4",
+          "fen": "rnbqkb1r/ppp1pppp/3p4/3nP3/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq - 1 4",
+          "prompt": {
+            "en": "In the Modern Variation (4.Nf3), White has not chased the d5-knight with c4. Pin the f3-knight and pressure d4!",
+            "az": "Modern Variation-da (4.Nf3) Ağlar hələ c4 oynamayıb. f3 atını Pin edin və d4-ə təzyiq göstərin!"
+          },
+          "solution": [
+            "c8g4"
+          ],
+          "success": {
+            "en": "4...Bg4! This puts indirect pressure on d4 and prepares ...e6 and ...Nc6.",
+            "az": "4...Bg4! Bu, d4-ə dolayı təzyiq yaradır və ...e6 ilə ...Nc6 gedişlərinə hazırlaşır."
+          },
+          "hint": {
+            "en": "Develop the c8-bishop to g4.",
+            "az": "c8 filini g4-ə çıxarın."
+          }
+        },
+        {
+          "id": "alekhine-c4-four-pawns",
+          "fen": "rnbqkb1r/ppp1pppp/1n1p4/4P3/2PP1P2/8/PP4PP/RNBQKBNR b KQkq - 0 5",
+          "prompt": {
+            "en": "White chose the aggressive Four Pawns Attack (5.f4). Liquidate e5 and attack d4 immediately!",
+            "az": "Ağlar aqressiv Four Pawns Attack (5.f4) seçdi. e5-i dəyişin və d4-ə dərhal hücum edin!"
+          },
+          "solution": [
+            "d6e5",
+            "f4e5",
+            "b8c6"
+          ],
+          "success": {
+            "en": "5...dxe5 6.fxe5 Nc6! White must spend time defending d4 while Black targets the overextended center.",
+            "az": "5...dxe5 6.fxe5 Nc6! Ağlar d4-ü qorumağa vaxt sərf etməyə məcbur qalır, Qaralar isə irəli çıxmış mərkəzi hədəfə alır."
+          },
+          "hint": {
+            "en": "Capture on e5 first, then bring your b8-knight to c6.",
+            "az": "Əvvəlcə e5-i vurun, sonra b8 atını c6-ya çıxarın."
+          }
+        },
+        {
+          "id": "alekhine-c5-exchange-cxd6",
+          "fen": "rnbqkb1r/ppp1pppp/1n1P4/8/2PP4/8/PP3PPP/RNBQKBNR b KQkq - 0 5",
+          "prompt": {
+            "en": "White played the Exchange Variation (5.exd6). Recapture toward the center for dynamic piece play!",
+            "az": "Ağlar Exchange Variation (5.exd6) oynadı. Dinamik fiqur oyunu üçün mərkəzə doğru geri vurun!"
+          },
+          "solution": [
+            "c7d6"
+          ],
+          "success": {
+            "en": "5...cxd6 gives Black an extra central pawn and open c-file pressure, aiming for ...g6/...Bg7 and ...d5.",
+            "az": "5...cxd6 Qaralara əlavə mərkəz piyadası və c-xətti təzyiqi verir, ...g6/...Bg7 və ...d5 planlarını hazırlayır."
+          },
+          "hint": {
+            "en": "Take with the c-pawn (or e-pawn; both are theory, let us compare!).",
+            "az": "c-piyadası ilə vurun."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-queens-gambit-declined",
+      "title": {
+        "en": "Queen's Gambit Declined",
+        "az": "Queen's Gambit Declined"
+      },
+      "level": "beginner",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "Black defends d5 solidly with 2...e6, keeping a strong central foothold at the cost of temporarily shutting in the c8-bishop.",
+          "az": "Qaralar 2...e6 ilə d5-i möhkəm qoruyur və mərkəzdə dayaq saxlayır; bunun əvəzində c8 fili müvəqqəti olaraq e6 piyadasının arxasında qalır."
+        },
+        {
+          "en": "White develops with Nc3, Bg5 (pinning the f6-knight that defends d5), e3, and Nf3, aiming for a queenside minority attack (b4-b5) in the Carlsbad structure or central e4 expansion.",
+          "az": "Ağlar Nc3, Bg5 (d5-i qoruyan f6 atını Pin edir), e3 və Nf3 ilə inkişaf edir; məqsəd Carlsbad strukturunda vəzir cinahı azlıq hücumu (b4-b5) və ya mərkəzdə e4 irəliləyişidir."
+        },
+        {
+          "en": "Black frees the c8-bishop later via ...b6 and ...Bb7 (Tartakower) or ...dxc4 and ...c5, always aiming to equalize central space.",
+          "az": "Qaralar c8 filini sonradan ...b6 və ...Bb7 (Tartakower) və ya ...dxc4 ilə ...c5 zərbələri vasitəsilə oyuna daxil edir."
+        },
+        {
+          "en": "In the Orthodox/Tartakower lines, Black breaks the Bg5 Pin with ...Be7 and ...h6, then challenges the center with ...c5 or ...Ne4.",
+          "az": "Orthodox/Tartakower xətlərində Qaralar ...Be7 və ...h6 ilə Bg5 Pin-ini aradan qaldırır, sonra isə ...c5 və ya ...Ne4 ilə mərkəzə təzyiq edir."
+        },
+        {
+          "en": "Never miss the famous Elephant Trap! After 1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5 Nbd7 5.cxd5 exd5 6.Nxd5??, Black wins a piece with 6...Nxd5! 7.Bxd8 Bb4+!",
+          "az": "Məşhur Elephant Trap tələsini unutmayın! 1.d4 d5 2.c4 e6 3.Nc3 Nf6 4.Bg5 Nbd7 5.cxd5 exd5 6.Nxd5?? sonrası Qaralar 6...Nxd5! 7.Bxd8 Bb4+! ilə fiqur udur."
+        }
+      ],
+      "mainLine": [
+        "d4",
+        "d5",
+        "c4",
+        "e6",
+        "Nc3",
+        "Nf6",
+        "Bg5",
+        "Be7",
+        "e3",
+        "O-O",
+        "Nf3",
+        "h6",
+        "Bh4",
+        "b6"
+      ],
+      "youtubeQuery": "Queen's Gambit Declined opening explained",
+      "challenges": [
+        {
+          "id": "qgd-c1-be7-unpin",
+          "fen": "rnbqkb1r/ppp2ppp/4pn2/3p2B1/2PP4/2N5/PP2PPPP/R2QKBNR b KQkq - 3 4",
+          "prompt": {
+            "en": "White pinned your f6-knight to your queen with 4.Bg5. Break the Pin and prepare Castling!",
+            "az": "Ağlar 4.Bg5 ilə f6 atını vəzirinizə Pin etdi. Pin-i qırın və Castling-ə hazırlaşın!"
+          },
+          "solution": [
+            "f8e7"
+          ],
+          "success": {
+            "en": "4...Be7! Now d5 is secure, the Pin is broken, and ...O-O is ready.",
+            "az": "4...Be7! İndi d5 etibarlı qorunur, Pin qırılır və ...O-O hazırdır."
+          },
+          "hint": {
+            "en": "Develop the dark-squared bishop to e7.",
+            "az": "Qara xanalı fili e7-yə çıxarın."
+          }
+        },
+        {
+          "id": "qgd-c2-elephant-trap",
+          "fen": "r1bqkb1r/pppn1ppp/5n2/3N2B1/3P4/8/PP2PPPP/R2QKBNR b KQkq - 0 6",
+          "prompt": {
+            "en": "White fell into the classic Elephant Trap by taking on d5! Punish it and win a piece!",
+            "az": "Ağlar d5-i vuraraq klassik Elephant Trap tələsinə düşdü! Cəzalandırın və fiqur udun!"
+          },
+          "solution": [
+            "f6d5",
+            "g5d8",
+            "f8b4"
+          ],
+          "success": {
+            "en": "6...Nxd5! 7.Bxd8 Bb4+! White must block with Qd2, and after ...Bxd2+ Kxd2 Kxd8 Black emerges a full piece ahead!",
+            "az": "6...Nxd5! 7.Bxd8 Bb4+! Ağlar Qd2 ilə bağlamağa məcbur olur və ...Bxd2+ Kxd2 Kxd8 sonrası Qaralar tam bir fiqur artıq qalır!"
+          },
+          "hint": {
+            "en": "Capture on d5 anyway! When White takes your queen, deliver Check on b4.",
+            "az": "Yenə də d5-i vurun! Ağlar vəzirinizi vurduqda b4-dən Check verin."
+          }
+        },
+        {
+          "id": "qgd-c3-tartakower-b6",
+          "fen": "rnbq1rk1/ppp1bpp1/4pn1p/3p4/2PP3B/2N1PN2/PP3PPP/R2QKB1R b KQ - 1 7",
+          "prompt": {
+            "en": "White retreated Bh4. Play the Tartakower system to solve the problem of the c8-bishop!",
+            "az": "Ağlar Bh4 geri çəkildi. c8 fili problemini həll etmək üçün Tartakower sistemini oynayın!"
+          },
+          "solution": [
+            "b7b6"
+          ],
+          "success": {
+            "en": "7...b6! Followed by ...Bb7 and ...c5, Black's bishop becomes very active on the long diagonal.",
+            "az": "7...b6! Ardınca ...Bb7 və ...c5 ilə Qaraların fili uzun diaqonalda çox aktiv olur."
+          },
+          "hint": {
+            "en": "Prepare a queenside Fianchetto for the light-squared bishop.",
+            "az": "Ağ xanalı fil üçün vəzir cinahında Fianchetto hazırlayın."
+          }
+        },
+        {
+          "id": "qgd-c4-punish-cxd5-wait",
+          "fen": "rnbqk2r/pp2bppp/2p2n2/3p2B1/3P4/2NBP3/PP3PPP/R2QK1NR b KQkq - 1 7",
+          "prompt": {
+            "en": "In the Exchange QGD, White kept the g1-knight back (to play Nge2). Complete Black's solid knight development.",
+            "az": "Exchange QGD-də Ağlar g1 atını hələ çıxarmayıb. Qaraların möhkəm at inkişafını tamamlayın."
+          },
+          "solution": [
+            "b8d7"
+          ],
+          "success": {
+            "en": "7...Nbd7 prepares ...Re8 and ...Nf8, reinforcing the kingside and keeping e6/f5 under control.",
+            "az": "7...Nbd7 gedişi ...Re8 və ...Nf8 manevrini hazırlayır, şah cinahını möhkəmləndirir."
+          },
+          "hint": {
+            "en": "Develop the b8-knight to d7 (preparing ...Nf8-e6 or ...Re8 and ...Nf8).",
+            "az": "b8 atını d7-yə çıxarın."
+          }
+        },
+        {
+          "id": "qgd-c5-c5-break",
+          "fen": "rnbq1rk1/ppp1bppp/4pn2/3p4/2PP1B2/2N1PN2/PP3PPP/R2QKB1R b KQ - 0 6",
+          "prompt": {
+            "en": "White played 5.Bf4 and 6.e3 instead of Bg5. Strike in the center right away!",
+            "az": "Ağlar Bg5 əvəzinə 5.Bf4 və 6.e3 oynadı. Dərhal mərkəzdə zərbə endirin!"
+          },
+          "solution": [
+            "c7c5"
+          ],
+          "success": {
+            "en": "6...c5! Black immediately fights for central equality and activates the b8-knight to c6.",
+            "az": "6...c5! Qaralar dərhal mərkəz bərabərliyi uğrunda mübarizə aparır və b8 atı üçün c6 xanasını açır."
+          },
+          "hint": {
+            "en": "Challenge White's d4-pawn with the c-pawn.",
+            "az": "c-piyadası ilə Ağların d4 piyadasına hücum edin."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-queens-gambit-accepted",
+      "title": {
+        "en": "Queen's Gambit Accepted",
+        "az": "Queen's Gambit Accepted"
+      },
+      "level": "intermediate",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "Black captures 2...dxc4 to surrender the center temporarily in exchange for active piece play and quick counterattacks with ...c5 and ...e5.",
+          "az": "Qaralar 2...dxc4 ilə mərkəzi müvəqqəti buraxır, əvəzində isə aktiv fiqur oyunu və ...c5 ilə ...e5 əks-zərbələri qazanır."
+        },
+        {
+          "en": "Crucial rule: Black must NOT try to cling to the c4-pawn with ...b5?!, because White breaks it apart immediately with a4! and Qf3!.",
+          "az": "Əsas qayda: Qaralar c4 piyadasını ...b5?! ilə saxlamağa çalışmamalıdır, çünki Ağlar dərhal a4! və Qf3! zərbələri ilə vəzir cinahını dağıdır."
+        },
+        {
+          "en": "White normally plays 3.Nf3 (preventing ...e5) or 3.e4 (grabbing space) or 3.e3 (recovering c4 smoothly).",
+          "az": "Ağlar adətən 3.Nf3 (...e5-in qarşısını alır), 3.e4 (fəza tutur) və ya 3.e3 (c4-ü rahat geri alır) seçir."
+        },
+        {
+          "en": "Black's main plan is to strike at d4 with ...c5, play ...a6 and ...b5 with Tempo against White's c4-bishop, and place the c8-bishop on the long b7-g2 diagonal.",
+          "az": "Qaraların əsas planı ...c5 ilə d4-ə hücum etmək, ...a6 və ...b5 ilə c4 filini Tempo ilə qovmaq və c8 filini b7-g2 uzun diaqonalına yerləşdirməkdir."
+        },
+        {
+          "en": "Watch out for 1.d4 d5 2.c4 dxc4 3.e3 b5? 4.a4 c6 5.axb5 cxb5?? 6.Qf3! which wins a rook on a8!",
+          "az": "1.d4 d5 2.c4 dxc4 3.e3 b5? 4.a4 c6 5.axb5 cxb5?? 6.Qf3! tələsindən qorunun — burada a8 topu düşür!"
+        }
+      ],
+      "mainLine": [
+        "d4",
+        "d5",
+        "c4",
+        "dxc4",
+        "Nf3",
+        "Nf6",
+        "e3",
+        "e6",
+        "Bxc4",
+        "c5",
+        "O-O",
+        "a6"
+      ],
+      "youtubeQuery": "Queen's Gambit Accepted opening explained",
+      "challenges": [
+        {
+          "id": "qga-c1-e4-counter",
+          "fen": "rnbqkbnr/ppp1pppp/8/8/2pPP3/8/PP3PPP/RNBQKBNR b KQkq - 0 3",
+          "prompt": {
+            "en": "White played the aggressive 3.e4! Do not let White keep a huge center—strike back immediately!",
+            "az": "Ağlar aqressiv 3.e4! oynadı. Ağlara böyük mərkəz saxlamağa imkan verməyin — dərhal əks-zərbə vurun!"
+          },
+          "solution": [
+            "e7e5"
+          ],
+          "success": {
+            "en": "3...e5! Black immediately counterattacks the center; if 4.dxe5 Qxd1+ 5.Kxd1 Nc6, Black gets great piece play.",
+            "az": "3...e5! Qaralar dərhal mərkəzə əks-hücum edir; 4.dxe5 Qxd1+ 5.Kxd1 Nc6 sonrası əla fiqur oyunu alınır."
+          },
+          "hint": {
+            "en": "Challenge d4 with the e-pawn (3...e5 or 3...Nc6/3...Nf6).",
+            "az": "e-piyadası ilə d4-ə zərbə endirin."
+          }
+        },
+        {
+          "id": "qga-c2-stop-b5-trap",
+          "fen": "rnbqkbnr/ppp1pppp/8/8/2pP4/4P3/PP3PPP/RNBQKBNR b KQkq - 0 3",
+          "prompt": {
+            "en": "White played 3.e3, eyeing Bxc4. Avoid the 3...b5? trap and challenge the center right away!",
+            "az": "Ağlar Bxc4 məqsədi ilə 3.e3 oynadı. 3...b5? tələsindən yayınaraq dərhal mərkəzə hücum edin!"
+          },
+          "solution": [
+            "e7e5"
+          ],
+          "success": {
+            "en": "3...e5! With the knight not yet on f3, Black strikes the center immediately.",
+            "az": "3...e5! At hələ f3-də olmadığı üçün Qaralar dərhal mərkəzi vurur."
+          },
+          "hint": {
+            "en": "Push the e-pawn two squares (or play 3...Nf6/3...e6)!",
+            "az": "e-piyadasını iki xana irəli sürün!"
+          }
+        },
+        {
+          "id": "qga-c3-main-c5",
+          "fen": "rnbqkb1r/ppp2ppp/4pn2/8/2BP4/4PN2/PP3PPP/RNBQK2R b KQkq - 0 5",
+          "prompt": {
+            "en": "White recovered the c4-pawn. Play Black's essential central break in the QGA!",
+            "az": "Ağlar c4 piyadasını geri aldı. QGA-da Qaraların əsas mərkəz irəliləyişini oynayın!"
+          },
+          "solution": [
+            "c7c5"
+          ],
+          "success": {
+            "en": "5...c5! This fights for d4 and opens the c-file and c6-square for Black's pieces.",
+            "az": "5...c5! d4 uğrunda mübarizə aparır və Qaraların fiqurları üçün c-xətti ilə c6 xanasını açır."
+          },
+          "hint": {
+            "en": "Challenge d4 with the c-pawn.",
+            "az": "c-piyadası ilə d4-ə təzyiq edin."
+          }
+        },
+        {
+          "id": "qga-c4-a6-prepare-b5",
+          "fen": "rnbqkb1r/pp3ppp/4pn2/2p5/2BP4/4PN2/PP3PPP/RNBQ1RK1 b kq - 1 6",
+          "prompt": {
+            "en": "White castled. Prepare queenside expansion with Tempo against the c4-bishop!",
+            "az": "Ağlar Castling etdi. c4 filinə qarşı Tempo ilə vəzir cinahı genişlənməsinə hazırlaşın!"
+          },
+          "solution": [
+            "a7a6"
+          ],
+          "success": {
+            "en": "6...a6! Black threatens ...b5 followed by ...Bb7, gaining space and activating the c8-bishop.",
+            "az": "6...a6! Qaralar ...b5 və ...Bb7 təhdidi yaradır, fəza qazanır və c8 filini aktivləşdirir."
+          },
+          "hint": {
+            "en": "Support ...b5 with a rook-pawn move.",
+            "az": "Kənar piyada ilə ...b5 gedişini hazırlayın."
+          }
+        },
+        {
+          "id": "qga-c5-qa4-punish",
+          "fen": "rnbqkbnr/ppp1pppp/8/8/Q1pP4/8/PP2PPPP/RNB1KBNR b KQkq - 1 3",
+          "prompt": {
+            "en": "White tries 3.Qa4+ to recapture c4 immediately with the queen. Block the check while developing!",
+            "az": "Ağlar c4-ü dərhal vəzirlə geri almaq üçün 3.Qa4+ oynadı. İnkişafla Check-i bağlayın!"
+          },
+          "solution": [
+            "b8c6"
+          ],
+          "success": {
+            "en": "3...Nc6! Blocking with the knight develops with Tempo against d4, and if 4.Nf3 Black plays ...Nf6 or ...Bg4.",
+            "az": "3...Nc6! Atla bağlamaq d4-ə qarşı Tempo ilə inkişaf edir."
+          },
+          "hint": {
+            "en": "Develop the b8-knight to c6 (threatening ...Qxd4? or attacking d4).",
+            "az": "b8 atını c6-ya çıxarın."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-slav-defence",
+      "title": {
+        "en": "Slav Defence",
+        "az": "Slav Defence"
+      },
+      "level": "beginner",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "Black supports d5 with 2...c6 instead of 2...e6, keeping the c8-h3 diagonal open so the light-squared bishop can develop actively to f5 or g4.",
+          "az": "Qaralar d5-i 2...e6 əvəzinə 2...c6 ilə dəstəkləyir; bu, c8-h3 diaqonalını açıq saxlayır və ağ xanalı filin f5 və ya g4-ə aktiv çıxmasına imkan verir."
+        },
+        {
+          "en": "In the Main Line Slav (3.Nf3 Nf6 4.Nc3 dxc4), Black captures on c4 once Nc3 is committed, forcing White to play 5.a4 to stop ...b5 before Black brings the bishop out to f5.",
+          "az": "Əsas Slav xəttində (3.Nf3 Nf6 4.Nc3 dxc4) Qaralar Nc3 oynandıqdan sonra c4-ü vurur, Ağları ...b5-i dayandırmaq üçün 5.a4 oynamağa məcbur edir və sonra fili f5-ə çıxarır."
+        },
+        {
+          "en": "Black can also play the Semi-Slav (4...e6), building a solid triangle (c6-d5-e6) with plans to take ...dxc4 and push ...b5 (Meran) or counterattack with ...c5.",
+          "az": "Qaralar Semi-Slav (4...e6) da seçə bilər: möhkəm c6-d5-e6 üçbucağı qurub sonradan ...dxc4 və ...b5 (Meran) və ya ...c5 ilə əks-oyuna keçir."
+        },
+        {
+          "en": "Watch the b7-pawn! In the Main Slav, White's Qb3 often hits b7 and d5 simultaneously once the c8-bishop moves to f5, so Black frequently meets e3/Nh4/Qb3 accurately with ...e6 or ...Qb6.",
+          "az": "b7 piyadasına diqqət edin! Əsas Slav-da c8 fili f5-ə çıxdıqdan sonra Ağların Qb3 gedişi b7 və d5-i eyni anda hədəfləyə bilər, buna görə ...e6 və ya ...Qb6 dəqiq oynanmalıdır."
+        },
+        {
+          "en": "In the Exchange Slav (3.cxd5 cxd5), avoid copying White blindly for too long: after ...Nc6, ...Nf6, ...Bf5, Black seeks active play on the c-file and e4-square.",
+          "az": "Exchange Slav-da (3.cxd5 cxd5) gedişləri kor-koranə təkrarlamayın: ...Nc6, ...Nf6, ...Bf5 sonrası c-xəttində və e4 xanası uğrunda aktiv oyun qurun."
+        }
+      ],
+      "mainLine": [
+        "d4",
+        "d5",
+        "c4",
+        "c6",
+        "Nf3",
+        "Nf6",
+        "Nc3",
+        "dxc4",
+        "a4",
+        "Bf5",
+        "e3",
+        "e6",
+        "Bxc4",
+        "Bb4"
+      ],
+      "youtubeQuery": "Slav Defence opening explained",
+      "challenges": [
+        {
+          "id": "slav-c1-dxc4",
+          "fen": "rnbqkb1r/pp2pppp/2p2n2/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R b KQkq - 3 4",
+          "prompt": {
+            "en": "White committed Nc3 (making a3/e3 harder without losing Tempo). Capture on c4 before developing the c8-bishop!",
+            "az": "Ağlar Nc3 oynadı. c8 filini çıxarmazdan əvvəl c4-ü vurun!"
+          },
+          "solution": [
+            "d5c4"
+          ],
+          "success": {
+            "en": "4...dxc4! If White does not stop it with 5.a4, Black holds c4 with ...b5; after 5.a4, ...Bf5 comes out cleanly.",
+            "az": "4...dxc4! Ağlar 5.a4 oynamasa Qaralar ...b5 ilə piyadanı saxlayır; 5.a4 sonrası isə ...Bf5 təmiz çıxır."
+          },
+          "hint": {
+            "en": "Take the c4-pawn to force 5.a4.",
+            "az": "5.a4 gedişini məcbur etmək üçün c4 piyadasını vurun."
+          }
+        },
+        {
+          "id": "slav-c2-bf5-outside",
+          "fen": "rnbqkb1r/pp2pppp/2p2n2/8/P1pP4/2N2N2/1P2PPPP/R1BQKB1R b KQkq - 0 5",
+          "prompt": {
+            "en": "White stopped ...b5 with 5.a4. Now carry out the main idea of the Slav Defence!",
+            "az": "Ağlar 5.a4 ilə ...b5-i dayandırdı. İndi Slav Defence-in əsas ideyasını həyata keçirin!"
+          },
+          "solution": [
+            "c8f5"
+          ],
+          "success": {
+            "en": "5...Bf5! The bishop controls e4 and avoids being trapped behind e6.",
+            "az": "5...Bf5! Fil e4 xanasını nəzarətdə saxlayır və e6 arxasında qalmır."
+          },
+          "hint": {
+            "en": "Develop your light-squared bishop before playing ...e6.",
+            "az": "...e6 oynamazdan əvvəl ağ xanalı fili inkişaf etdirin."
+          }
+        },
+        {
+          "id": "slav-c3-e3-e6",
+          "fen": "rn1qkb1r/pp2pppp/2p2n2/5b2/P1pP4/2N1PN2/1P3PPP/R1BQKB1R b KQkq - 0 6",
+          "prompt": {
+            "en": "With the bishop safely outside on f5, solidify your center and open the f8-bishop!",
+            "az": "Fil f5-də təhlükəsiz çıxdığına görə mərkəzi möhkəmləndirin və f8 filini açın!"
+          },
+          "solution": [
+            "e7e6"
+          ],
+          "success": {
+            "en": "6...e6! Black prepares ...Bb4 and ...O-O with an ultra-solid position.",
+            "az": "6...e6! Qaralar ...Bb4 və ...O-O gedişlərinə hazırlaşaraq çox möhkəm mövqe qurur."
+          },
+          "hint": {
+            "en": "Play a solid pawn move to open the dark-squared bishop.",
+            "az": "Qara xanalı fili açmaq üçün möhkəm piyada gedişi oynayın."
+          }
+        },
+        {
+          "id": "slav-c4-defend-qb3",
+          "fen": "rnbqkb1r/p3pppp/2p2n2/8/PppP4/4PN2/1P3PPP/RNBQKB1R b KQkq - 1 7",
+          "prompt": {
+            "en": "White played 5.e3 allowing ...b5, and after 6.a4 b4 7.Nb1, defend the extra c4-pawn actively!",
+            "az": "Ağlar 5.e3 ilə ...b5-ə imkan verdi və 6.a4 b4 7.Nb1 oynadı. Artıq c4 piyadasını aktiv qoruyun!"
+          },
+          "solution": [
+            "c8a6"
+          ],
+          "success": {
+            "en": "7...Ba6! The bishop defends c4 and slices along the a6-f1 diagonal, keeping White cramped.",
+            "az": "7...Ba6! Fil c4-ü qoruyur və a6-f1 diaqonalını kəsərək Ağları sıxışdırır."
+          },
+          "hint": {
+            "en": "Develop the c8-bishop to defend c4 and stop White from recapturing easily.",
+            "az": "c4-ü qorumaq üçün c8 filini aktiv xanaya çıxarın."
+          }
+        },
+        {
+          "id": "slav-c5-meran-b5",
+          "fen": "r1bqkb1r/pp1n1ppp/2p1pn2/8/2BP4/2N1PN2/PP3PPP/R1BQK2R b KQkq - 0 7",
+          "prompt": {
+            "en": "We are in the Semi-Slav Meran Variation! Gain queenside space with Tempo and prepare ...Bb7 and ...a6/...c5.",
+            "az": "Semi-Slav Meran Variation mövqeyindəyik! Tempo ilə vəzir cinahında fəza qazanın və ...Bb7-...c5 planına hazırlaşın."
+          },
+          "solution": [
+            "b7b5"
+          ],
+          "success": {
+            "en": "7...b5! Black drives the bishop back and launches dynamic queenside play.",
+            "az": "7...b5! Qaralar fili geri qovur və vəzir cinahında dinamik oyun başladır."
+          },
+          "hint": {
+            "en": "Attack the c4-bishop with a pawn.",
+            "az": "c4 filinə piyada ilə hücum edin."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-london-system",
+      "title": {
+        "en": "London System",
+        "az": "London System"
+      },
+      "level": "beginner",
+      "category": "opening",
+      "side": "w",
+      "ideas": [
+        {
+          "en": "White builds a resilient pyramid of pawns on c3-d4-e3 while developing the dark-squared bishop outside the chain to f4 before playing e3.",
+          "az": "Ağlar c3-d4-e3 piyada piramidası qurur və e3 oynamazdan əvvəl qara xanalı fili zəncirdən kənara — f4-ə çıxarır."
+        },
+        {
+          "en": "Black typically challenges the setup with ...c5 and ...Nc6 (sometimes ...Qb6 attacking b2 and d4), or plays ...Bd6 to trade off White's strong f4-bishop.",
+          "az": "Qaralar adətən ...c5 və ...Nc6 (bəzən b2 və d4-ə hücum edən ...Qb6) ilə təzyiq göstərir və ya ...Bd6 oynayaraq Ağların f4 filini dəyişməyə çalışır."
+        },
+        {
+          "en": "When Black plays ...Bd6, White happily retreats Bg3! If Black trades ...Bxg3 hxg3, White gets a half-open h-file for the h1-rook!",
+          "az": "Qaralar ...Bd6 oynadıqda Ağlar məmnuniyyətlə Bg3 çəkilir! Qaralar ...Bxg3 hxg3 ilə dəyişsə, Ağlar h1 topu üçün yarı-açıq h-xətti qazanır."
+        },
+        {
+          "en": "White's classic middlegame plan is planting a knight on the e5-outpost (supported by f4 and Nf3), launching a kingside attack, or expanding with dxc5/b4.",
+          "az": "Ağların klassik orta oyun planı e5 dayaq nöqtəsinə at yerləşdirmək (f4 və Nf3 dəstəyi ilə), şah cinahında hücuma keçmək və ya dxc5/b4 oynamaqdır."
+        },
+        {
+          "en": "Always watch out for ...Qb6 hitting b2 when c3 is played: White calmly defends with Qb3 (inviting a queen trade that opens the a-file!) or Qc2/Qc1 depending on the structure.",
+          "az": "c3 oynanıldıqdan sonra ...Qb6 gedişinin b2-ni vurmasına diqqət edin: Ağlar adətən Qb3 ilə sakitcə qoruyur (vəzir dəyişməsi a-xəttini açır!)."
+        }
+      ],
+      "mainLine": [
+        "d4",
+        "d5",
+        "Bf4",
+        "Nf6",
+        "e3",
+        "c5",
+        "c3",
+        "Nc6",
+        "Nd2",
+        "e6",
+        "Ngf3",
+        "Bd6",
+        "Bg3"
+      ],
+      "youtubeQuery": "London System opening explained",
+      "challenges": [
+        {
+          "id": "london-c1-bf4",
+          "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+          "prompt": {
+            "en": "Play the defining move of the London System, developing the bishop before closing the diagonal with e3.",
+            "az": "e3 ilə diaqonalı bağlamazdan əvvəl fili inkişaf etdirərək London System-in əsas gedişini oynayın."
+          },
+          "solution": [
+            "c1f4"
+          ],
+          "success": {
+            "en": "2.Bf4! The bishop controls e5 and c7 and stays active outside the e3-d4 pawn chain.",
+            "az": "2.Bf4! Fil e5 və c7 xanalarına nəzarət edir və e3-d4 piyada zəncirindən kənarda aktiv qalır."
+          },
+          "hint": {
+            "en": "Develop the dark-squared bishop to f4.",
+            "az": "Qara xanalı fili f4-ə çıxarın."
+          }
+        },
+        {
+          "id": "london-c2-bg3-retreat",
+          "fen": "rnbqk2r/ppp2ppp/3bpn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq - 2 5",
+          "prompt": {
+            "en": "Black challenges your London bishop with ...Bd6. Keep the tension on your own terms!",
+            "az": "Qaralar ...Bd6 ilə London filinizə təklif verir. Gərginliyi öz şərtlərinizlə saxlayın!"
+          },
+          "solution": [
+            "f4g3"
+          ],
+          "success": {
+            "en": "5.Bg3! White avoids helping Black develop with ...Qxd6 and welcomes ...Bxg3 hxg3.",
+            "az": "5.Bg3! Ağlar ...Qxd6 ilə Qaraların inkişafına kömək etmir və ...Bxg3 hxg3 mübadiləsini məmnuniyyətlə qarşılayır."
+          },
+          "hint": {
+            "en": "Retreat one square so ...Bxg3 opens the h-file for White.",
+            "az": "Bir xana geri çəkilin ki, ...Bxg3 sonrası h-xətti Ağlar üçün açılsın."
+          }
+        },
+        {
+          "id": "london-c3-qb3-defense",
+          "fen": "r1b1kbnr/pp2pppp/1qn5/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+          "prompt": {
+            "en": "Black hits the undefended b2-pawn with ...Qb6. Defend b2 without compromising your pawn structure!",
+            "az": "Qaralar ...Qb6 ilə qorumasız b2 piyadasına hücum edir. Piyada strukturunu pozmadan b2-ni qoruyun!"
+          },
+          "solution": [
+            "d1b3"
+          ],
+          "success": {
+            "en": "5.Qb3! If 5...Qxb3 6.axb3, White gets the half-open a-file; if 5...c4 6.Qc2 keeps everything solid.",
+            "az": "5.Qb3! Əgər 5...Qxb3 6.axb3 oynanılarsa, Ağlar yarı-açıq a-xəttini alır; 5...c4 qarşısında 6.Qc2 möhkəmdir."
+          },
+          "hint": {
+            "en": "Offer a queen trade on b3.",
+            "az": "b3-də vəzir dəyişməsi təklif edin."
+          }
+        },
+        {
+          "id": "london-c4-ne5-outpost",
+          "fen": "r1bq1rk1/p4ppp/1pnbpn2/2pp4/3P4/2PBPNB1/PP1N1PPP/R2QK2R w KQ - 0 9",
+          "prompt": {
+            "en": "Black prepared ...Bb7 to fight for e4. Seize the classic London System central outpost first!",
+            "az": "Qaralar e4 uğrunda mübarizə üçün ...Bb7 hazırladı. Əvvəlcə London System-in klassik mərkəzi dayaq nöqtəsini tutun!"
+          },
+          "solution": [
+            "f3e5"
+          ],
+          "success": {
+            "en": "9.Ne5! From e5 the knight dominates the center and prepares f4 to cement the outpost.",
+            "az": "9.Ne5! e5-dən at mərkəzə hakim olur və f4 ilə bu dayaq nöqtəsini möhkəmləndirməyə hazırlaşır."
+          },
+          "hint": {
+            "en": "Jump a knight to e5.",
+            "az": "Atla e5-ə sıçrayın."
+          }
+        },
+        {
+          "id": "london-c5-punish-nh5",
+          "fen": "r1bqkb1r/pp2pppp/2n5/2pp3n/3P1B2/2P1P3/PP1N1PPP/R2QKBNR w KQkq - 3 6",
+          "prompt": {
+            "en": "Black got impatient trying to hunt the f4-bishop with ...Nh5?? before playing ...e6! Spot the blunder!",
+            "az": "Qaralar ...e6 oynamadan ...Nh5?? ilə f4 filini ovlamağa tələsdi! Səhvi cəzalandırın!"
+          },
+          "solution": [
+            "d1h5"
+          ],
+          "success": {
+            "en": "6.Qxh5! Because Black never played ...e6 or ...g6, the h5-knight is simply free.",
+            "az": "6.Qxh5! Qaralar ...e6 və ya ...g6 oynamadığı üçün h5 atı sadəcə havadadır."
+          },
+          "hint": {
+            "en": "The h5-square is completely undefended!",
+            "az": "h5 xanası tamamilə qorumasızdır!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-kings-indian-defence",
+      "title": {
+        "en": "King's Indian Defence",
+        "az": "King's Indian Defence"
+      },
+      "level": "intermediate",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "Black lets White establish a broad central pawn front (c4-d4-e4), then counterattacks it with ...e5 (or ...c5) and the fianchettoed g7-bishop.",
+          "az": "Qaralar Ağlara geniş piyada mərkəzi (c4-d4-e4) qurmağa icazə verir, sonra isə ...e5 (və ya ...c5) və g7 fili ilə bu mərkəzə əks-hücum edir."
+        },
+        {
+          "en": "Once White closes the center with d5, a classic opposite-wing race begins: White attacks on the queenside (b4, c5, Rc1), while Black storms the kingside!",
+          "az": "Ağlar d5 ilə mərkəzi bağladıqda əks cinahlarda klassik yarış başlayır: Ağlar vəzir cinahında (b4, c5, Rc1), Qaralar isə şah cinahında hücuma keçir!"
+        },
+        {
+          "en": "Black's signature kingside attack moves the f6-knight away (often via ...Ne8 or ...Nh5) to unleash the thematic ...f5-f4 pawn storm, followed by ...g5-g4 and sacrifices on h3/g2.",
+          "az": "Qaraların əsas şah cinahı hücumu f6 atını çəkib (...Ne8 və ya ...Nh5) tematik ...f5-f4 piyada fırtınasını başlatmaq, ardınca ...g5-g4 və h3/g2 qurbanları ilə davam etməkdir."
+        },
+        {
+          "en": "Against White's aggressive Saemisch (f3) or Averbakh setups, Black frequently uses ...c5 or ...e5 and targets the dark squares.",
+          "az": "Ağların aqressiv Saemisch (f3) və ya Averbakh sistemlərinə qarşı Qaralar ...c5 və ya ...e5 oynayır və qara xanaları hədəfə alır."
+        },
+        {
+          "en": "Important tactical motif in the Classical main line (6.Be2 e5): if White plays 7.dxe5 dxe5 8.Nxe5??, Black plays 8...Nxe4! winning cleanly.",
+          "az": "Klassik əsas xətdə (6.Be2 e5) vacib taktiki motiv: Ağlar 7.dxe5 dxe5 8.Nxe5?? oynasa, Qaralar 8...Nxe4! ilə təmiz üstünlük alır."
+        }
+      ],
+      "mainLine": [
+        "d4",
+        "Nf6",
+        "c4",
+        "g6",
+        "Nc3",
+        "Bg7",
+        "e4",
+        "d6",
+        "Nf3",
+        "O-O",
+        "Be2",
+        "e5",
+        "O-O",
+        "Nc6",
+        "d5",
+        "Ne7"
+      ],
+      "youtubeQuery": "King's Indian Defence opening explained",
+      "challenges": [
+        {
+          "id": "kid-c1-e5-strike",
+          "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP2BPPP/R1BQK2R b KQ - 3 6",
+          "prompt": {
+            "en": "Play Black's classic central strike in the King's Indian Defence!",
+            "az": "King's Indian Defence-də Qaraların klassik mərkəz zərbəsini vurun!"
+          },
+          "solution": [
+            "e7e5"
+          ],
+          "success": {
+            "en": "6...e5! This forces White to choose between locking the center (d5), keeping tension (O-O), or trading into an equal endgame.",
+            "az": "6...e5! Ağları d5 ilə mərkəzi bağlamaq, gərginliyi saxlamaq (O-O) və ya bərabər sonluğa keçmək arasında seçim etməyə məcbur edir."
+          },
+          "hint": {
+            "en": "Challenge White's d4-pawn with the e-pawn.",
+            "az": "e-piyadası ilə Ağların d4 piyadasına hücum edin."
+          }
+        },
+        {
+          "id": "kid-c2-nxe5-trap",
+          "fen": "rnbq1rk1/ppp2pbp/5np1/4N3/2P1P3/2N5/PP2BPPP/R1BQK2R b KQ - 0 8",
+          "prompt": {
+            "en": "White greedily captured the e5-pawn! Win the pawn right back with a stronger position.",
+            "az": "Ağlar tamahkarlıqla e5 piyadasını vurdu! Daha güclü mövqe ilə piyadanı dərhal geri alın."
+          },
+          "solution": [
+            "f6e4",
+            "c3e4",
+            "g7e5"
+          ],
+          "success": {
+            "en": "8...Nxe4! 9.Nxe4 Bxe5 leaves Black with the unopposed dragon bishop and active pieces.",
+            "az": "8...Nxe4! 9.Nxe4 Bxe5 sonrası Qaralar rəqibsiz g7 fili və aktiv fiqurlarla qalır."
+          },
+          "hint": {
+            "en": "Capture on e4 with the knight, exploiting the long g7-a1 diagonal!",
+            "az": "g7-a1 uzun diaqonalından istifadə edərək atla e4-ü vurun!"
+          }
+        },
+        {
+          "id": "kid-c3-mar-del-plata-ne7",
+          "fen": "r1bq1rk1/ppp2pbp/2np1np1/3Pp3/2P1P3/2N2N2/PP2BPPP/R1BQ1RK1 b - - 0 8",
+          "prompt": {
+            "en": "White closed the center with 8.d5. Reroute the attacked c6-knight toward the kingside and prepare ...f5!",
+            "az": "Ağlar 8.d5 ilə mərkəzi bağladı. Hücum altındakı c6 atını şah cinahına yönəldin və ...f5-ə hazırlaşın!"
+          },
+          "solution": [
+            "c6e7"
+          ],
+          "success": {
+            "en": "8...Ne7! This is the Mar del Plata tabiya: Black follows up with ...Nd7 or ...Nh5 and ...f5.",
+            "az": "8...Ne7! Bu, Mar del Plata tabiyasıdır: Qaralar ...Nd7 və ya ...Nh5 və ...f5 ilə şah cinahında hücuma hazırlaşır."
+          },
+          "hint": {
+            "en": "Retreat the knight to e7 (or b8) to make way for ...f5 and ...Ng6.",
+            "az": "...f5 və ...Ng6 üçün yol açaraq atı e7-yə çəkin."
+          }
+        },
+        {
+          "id": "kid-c4-f5-break",
+          "fen": "r1bq1rk1/pppnnpbp/3p2p1/3Pp3/2P1P3/2NN4/PP2BPPP/R1BQ1RK1 b - - 4 10",
+          "prompt": {
+            "en": "The knights cleared the f-file. Unleash Black's thematic kingside pawn break!",
+            "az": "Atlar f-xəttini boşaltdı. Qaraların tematik şah cinahı piyada zərbəsini vurun!"
+          },
+          "solution": [
+            "f7f5"
+          ],
+          "success": {
+            "en": "10...f5! Black threatens ...f4 followed by ...g5 and ...Ng6, starting the classic kingside storm.",
+            "az": "10...f5! Qaralar ...f4, ...g5 və ...Ng6 ilə klassik şah cinahı hücumunu başladır."
+          },
+          "hint": {
+            "en": "Push the f-pawn two squares.",
+            "az": "f-piyadasını iki xana irəli sürün."
+          }
+        },
+        {
+          "id": "kid-c5-saemisch-c5",
+          "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N1BP2/PP4PP/R2QKBNR b KQ - 2 6",
+          "prompt": {
+            "en": "White plays the Saemisch System (5.f3, 6.Be3). Strike at the d4-square before White plays Qd2 and O-O-O!",
+            "az": "Ağlar Saemisch System (5.f3, 6.Be3) oynayır. Ağlar Qd2 və O-O-O oynamazdan əvvəl d4-ə zərbə vurun!"
+          },
+          "solution": [
+            "c7c5"
+          ],
+          "success": {
+            "en": "6...c5! Black immediately challenges d4 and activates the queen and g7-bishop.",
+            "az": "6...c5! Qaralar dərhal d4-ə təzyiq edir və vəzir ilə g7 filini aktivləşdirir."
+          },
+          "hint": {
+            "en": "Play ...c5 (or ...e5; ...c5 is a sharp Benoni-style strike).",
+            "az": "c-piyadası ilə d4-ə təzyiq edin."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-nimzo-indian-defence",
+      "title": {
+        "en": "Nimzo-Indian Defence",
+        "az": "Nimzo-Indian Defence"
+      },
+      "level": "advanced",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "Black uses 3...Bb4 to Pin the c3-knight, preventing White from easily playing e4 and threatening to double White's c-pawns with ...Bxc3+.",
+          "az": "Qaralar 3...Bb4 gedişi ilə c3 atını Pin edir; bu, Ağların rahatlıqla e4 oynamasının qarşısını alır və ...Bxc3+ ilə c-piyadalarını qoşalaşdırmaqla hədələyir."
+        },
+        {
+          "en": "White chooses between 4.e3 (Rubinstein), 4.Qc2 (Classical, stopping doubled pawns), 4.a3 (Saemisch), or 4.f3/4.Nf3.",
+          "az": "Ağlar 4.e3 (Rubinstein), 4.Qc2 (Classical — qoşa piyadalardan qaçır), 4.a3 (Saemisch) və ya 4.f3/4.Nf3 arasında seçim edir."
+        },
+        {
+          "en": "Unlike many openings, Black willingly gives up the bishop pair when doubled c-pawns (c3+c4) can be fixed and blockaded with ...c5, ...Nc6, ...b6, ...Ba6, and ...Na5!",
+          "az": "Bir çox açılışdan fərqli olaraq, Qaralar Ağların c-piyadalarını (c3+c4) qoşalaşdırdıqdan sonra ...c5, ...Nc6, ...b6, ...Ba6 və ...Na5 ilə c4 piyadasını mühasirəyə almaq üçün fil cütlüyünü verməyə hazırdır."
+        },
+        {
+          "en": "Alternatively, in the Rubinstein (4.e3), Black often plays ...d5 and ...c5 to fight directly for central space and the e4-square.",
+          "az": "Alternativ olaraq, Rubinstein variantında (4.e3) Qaralar tez-tez ...d5 və ...c5 oynayaraq birbaşa mərkəz fəzası və e4 xanası uğrunda mübarizə aparır."
+        },
+        {
+          "en": "Never trade ...Bxc3+ without a clear positional reason; wait until White spends a Tempo like a3 or until doubling the pawns creates a permanent target on c4.",
+          "az": "Aydın pozisional səbəb olmadan ...Bxc3+ dəyişməyin; Ağların a3 kimi Tempo xərcləməsini və ya c4-də daimi zəiflik yaratmağı gözləyin."
+        }
+      ],
+      "mainLine": [
+        "d4",
+        "Nf6",
+        "c4",
+        "e6",
+        "Nc3",
+        "Bb4",
+        "e3",
+        "O-O",
+        "Bd3",
+        "d5",
+        "Nf3",
+        "c5",
+        "O-O",
+        "Nc6"
+      ],
+      "youtubeQuery": "Nimzo-Indian Defence opening explained",
+      "challenges": [
+        {
+          "id": "nimzo-c1-bb4",
+          "fen": "rnbqkb1r/pppp1ppp/4pn2/8/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 3",
+          "prompt": {
+            "en": "White played 3.Nc3. Play the signature move of the Nimzo-Indian Defence to control e4!",
+            "az": "Ağlar 3.Nc3 oynadı. e4-ə nəzarət etmək üçün Nimzo-Indian Defence-in əsas gedişini oynayın!"
+          },
+          "solution": [
+            "f8b4"
+          ],
+          "success": {
+            "en": "3...Bb4! The bishop pins c3, taking control of e4 and preparing rapid Castling.",
+            "az": "3...Bb4! Fil c3-ü Pin edir, e4-ü nəzarətdə saxlayır və sürətli Castling-ə hazırlaşır."
+          },
+          "hint": {
+            "en": "Pin the c3-knight to the White king.",
+            "az": "c3 atını Ağ şaha Pin edin."
+          }
+        },
+        {
+          "id": "nimzo-c2-saemisch-c5",
+          "fen": "rnbqk2r/pppp1ppp/4pn2/8/2PP4/P1P5/4PPPP/R1BQKBNR b KQkq - 0 5",
+          "prompt": {
+            "en": "White forced ...Bxc3+ bxc3 in the Saemisch Variation. Fix the doubled c4-pawn and challenge the center!",
+            "az": "Ağlar Saemisch Variation-da ...Bxc3+ bxc3 mübadiləsinə getdi. Qoşa c4 piyadasını sabitləşdirin və mərkəzə zərbə vurun!"
+          },
+          "solution": [
+            "c7c5"
+          ],
+          "success": {
+            "en": "5...c5! This stops White from playing c5 and sets up the classic ...Nc6, ...b6, ...Ba6, ...Na5 blockade against c4.",
+            "az": "5...c5! Ağların c5 sürməsinə mane olur və c4-ə qarşı klassik ...Nc6, ...b6, ...Ba6, ...Na5 mühasirəsini hazırlayır."
+          },
+          "hint": {
+            "en": "Strike with the c-pawn (or play ...b6/...Nc6).",
+            "az": "c-piyadası ilə mərkəzə və c4-ə təzyiq edin."
+          }
+        },
+        {
+          "id": "nimzo-c3-rubinstein-d5",
+          "fen": "rnbq1rk1/pppp1ppp/4pn2/8/1bPP4/2NBP3/PP3PPP/R1BQK1NR b KQ - 2 5",
+          "prompt": {
+            "en": "In the Rubinstein Variation (4.e3, 5.Bd3), fight for central space and stop White's e4 push!",
+            "az": "Rubinstein Variation-da (4.e3, 5.Bd3) mərkəz fəzası uğrunda mübarizə aparın və Ağların e4 gedişini dayandırın!"
+          },
+          "solution": [
+            "d7d5"
+          ],
+          "success": {
+            "en": "5...d5! Black clamps down on e4 and prepares ...c5 next.",
+            "az": "5...d5! Qaralar e4-ə nəzarəti gücləndirir və növbəti gedişdə ...c5-ə hazırlaşır."
+          },
+          "hint": {
+            "en": "Occupy d5 with your d-pawn.",
+            "az": "d-piyadası ilə d5-i tutun."
+          }
+        },
+        {
+          "id": "nimzo-c4-classical-c5",
+          "fen": "rnbq1rk1/pppp1ppp/4pn2/8/2PP4/P1Q5/1P2PPPP/R1B1KBNR b KQ - 0 6",
+          "prompt": {
+            "en": "White played 4.Qc2 and recaptured on c3 with the queen. How does Black develop the c8-bishop to control e4?",
+            "az": "Ağlar 4.Qc2 oynadı və c3-də vəzirlə vurdu. Qaralar e4-ə nəzarət üçün c8 filini necə inkişaf etdirir?"
+          },
+          "solution": [
+            "b7b6"
+          ],
+          "success": {
+            "en": "6...b6! Followed by ...Bb7, Black dominates the long diagonal and prevents e4.",
+            "az": "6...b6! Ardınca ...Bb7 ilə Qaralar uzun diaqonalı ələ keçirir və e4-ü əngəlləyir."
+          },
+          "hint": {
+            "en": "Prepare a queenside Fianchetto.",
+            "az": "Vəzir cinahında Fianchetto hazırlayın."
+          }
+        },
+        {
+          "id": "nimzo-c5-punish-f3",
+          "fen": "rnbqk2r/pppp1ppp/4pn2/8/1bPP4/2N2P2/PP2P1PP/R1BQKBNR b KQkq - 0 4",
+          "prompt": {
+            "en": "White plays the aggressive 4.f3 (Kmoch Variation) to force e4. Counterattack the center before White can play e4!",
+            "az": "Ağlar e4 sürmək üçün aqressiv 4.f3 (Kmoch Variation) oynadı. Ağlar e4 oynamazdan əvvəl mərkəzə əks-hücum edin!"
+          },
+          "solution": [
+            "d7d5"
+          ],
+          "success": {
+            "en": "4...d5! Black immediately challenges White's center and takes advantage of the weakened light squares around White's king.",
+            "az": "4...d5! Qaralar dərhal Ağların mərkəzinə hücum edir və Ağ şahın ətrafındakı zəif ağ xanalardan yararlanır."
+          },
+          "hint": {
+            "en": "Strike at c4 and e4 with ...d5 (or ...c5).",
+            "az": "...d5 ilə mərkəzə zərbə vurun."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-grunfeld-defence",
+      "title": {
+        "en": "Grünfeld Defence",
+        "az": "Grünfeld Defence"
+      },
+      "level": "advanced",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "Black challenges White's center hypermodernly with 3...d5!, willingly allowing White a huge pawn center (c3-d4-e4) in order to attack it with pieces and pawn breaks.",
+          "az": "Qaralar 3...d5! ilə mərkəzə hipermodern zərbə vurur: Ağlara böyük piyada mərkəzi (c3-d4-e4) qurmağa imkan verir ki, sonra onu fiqurlar və piyada zərbələri ilə dağıtsın."
+        },
+        {
+          "en": "In the Exchange Variation (4.cxd5 Nxd5 5.e4 Nxc3 6.bxc3 Bg7), Black immediately undermines d4 with ...c5, ...Nc6, and ...Bg4 (or ...Qa5).",
+          "az": "Exchange Variation-da (4.cxd5 Nxd5 5.e4 Nxc3 6.bxc3 Bg7) Qaralar dərhal ...c5, ...Nc6 və ...Bg4 (və ya ...Qa5) ilə d4 piyadasını hədəfə alır."
+        },
+        {
+          "en": "The g7-bishop is the star piece of the Grünfeld, beaming straight onto d4 and c3, while Black creates a 2-vs-1 queenside pawn majority in many endgames.",
+          "az": "g7 fili Grünfeld Defence-in əsas fiqurudur: birbaşa d4 və c3-ə təzyiq göstərir, bir çox sonluqlarda isə Qaralar vəzir cinahında 2-nin 1-ə piyada çoxluğu qazanır."
+        },
+        {
+          "en": "Against the Russian System (4.Nf3 Bg7 5.Qb3), Black plays 5...dxc4 6.Qxc4 O-O 7.e4 and attacks White's exposed queen and d4-pawn with ...Bg4, ...a6/...b5, or ...Na6/...c5.",
+          "az": "Russian System-ə (4.Nf3 Bg7 5.Qb3) qarşı Qaralar 5...dxc4 6.Qxc4 O-O 7.e4 oynayır və ...Bg4, ...a6/...b5 və ya ...Na6/...c5 ilə hücuma keçir."
+        },
+        {
+          "en": "In the Exchange Variation, do not let White consolidate with d5 safely unless you have active counterplay on the dark squares or against c3.",
+          "az": "Exchange Variation-da c3-ə və ya qara xanalara qarşı aktiv əks-oyununuz olmadan Ağların d5 ilə mərkəzi möhkəmləndirməsinə imkan verməyin."
+        }
+      ],
+      "mainLine": [
+        "d4",
+        "Nf6",
+        "c4",
+        "g6",
+        "Nc3",
+        "d5",
+        "cxd5",
+        "Nxd5",
+        "e4",
+        "Nxc3",
+        "bxc3",
+        "Bg7",
+        "Nf3",
+        "c5"
+      ],
+      "youtubeQuery": "Grunfeld Defence opening explained",
+      "challenges": [
+        {
+          "id": "grunfeld-c1-d5",
+          "fen": "rnbqkb1r/pppppp1p/5np1/8/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 3",
+          "prompt": {
+            "en": "Play the defining counterattack of the Grünfeld Defence!",
+            "az": "Grünfeld Defence-in əsas əks-hücum gedişini oynayın!"
+          },
+          "solution": [
+            "d7d5"
+          ],
+          "success": {
+            "en": "3...d5! Black immediately challenges the center instead of playing ...Bg7 first (which would be a King's Indian).",
+            "az": "3...d5! Qaralar əvvəlcə ...Bg7 oynamaq əvəzinə dərhal mərkəzə hücum edir."
+          },
+          "hint": {
+            "en": "Strike at d4 and c4 with the d-pawn.",
+            "az": "d-piyadası ilə mərkəzə zərbə vurun."
+          }
+        },
+        {
+          "id": "grunfeld-c2-exchange-c5",
+          "fen": "rnbqk2r/ppp1ppbp/6p1/8/3PP3/2P2N2/P4PPP/R1BQKB1R b KQkq - 2 7",
+          "prompt": {
+            "en": "White built the big Exchange Grünfeld center. Attack d4 right away!",
+            "az": "Ağlar Exchange Grünfeld-də böyük mərkəz qurdu. Dərhal d4-ə hücum edin!"
+          },
+          "solution": [
+            "c7c5"
+          ],
+          "success": {
+            "en": "7...c5! Pressure on d4 skyrockets, combining ...cxd4 with ...Bg7 and ...Nc6.",
+            "az": "7...c5! d4 üzərində təzyiq kəskin artır və ...Bg7 ilə ...Nc6 əlavə olunur."
+          },
+          "hint": {
+            "en": "Strike d4 with the c-pawn and open the g7-bishop's diagonal!",
+            "az": "c-piyadası ilə d4-ə vurun və g7 filinin diaqonalını açın!"
+          }
+        },
+        {
+          "id": "grunfeld-c3-bg4-pressure",
+          "fen": "r1bq1rk1/pp2ppbp/2n3p1/2p5/2BPP3/2P1B3/P3NPPP/R2Q1RK1 b - - 5 10",
+          "prompt": {
+            "en": "White placed the knight on e2 and castled. Pin the e2-knight or provoke f3 to create tactical targets!",
+            "az": "Ağlar atı e2-yə qoyub Castling etdi. e2 atını Pin edin və ya f3 gedişini məcbur edib taktiki hədəflər yaradın!"
+          },
+          "solution": [
+            "c8g4"
+          ],
+          "success": {
+            "en": "10...Bg4! If 11.f3, Black plays 11...Na5! gaining Tempo against the c4-bishop before retreating.",
+            "az": "10...Bg4! Əgər 11.f3 oynanılarsa, Qaralar 11...Na5! ilə c4 filinə qarşı Tempo qazanır."
+          },
+          "hint": {
+            "en": "Develop the c8-bishop to g4 (or play ...Na5/...cxd4).",
+            "az": "c8 filini g4-ə çıxarın."
+          }
+        },
+        {
+          "id": "grunfeld-c4-russian-dxc4",
+          "fen": "rnbqk2r/ppp1ppbp/5np1/3p4/2PP4/1QN2N2/PP2PPPP/R1B1KB1R b KQkq - 3 5",
+          "prompt": {
+            "en": "White attacks d5 with 5.Qb3 (Russian System). Resolve the tension on d5 cleanly and Castle!",
+            "az": "Ağlar 5.Qb3 (Russian System) ilə d5-ə hücum edir. d5-dəki gərginliyi təmiz həll edin və Castling edin!"
+          },
+          "solution": [
+            "d5c4",
+            "b3c4",
+            "e8g8"
+          ],
+          "success": {
+            "en": "5...dxc4 6.Qxc4 O-O! Black prepares ...Bg4 or ...a6/...b5 or ...Na6/...c5 against the exposed queen.",
+            "az": "5...dxc4 6.Qxc4 O-O! Qaralar açılmış vəzirə qarşı ...Bg4, ...a6/...b5 və ya ...Na6/...c5 planlarını hazırlayır."
+          },
+          "hint": {
+            "en": "Take on c4 first, then Castle kingside.",
+            "az": "Əvvəlcə c4-ü vurun, sonra şah cinahına Castling edin."
+          }
+        },
+        {
+          "id": "grunfeld-c5-punish-qa4",
+          "fen": "r2q1rk1/pp2ppbp/2n3p1/2p5/2BPP1b1/2P1BP2/P3N1PP/R2Q1RK1 b - - 0 11",
+          "prompt": {
+            "en": "White played f3 hitting your g4-bishop! Do not retreat passively—use a classic Grünfeld counterattack!",
+            "az": "Ağlar f3 ilə g4 filinizə hücum etdi! Passiv çəkilməyin — klassik Grünfeld əks-hücumunu oynayın!"
+          },
+          "solution": [
+            "c6a5"
+          ],
+          "success": {
+            "en": "11...Na5! This intermediate counterattack hits c4 with Tempo before the g4-bishop moves.",
+            "az": "11...Na5! Bu aralıq əks-hücum g4 fili çəkilməzdən əvvəl c4-ə Tempo ilə zərbə vurur."
+          },
+          "hint": {
+            "en": "Attack White's c4-bishop with your knight!",
+            "az": "Atınızla Ağların c4 filinə hücum edin!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-dutch-defence",
+      "title": {
+        "en": "Dutch Defence",
+        "az": "Dutch Defence"
+      },
+      "level": "intermediate",
+      "category": "opening",
+      "side": "b",
+      "ideas": [
+        {
+          "en": "Black answers 1.d4 aggressively with 1...f5, immediately claiming control over the e4-square and steering the game into asymmetrical battles.",
+          "az": "Qaralar 1.d4-ə aqressiv 1...f5 ilə cavab verir, dərhal e4 xanasını nəzarətə götürür və oyunu asimmetrik mübarizəyə çevirir."
+        },
+        {
+          "en": "Black has three major systems: the Classical (...e6, ...Be7, ...O-O, ...d6, ...Qe8-h5), the Leningrad (...g6, ...Bg7, ...d6, ...e5), and the Stonewall (...d5, ...c6, ...e6, ...Bd6, ...Ne4).",
+          "az": "Qaraların üç əsas sistemi var: Classical (...e6, ...Be7, ...O-O, ...d6, ...Qe8-h5), Leningrad (...g6, ...Bg7, ...d6, ...e5) və Stonewall (...d5, ...c6, ...e6, ...Bd6, ...Ne4)."
+        },
+        {
+          "en": "White usually fianchettoes with g3 and Bg2 to pressure Black's weakened light squares and prepare c4, Nc3, and e4.",
+          "az": "Ağlar adətən g3 və Bg2 ilə Fianchetto edərək Qaraların zəifləmiş ağ xanalarına təzyiq göstərir və c4, Nc3, e4 gedişlərinə hazırlaşır."
+        },
+        {
+          "en": "In the Classical Dutch, ...Qe8-h5 brings the queen to the kingside for an attack; in the Leningrad, Black prepares the central ...e5 break.",
+          "az": "Classical Dutch-da ...Qe8-h5 vəziri şah cinahı hücumuna aparır; Leningrad-da isə Qaralar mərkəzdə ...e5 zərbəsini hazırlayır."
+        },
+        {
+          "en": "Avoid weakening the e8-h5 diagonal carelessly: against 2.Bg5 or 2.Nc3, keep d6/e6/g6 well coordinated and watch out for Qh5+ tricks.",
+          "az": "e8-h5 diaqonalını diqqətsiz zəiflətməyin: 2.Bg5 və ya 2.Nc3 qarşısında d6/e6/g6 xanalarını koordinasiyalı saxlayın və Qh5+ taktikalarından qorunun."
+        }
+      ],
+      "mainLine": [
+        "d4",
+        "f5",
+        "g3",
+        "Nf6",
+        "Bg2",
+        "e6",
+        "Nf3",
+        "Be7",
+        "O-O",
+        "O-O",
+        "c4",
+        "d6",
+        "Nc3",
+        "Qe8"
+      ],
+      "youtubeQuery": "Dutch Defence opening explained",
+      "challenges": [
+        {
+          "id": "dutch-c1-classical-qe8",
+          "fen": "rnbq1rk1/ppp1b1pp/3ppn2/5p2/2PP4/2N2NP1/PP2PPBP/R1BQ1RK1 b - - 1 7",
+          "prompt": {
+            "en": "Play the hallmark Classical Dutch maneuver to transfer your queen toward the kingside attack!",
+            "az": "Vəzirinizi şah cinahı hücumuna keçirmək üçün Classical Dutch-ın əsas manevrini oynayın!"
+          },
+          "solution": [
+            "d8e8"
+          ],
+          "success": {
+            "en": "7...Qe8! From e8 the queen eyes h5 and g6 and helps support a future ...e5 break.",
+            "az": "7...Qe8! e8-dən vəzir h5 və g6 xanalarını nişan alır və gələcək ...e5 irəliləyişini dəstəkləyir."
+          },
+          "hint": {
+            "en": "Move the queen to e8 (heading to h5 or g6).",
+            "az": "Vəziri e8-ə aparın (h5 və ya g6-ya yönəlmək üçün)."
+          }
+        },
+        {
+          "id": "dutch-c2-leningrad-e5",
+          "fen": "r1b1qrk1/ppp1p1bp/n2p1np1/3P1p2/2P5/2N2NP1/PP2PPBP/1RBQ1RK1 b - - 2 9",
+          "prompt": {
+            "en": "In the Leningrad Dutch, White pushed d5 to stop ...e5 for now. Continue smooth development to prepare ...c6/...Nc5 or ...e5!",
+            "az": "Leningrad Dutch-da Ağlar ...e5-i ləngitmək üçün d5 sürdü. ...c6/...Nc5 və ya ...e5 gedişlərini hazırlayaraq inkişafı davam etdirin!"
+          },
+          "solution": [
+            "c8d7"
+          ],
+          "success": {
+            "en": "9...Bd7 develops cleanly, prepares ...c6 or ...Nc5, and connects Black's rooks.",
+            "az": "9...Bd7 təmiz inkişaf edir, ...c6 və ya ...Nc5 gedişlərini hazırlayır və topları birləşdirir."
+          },
+          "hint": {
+            "en": "Develop the c8-bishop to d7 (connecting rooks and eyeing a4/b5).",
+            "az": "c8 filini d7-yə çıxarın."
+          }
+        },
+        {
+          "id": "dutch-c3-stonewall-ne4",
+          "fen": "rnbq1rk1/pp4pp/2pbpn2/3p1p2/2PP4/BP3NP1/P3PPBP/RN1Q1RK1 b - - 2 8",
+          "prompt": {
+            "en": "In the Stonewall Dutch, White offers to trade your good dark-squared bishop with Ba3! Accept and target the a3-knight!",
+            "az": "Stonewall Dutch-da Ağlar Ba3 ilə qara xanalı filinizi dəyişməyi təklif edir! Qəbul edin və a3 atına hücum edin!"
+          },
+          "solution": [
+            "d6a3",
+            "b1a3",
+            "d8e7"
+          ],
+          "success": {
+            "en": "8...Bxa3 9.Nxa3 Qe7! Black gains Tempo on the a3-knight and prepares ...Ne4 and ...Nd7.",
+            "az": "8...Bxa3 9.Nxa3 Qe7! Qaralar a3 atına qarşı Tempo qazanır və ...Ne4 ilə ...Nd7 gedişlərinə hazırlaşır."
+          },
+          "hint": {
+            "en": "Trade on a3, then attack the knight and prepare ...Nbd7/...Ne4.",
+            "az": "a3-də dəyişin, sonra vəzirlə ata hücum edin."
+          }
+        },
+        {
+          "id": "dutch-c4-punish-bg5",
+          "fen": "rnbqkbnr/ppppp1pp/8/5pB1/3P4/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+          "prompt": {
+            "en": "White tries 2.Bg5 to disrupt your kingside! Avoid falling into a weak ...e6 Pin and prepare ...Bg7!",
+            "az": "Ağlar şah cinahınızı pozmaq üçün 2.Bg5 oynadı! ...e6 Pin-inə düşməyin və ...Bg7-yə hazırlaşın!"
+          },
+          "solution": [
+            "g7g6"
+          ],
+          "success": {
+            "en": "2...g6 (or 2...h6) stops White from easily pinning f6 against e7/d8 and sets up ...Bg7.",
+            "az": "2...g6 Ağların f6-nı rahat Pin etməsinə mane olur və ...Bg7 quruluşunu hazırlayır."
+          },
+          "hint": {
+            "en": "Play a Leningrad move to keep your bishop flexible and watch h6.",
+            "az": "Fianchetto hazırlayan gedişi oynayın."
+          }
+        },
+        {
+          "id": "dutch-c5-leningrad-g6",
+          "fen": "rnbqkb1r/ppppp1pp/5n2/5p2/3P4/6P1/PPP1PPBP/RNBQK1NR b KQkq - 2 3",
+          "prompt": {
+            "en": "Enter the dynamic Leningrad Dutch setup!",
+            "az": "Dinamik Leningrad Dutch quruluşuna keçin!"
+          },
+          "solution": [
+            "g7g6"
+          ],
+          "success": {
+            "en": "3...g6 prepares ...Bg7, ...O-O, ...d6, and the central counterstrike ...e5.",
+            "az": "3...g6 gedişi ...Bg7, ...O-O, ...d6 və mərkəzdə ...e5 zərbəsini hazırlayır."
+          },
+          "hint": {
+            "en": "Prepare to fianchetto the dark-squared bishop to g7.",
+            "az": "Qara xanalı fili g7-yə Fianchetto etməyə hazırlaşın."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-english-opening",
+      "title": {
+        "en": "English Opening",
+        "az": "English Opening"
+      },
+      "level": "intermediate",
+      "category": "opening",
+      "side": "w",
+      "ideas": [
+        {
+          "en": "White starts with 1.c4 to control the d5-square asymmetrically from the flank while keeping d2-d4 flexible and avoiding heavily forcing 1.e4/1.d4 lines.",
+          "az": "Ağlar 1.c4 ilə cinahdan d5 xanasına asimmetrik nəzarət qurur, d2-d4 gedişini elastik saxlayır və məcburi 1.e4/1.d4 xətlərindən yayınır."
+        },
+        {
+          "en": "Against 1...e5, White essentially plays a Reversed Sicilian with an extra Tempo! Common setups are the Fianchetto (g3, Bg2) or the Botvinnik System (g3, Bg2, e4, Nge2, d3).",
+          "az": "1...e5 qarşısında Ağlar əslində bir Tempo artıq Reversed Sicilian oynayır! Əsas sistemlər Fianchetto (g3, Bg2) və ya Botvinnik System-dir (g3, Bg2, e4, Nge2, d3)."
+        },
+        {
+          "en": "Against 1...c5 (Symmetrical English) or 1...Nf6, White often plays Nc3, g3, Bg2, and aims for queenside expansion with a3, Rb1, and b4.",
+          "az": "1...c5 (Symmetrical English) və ya 1...Nf6 qarşısında Ağlar tez-tez Nc3, g3, Bg2 oynayır və a3, Rb1, b4 ilə vəzir cinahında genişlənməyə çalışır."
+        },
+        {
+          "en": "In the Reversed Dragon (1.c4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.g3 d5 5.cxd5 Nxd5 6.Bg2), White aims to open the h1-a8 diagonal, pressure d5/c6, and break with d4 or b4.",
+          "az": "Reversed Dragon-da (1.c4 e5 2.Nc3 Nf6 3.Nf3 Nc6 4.g3 d5 5.cxd5 Nxd5 6.Bg2) Ağlar h1-a8 diaqonalını açır, d5/c6-ya təzyiq göstərir və d4 və ya b4 ilə yarır."
+        },
+        {
+          "en": "Do not neglect central control: if Black plays ...Bb4 in the Reversed Sicilian, White frequently plays 3.Nd5! or a3 to gain the bishop pair or central outpost.",
+          "az": "Mərkəz nəzarətini unutmayın: Qaralar Reversed Sicilian-da ...Bb4 oynadıqda Ağlar tez-tez 3.Nd5! və ya a3 ilə fil cütlüyü və ya mərkəzi dayaq nöqtəsi alır."
+        }
+      ],
+      "mainLine": [
+        "c4",
+        "e5",
+        "Nc3",
+        "Nf6",
+        "Nf3",
+        "Nc6",
+        "g3",
+        "d5",
+        "cxd5",
+        "Nxd5",
+        "Bg2",
+        "Nb6",
+        "O-O",
+        "Be7"
+      ],
+      "youtubeQuery": "English Opening explained",
+      "challenges": [
+        {
+          "id": "english-c1-reversed-cxd5",
+          "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2P5/2N2NP1/PP1PPP1P/R1BQKB1R w KQkq - 0 5",
+          "prompt": {
+            "en": "Black opened the center with 4...d5 in the Four Knights English. Trade flank for center pawn and unleash the g2-bishop!",
+            "az": "Qaralar Four Knights English-də 4...d5 ilə mərkəzi açdı. Cinah piyadasını mərkəz piyadasına dəyişin və g2 filini işə salın!"
+          },
+          "solution": [
+            "c4d5",
+            "f6d5",
+            "f1g2"
+          ],
+          "success": {
+            "en": "5.cxd5 Nxd5 6.Bg2! The g2-bishop immediately eyes the d5-knight and c6.",
+            "az": "5.cxd5 Nxd5 6.Bg2! g2 fili dərhal d5 atını və c6-nı hədəfə alır."
+          },
+          "hint": {
+            "en": "Capture on d5 and complete your Fianchetto.",
+            "az": "d5-i vurun və Fianchetto-nu tamamlayın."
+          }
+        },
+        {
+          "id": "english-c2-punish-bb4",
+          "fen": "rnbqk1nr/pppp1ppp/8/4p3/1bP5/2N5/PP1PPPPP/R1BQKBNR w KQkq - 2 3",
+          "prompt": {
+            "en": "Black pinned the knight with 2...Bb4 (Rossolimo in reverse). Jump into the center with Tempo!",
+            "az": "Qaralar 2...Bb4 (tərs Rossolimo) ilə atı Pin etdi. Tempo ilə mərkəzə sıçrayın!"
+          },
+          "solution": [
+            "c3d5"
+          ],
+          "success": {
+            "en": "3.Nd5! White attacks the b4-bishop and gains the bishop pair or forces Black to retreat.",
+            "az": "3.Nd5! Ağlar b4 filinə hücum edir və fil cütlüyünü qazanır, ya da Qaraları geri çəkilməyə məcbur edir."
+          },
+          "hint": {
+            "en": "Leap the knight to d5 attacking the b4-bishop.",
+            "az": "b4 filinə hücum edərək atla d5-ə sıçrayın."
+          }
+        },
+        {
+          "id": "english-c3-botvinnik-e4",
+          "fen": "r1bqk1nr/pppp1pbp/2n3p1/4p3/2P5/2N3P1/PP1PPPBP/R1BQK1NR w KQkq - 2 5",
+          "prompt": {
+            "en": "Set up the famous Botvinnik System! Clamp down on d5 and prepare Nge2, d3, and f4.",
+            "az": "Məşhur Botvinnik System-i qurun! d5-i nəzarətə götürün və Nge2, d3, f4 planına hazırlaşın."
+          },
+          "solution": [
+            "e2e4"
+          ],
+          "success": {
+            "en": "5.e4! The c4+e4 duo locks down d5, while Nge2 avoids blocking the f-pawn so White can play f4 later.",
+            "az": "5.e4! c4+e4 cütlüyü d5-i bağlayır, Nge2 isə f-piyadasının yolunu açaraq gələcəkdə f4 oynamağa imkan verir."
+          },
+          "hint": {
+            "en": "Establish a light-square clamp with the e-pawn.",
+            "az": "e-piyadası ilə ağ xanalı məngənə qurun."
+          }
+        },
+        {
+          "id": "english-c4-queenside-b4",
+          "fen": "r1bq1rk1/ppp1bppp/1nn5/4p3/8/P1N2NP1/1P1PPPBP/R1BQ1RK1 w - - 1 9",
+          "prompt": {
+            "en": "White prepared queenside expansion with a3. Launch the minority attack with Tempo!",
+            "az": "Ağlar a3 ilə vəzir cinahında genişlənməyə hazırlaşdı. Tempo ilə hücumu başladın!"
+          },
+          "solution": [
+            "b2b4"
+          ],
+          "success": {
+            "en": "9.b4! White threatens b5 to kick the c6-knight and weaken e5.",
+            "az": "9.b4! Ağlar c6 atını qovmaq və e5-i zəiflətmək üçün b5 təhdidi yaradır."
+          },
+          "hint": {
+            "en": "Push the b-pawn two squares.",
+            "az": "b-piyadasını iki xana irəli sürün."
+          }
+        },
+        {
+          "id": "english-c5-symmetrical-d4",
+          "fen": "r1bqkb1r/pp1ppppp/2n2n2/2p5/2P5/2N2N2/PP1PPPPP/R1BQKB1R w KQkq - 4 4",
+          "prompt": {
+            "en": "In the Symmetrical English, Black copied White's knights. Break symmetry and open the center!",
+            "az": "Symmetrical English-də Qaralar at inkişafını təkrarladı. Simmetriyanı pozun və mərkəzi açın!"
+          },
+          "solution": [
+            "d2d4"
+          ],
+          "success": {
+            "en": "4.d4! After 4...cxd4 5.Nxd4, White gets a Maroczy-style space advantage.",
+            "az": "4.d4! 4...cxd4 5.Nxd4 sonrası Ağlar Maroczy tipli fəza üstünlüyü alır."
+          },
+          "hint": {
+            "en": "Advance d4 to gain central space.",
+            "az": "Mərkəz fəzası qazanmaq üçün d4 irəli sürün."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-reti-opening",
+      "title": {
+        "en": "Réti Opening",
+        "az": "Réti Opening"
+      },
+      "level": "intermediate",
+      "category": "opening",
+      "side": "w",
+      "ideas": [
+        {
+          "en": "White starts with 1.Nf3 and 2.c4 against 1...d5, hypermodernly attacking Black's center from the flank instead of occupying d4 right away.",
+          "az": "Ağlar 1.Nf3 və 1...d5 qarşısında 2.c4 oynayaraq mərkəzi dərhal d4 ilə tutmaq əvəzinə cinahdan hipermodern hücum edir."
+        },
+        {
+          "en": "Black can push 2...d4 (gaining space, which White attacks with b4, e3, and Bb2), defend with 2...c6 or 2...e6 (often transposing to Catalan/QGD structures), or capture 2...dxc4.",
+          "az": "Qaralar 2...d4 (fəza qazanır, Ağlar isə b4, e3 və Bb2 ilə ona hücum edir), 2...c6 və ya 2...e6 (tez-tez Catalan/QGD-yə keçir), yaxud 2...dxc4 seçə bilər."
+        },
+        {
+          "en": "White frequently uses a double Fianchetto (g3+Bg2 and b3+Bb2) to exert tremendous diagonal pressure on the central dark and light squares.",
+          "az": "Ağlar mərkəzin qara və ağ xanalarına güclü diaqonal təzyiq göstərmək üçün tez-tez qoşa Fianchetto (g3+Bg2 və b3+Bb2) qurur."
+        },
+        {
+          "en": "When Black advances 2...d4, White plays 3.b4! or 3.e3 and 4.exd4, undermining the advanced pawn and turning it into an overextended target.",
+          "az": "Qaralar 2...d4 sürdükdə Ağlar 3.b4! və ya 3.e3 və 4.exd4 oynayaraq irəli çıxmış piyadanı zəif hədəfə çevirir."
+        },
+        {
+          "en": "Against 2...dxc4, avoid careless traps: White plays 3.e3 (or 3.Na3) to win the pawn back smoothly with Bxc4.",
+          "az": "2...dxc4 qarşısında diqqətli olun: Ağlar 3.e3 (və ya 3.Na3) oynayaraq Bxc4 ilə piyadanı rahat geri alır."
+        }
+      ],
+      "mainLine": [
+        "Nf3",
+        "d5",
+        "c4",
+        "d4",
+        "b4",
+        "c5",
+        "e3",
+        "Nc6",
+        "b5",
+        "Nb8",
+        "Bb2"
+      ],
+      "youtubeQuery": "Reti Opening explained",
+      "challenges": [
+        {
+          "id": "reti-c1-c4-gambit",
+          "fen": "rnbqkbnr/ppp1pppp/8/3p4/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2",
+          "prompt": {
+            "en": "Play the signature second move of the Réti Opening to challenge d5 from the flank!",
+            "az": "Cinahdan d5-ə təzyiq etmək üçün Réti Opening-in əsas ikinci gedişini oynayın!"
+          },
+          "solution": [
+            "c2c4"
+          ],
+          "success": {
+            "en": "2.c4! White puts immediate pressure on d5 without committing the d-pawn.",
+            "az": "2.c4! Ağlar d-piyadasını tərpətmədən d5-ə dərhal təzyiq göstərir."
+          },
+          "hint": {
+            "en": "Attack d5 with the c-pawn.",
+            "az": "c-piyadası ilə d5-ə hücum edin."
+          }
+        },
+        {
+          "id": "reti-c2-d4-b4",
+          "fen": "rnbqkbnr/ppp1pppp/8/8/2Pp4/5N2/PP1PPPPP/RNBQKB1R w KQkq - 0 3",
+          "prompt": {
+            "en": "Black pushed 2...d4 to gain central space. Launch the classic Réti queenside wing attack!",
+            "az": "Qaralar mərkəz fəzası üçün 2...d4 sürdü. Klassik Réti vəzir cinahı hücumunu başladın!"
+          },
+          "solution": [
+            "b2b4"
+          ],
+          "success": {
+            "en": "3.b4! White prepares Bb2 to pressure d4 and e5 while gaining queenside space.",
+            "az": "3.b4! Ağlar vəzir cinahında fəza qazanır və d4 ilə e5-ə təzyiq üçün Bb2 hazırlayır."
+          },
+          "hint": {
+            "en": "Stop ...c5 and grab queenside space with the b-pawn (or play 3.e3).",
+            "az": "b-piyadası ilə vəzir cinahında fəza qazanın və ...c5-ə mane olun."
+          }
+        },
+        {
+          "id": "reti-c3-dxc4-e3",
+          "fen": "rnbqkbnr/ppp1pppp/8/8/2p5/5N2/PP1PPPPP/RNBQKB1R w KQkq - 0 3",
+          "prompt": {
+            "en": "Black captured on c4 (2...dxc4). Prepare to win the pawn back immediately with development!",
+            "az": "Qaralar c4-ü vurdu (2...dxc4). İnkişafla piyadanı dərhal geri almağa hazırlaşın!"
+          },
+          "solution": [
+            "e2e3"
+          ],
+          "success": {
+            "en": "3.e3! White threatens Bxc4 cleanly, and 3...b5? fails to 4.a4 c6 5.axb5 cxb5?? 6.Nd4/Qf3.",
+            "az": "3.e3! Ağlar Bxc4 gedişini hazırlayır və 3...b5? cəhdi 4.a4 ilə dağılır."
+          },
+          "hint": {
+            "en": "Open the f1-bishop toward c4.",
+            "az": "f1 filinin c4-ə yolunu açın."
+          }
+        },
+        {
+          "id": "reti-c4-slav-g3",
+          "fen": "rnbqkbnr/pp2pppp/2p5/3p4/2P5/5N2/PP1PPPPP/RNBQKB1R w KQkq - 0 3",
+          "prompt": {
+            "en": "Black defended d5 solidly with 2...c6. Prepare a kingside Fianchetto to pressure the dark squares!",
+            "az": "Qaralar d5-i 2...c6 ilə möhkəm qorudu. Qara xanalara təzyiq üçün şah cinahında Fianchetto hazırlayın!"
+          },
+          "solution": [
+            "g2g3"
+          ],
+          "success": {
+            "en": "3.g3! The Bg2 bishop will slice across the h1-a8 diagonal toward d5 and b7.",
+            "az": "3.g3! Bg2 fili h1-a8 diaqonalı boyunca d5 və b7 xanalarına təzyiq edəcək."
+          },
+          "hint": {
+            "en": "Push g3 (or b3) to fianchetto your bishop.",
+            "az": "Filinizi Fianchetto etmək üçün g3 oynayın."
+          }
+        },
+        {
+          "id": "reti-c5-bb2-setup",
+          "fen": "rnbq1rk1/pp2bppp/4pn2/2pp4/2P5/1P3NP1/P2PPPBP/RNBQ1RK1 w - - 0 7",
+          "prompt": {
+            "en": "Complete White's famous double Fianchetto in the Réti Opening!",
+            "az": "Réti Opening-də Ağların məşhur qoşa Fianchetto quruluşunu tamamlayın!"
+          },
+          "solution": [
+            "c1b2"
+          ],
+          "success": {
+            "en": "7.Bb2! Both White bishops now rake the central diagonals, controlling e5 and d4.",
+            "az": "7.Bb2! İndi Ağların hər iki fili mərkəz diaqonallarını kəsərək e5 və d4 xanalarına nəzarət edir."
+          },
+          "hint": {
+            "en": "Place the dark-squared bishop on the a1-h8 diagonal.",
+            "az": "Qara xanalı fili a1-h8 diaqonalına yerləşdirin."
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening-catalan",
+      "title": {
+        "en": "Catalan",
+        "az": "Catalan"
+      },
+      "level": "advanced",
+      "category": "opening",
+      "side": "w",
+      "ideas": [
+        {
+          "en": "The Catalan combines the Queen's Gambit (d4+c4) with a kingside Fianchetto (g3+Bg2), creating ferocious long-term pressure down the h1-a8 diagonal.",
+          "az": "Catalan, Queen's Gambit (d4+c4) ilə şah cinahı Fianchetto-sunu (g3+Bg2) birləşdirir və h1-a8 diaqonalı boyunca güclü uzunmüddətli təzyiq yaradır."
+        },
+        {
+          "en": "In the Open Catalan (6...dxc4), Black grabs the c4-pawn and tries to disrupt White with ...a6 and ...b5; White happily sacrifices the pawn temporarily for rapid development and a dominating g2-bishop.",
+          "az": "Open Catalan-da (6...dxc4) Qaralar c4 piyadasını vurub ...a6 və ...b5 ilə oyun qurmağa çalışır; Ağlar isə sürətli inkişaf və hakim g2 fili naminə piyadanı müvəqqəti qurban verir."
+        },
+        {
+          "en": "White's main ways to recover c4 or keep the initiative are 7.Qc2 (preparing Qxc4 or Ne5), 7.Ne5, and 7.Qa4+.",
+          "az": "Ağların c4-ü geri almaq və ya təşəbbüsü saxlamaq üçün əsas yolları 7.Qc2 (Qxc4 və ya Ne5 hazırlayır), 7.Ne5 və 7.Qa4+-dır."
+        },
+        {
+          "en": "In the Closed Catalan (6...c6 or 6...Nbd7), Black keeps the center solid; White develops with Qc2, Nbd2, Rd1, and waits to push e4 when the center opens favorably.",
+          "az": "Closed Catalan-da (6...c6 və ya 6...Nbd7) Qaralar mərkəzi möhkəm saxlayır; Ağlar Qc2, Nbd2, Rd1 oynayır və əlverişli anda e4 irəliləyişinə hazırlaşır."
+        },
+        {
+          "en": "Watch the a1-h8 diagonal: Black must never let White open it with Ne5 or cxd5 without defending b7 and c6!",
+          "az": "a1-h8 diaqonalına diqqət edin: Qaralar b7 və c6-nı qorumadan Ne5 və ya cxd5 ilə bu diaqonalın açılmasına imkan verməməlidir!"
+        }
+      ],
+      "mainLine": [
+        "d4",
+        "Nf6",
+        "c4",
+        "e6",
+        "g3",
+        "d5",
+        "Bg2",
+        "Be7",
+        "Nf3",
+        "O-O",
+        "O-O",
+        "dxc4",
+        "Qc2",
+        "a6",
+        "Qxc4",
+        "b5",
+        "Qc2",
+        "Bb7"
+      ],
+      "youtubeQuery": "Catalan opening explained",
+      "challenges": [
+        {
+          "id": "catalan-c1-g3",
+          "fen": "rnbqkb1r/pppp1ppp/4pn2/8/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+          "prompt": {
+            "en": "Steer the game into the Catalan Opening by preparing the kingside Fianchetto.",
+            "az": "Şah cinahında Fianchetto hazırlayaraq oyunu Catalan Opening-ə yönləndirin."
+          },
+          "solution": [
+            "g2g3"
+          ],
+          "success": {
+            "en": "3.g3! White prepares Bg2 to exert relentless pressure on Black's queenside.",
+            "az": "3.g3! Ağlar Qaraların vəzir cinahına fasiləsiz təzyiq göstərmək üçün Bg2 hazırlayır."
+          },
+          "hint": {
+            "en": "Push the g-pawn one square.",
+            "az": "g-piyadasını bir xana irəli sürün."
+          }
+        },
+        {
+          "id": "catalan-c2-open-qc2",
+          "fen": "rnbq1rk1/ppp1bppp/4pn2/8/2pP4/5NP1/PP2PPBP/RNBQ1RK1 w - - 0 7",
+          "prompt": {
+            "en": "Black took the c4-pawn (Open Catalan). Play the main move to recover c4 and control e4!",
+            "az": "Qaralar c4 piyadasını vurdu (Open Catalan). c4-ü geri almaq və e4-ə nəzarət etmək üçün əsas gedişi oynayın!"
+          },
+          "solution": [
+            "d1c2"
+          ],
+          "success": {
+            "en": "7.Qc2! White prevents ...Qd5/...Nc6 tricks, aims at c4, and prepares e4 or Rd1.",
+            "az": "7.Qc2! Ağlar ...Qd5/...Nc6 gedişlərinə mane olur, c4-ü nişan alır və e4 və ya Rd1 hazırlayır."
+          },
+          "hint": {
+            "en": "Move the queen to c2 (or play Ne5/Qa4+).",
+            "az": "Vəziri c2-yə çıxarın."
+          }
+        },
+        {
+          "id": "catalan-c3-b5-qc2",
+          "fen": "rnbq1rk1/2p1bppp/p3pn2/1p6/2QP4/5NP1/PP2PPBP/RNB2RK1 w - - 0 9",
+          "prompt": {
+            "en": "Black attacked your queen with ...b5. Retreat to keep eyeing the c-file and prepare e4/Bg5!",
+            "az": "Qaralar ...b5 ilə vəzirinizə hücum etdi. c-xəttini nəzarətdə saxlayaraq geri çəkilin!"
+          },
+          "solution": [
+            "c4c2"
+          ],
+          "success": {
+            "en": "9.Qc2! White leaves c5 weak and prepares Bf4, Rd1, or a4 to attack Black's queenside pawns.",
+            "az": "9.Qc2! Ağlar c5-i zəif buraxır və Qaraların vəzir cinahı piyadalarına hücum üçün Bf4, Rd1 və ya a4 hazırlayır."
+          },
+          "hint": {
+            "en": "Go back to c2.",
+            "az": "c2 xanasına qayıdın."
+          }
+        },
+        {
+          "id": "catalan-c4-punish-b5-a4",
+          "fen": "rnbq1rk1/p1p1bppp/4pn2/1p6/2pP4/5NP1/PPQ1PPBP/RNB2RK1 w - - 0 8",
+          "prompt": {
+            "en": "Black played 7...b5?! immediately without ...a6 first! Exploit the pin on the long diagonal!",
+            "az": "Qaralar əvvəlcə ...a6 oynamadan dərhal 7...b5?! sürdü! Uzun diaqonaldakı Pin-dən istifadə edin!"
+          },
+          "solution": [
+            "a2a4"
+          ],
+          "success": {
+            "en": "8.a4! Because the a8-rook is undefended along the h1-a8 diagonal, Black is forced into awkward concessions.",
+            "az": "8.a4! h1-a8 diaqonalı boyunca a8 topu müdafiəsiz olduğu üçün Qaralar çətin güzəştlərə məcbur qalır."
+          },
+          "hint": {
+            "en": "Attack b5 with the a-pawn—Black cannot play ...a6 without losing the a8-rook!",
+            "az": "a-piyadası ilə b5-ə hücum edin!"
+          }
+        },
+        {
+          "id": "catalan-c5-closed-e4",
+          "fen": "r1bq1rk1/p2nbppp/1pp1pn2/3p4/2PP4/5NP1/PPQNPPBP/R1B2RK1 w - - 0 9",
+          "prompt": {
+            "en": "In this Closed Catalan, Black played ...c6, ...Nbd7, ...b6. All your pieces are ready—execute the big central break!",
+            "az": "Bu Closed Catalan mövqeyində Qaralar ...c6, ...Nbd7, ...b6 oynadı. Bütün fiqurlarınız hazırdır — böyük mərkəz irəliləyişini icra edin!"
+          },
+          "solution": [
+            "e2e4"
+          ],
+          "success": {
+            "en": "9.e4! Supported by Qc2 and Nbd2, e4 seizes central space and opens lines for White's pieces.",
+            "az": "9.e4! Qc2 və Nbd2 dəstəyi ilə e4 mərkəz fəzasını tutur və Ağların fiqurları üçün xətləri açır."
+          },
+          "hint": {
+            "en": "Advance the e-pawn two squares.",
+            "az": "e-piyadasını iki xana irəli sürün."
+          }
+        }
+      ]
+    }
+  ]
+}

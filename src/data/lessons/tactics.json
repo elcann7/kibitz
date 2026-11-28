@@ -1,0 +1,1246 @@
+{
+  "lessons": [
+    {
+      "id": "tactics-fork",
+      "title": {
+        "en": "Fork",
+        "az": "Fork"
+      },
+      "level": "beginner",
+      "category": "tactics",
+      "ideas": [
+        {
+          "en": "A Fork is a single move that attacks two or more enemy targets at once—such as a king and a queen, or two undefended pieces. Because your opponent can only rescue one target per move, you win material.",
+          "az": "Fork bir gedişlə rəqibin iki və ya daha çox hədəfinə — məsələn, şah və vəzirə, yaxud iki qorumasız fiqura eyni anda hücum etməkdir. Rəqib bir gedişdə yalnız bir fiquru xilas edə bildiyi üçün siz material qazanırsınız."
+        },
+        {
+          "en": "Knights are the deadliest Fork pieces because they jump over defenders and cannot be blocked. Look especially for Royal Forks (king + queen) and Family Forks (king + queen + rook).",
+          "az": "Atlar ən təhlükəli Fork fiqurlarıdır, çünki müdafiəçilərin üstündən tullanır və qarşısını kəsmək olmur. Xüsusilə Royal Fork (şah + vəzir) və Family Fork (şah + vəzir + top) imkanlarını axtarın."
+        },
+        {
+          "en": "Queens, bishops, rooks, and even pawns can also deliver Forks. A Fork that includes Check is extra strong because the opponent has no time for a counterattack.",
+          "az": "Vəzir, fil, top və hətta piyadalar da Fork yarada bilər. Tərkibində Check olan Fork xüsusilə güclüdür, çünki rəqibin əks-hücuma vaxtı qalmır."
+        },
+        {
+          "en": "Habit to build: whenever enemy pieces sit on the same color (knight/bishop forks) or along an open rank, file, or diagonal (queen/rook forks), check for double attacks!",
+          "az": "Qazanılmalı vərdiş: rəqib fiqurları eyni rəngli xanalarda və ya açıq xətt/diaqonal üzərində yerləşəndə dərhal qoşa hücum imkanlarını yoxlayın."
+        }
+      ],
+      "challenges": [
+        {
+          "id": "fork-1-royal-knight",
+          "fen": "4k3/ppp2p1p/n7/3q4/4N3/8/PP3PPP/2Q3K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Win the Black queen with a Royal Fork!",
+            "az": "Ağların gedişidir. Royal Fork ilə Qara vəziri udun!"
+          },
+          "solution": [
+            "e4f6",
+            "e8f8",
+            "f6d5"
+          ],
+          "success": {
+            "en": "Nf6+! A classic Royal Fork hitting the king on e8 and the queen on d5.",
+            "az": "Nf6+! e8-dəki şahı və d5-dəki vəziri eyni anda vuran klassik Royal Fork."
+          },
+          "hint": {
+            "en": "Jump the e4-knight to a square that gives Check and attacks d5.",
+            "az": "e4 atını həm Check verən, həm də d5-ə hücum edən xanaya sıçradın."
+          }
+        },
+        {
+          "id": "fork-2-family",
+          "fen": "r3k3/1p3p1p/p3N3/1q6/8/8/PP3PPP/2Q3K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Find a Family Fork attacking the king, queen, and rook at once!",
+            "az": "Ağların gedişidir. Şah, vəzir və topa eyni anda hücum edən Family Fork tapın!"
+          },
+          "solution": [
+            "e6c7",
+            "e8f8",
+            "c7b5"
+          ],
+          "success": {
+            "en": "Nc7+! A triple Family Fork hitting Ke8, Qb5, and Ra8 simultaneously.",
+            "az": "Nc7+! Ke8, Qb5 və Ra8-ə eyni anda hücum edən üçlü Family Fork."
+          },
+          "hint": {
+            "en": "Jump the knight to c7 with Check.",
+            "az": "Atla c7 xanasına Check verərək sıçrayın."
+          }
+        },
+        {
+          "id": "fork-3-pawn-fork",
+          "fen": "6k1/1p3ppp/p1r1n3/8/3P4/1P3N2/P4PPP/R5K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Win material using a simple pawn Fork!",
+            "az": "Ağların gedişidir. Sadə piyada Fork-u ilə fiqur udun!"
+          },
+          "solution": [
+            "d4d5",
+            "c6d6",
+            "d5e6"
+          ],
+          "success": {
+            "en": "d5! Neither the c6-rook nor the e6-knight can capture the pawn, so Black loses a full piece.",
+            "az": "d5! Nə c6 topu, nə də e6 atı piyadanı vura bilir, ona görə Qaralar tam bir fiqur itirir."
+          },
+          "hint": {
+            "en": "Push the d4-pawn to attack both the rook and the knight.",
+            "az": "Həm topa, həm də ata hücum etmək üçün d4 piyadasını irəli sürün."
+          }
+        },
+        {
+          "id": "fork-4-queen-check",
+          "fen": "3qk3/pppp2pp/8/2n5/8/2N5/PPP2PPP/3Q2K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Win the undefended c5-knight with a Queen Check Fork!",
+            "az": "Ağların gedişidir. Qəfil vəzir Check Fork-u ilə müdafiəsiz c5 atını udun!"
+          },
+          "solution": [
+            "d1h5",
+            "g7g6",
+            "h5c5"
+          ],
+          "success": {
+            "en": "Qh5+! It attacks the king and the c5-knight simultaneously; blocking with ...g6 still drops the knight.",
+            "az": "Qh5+! Eyni anda şaha və c5 atına hücum edir; ...g6 ilə bağlamaq belə atı xilas etmir."
+          },
+          "hint": {
+            "en": "Check along the h5-e8 diagonal while attacking the 5th rank.",
+            "az": "5-ci üfüqi xəttə hücum edərək h5-e8 diaqonalından Check verin."
+          }
+        },
+        {
+          "id": "fork-5-bishop-fork",
+          "fen": "5k2/r2p1ppp/5n2/8/3p4/PP2B3/5PPP/R5K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Use your bishop to win material with a diagonal Fork!",
+            "az": "Ağların gedişidir. Filinizlə diaqonal Fork quraraq material udun!"
+          },
+          "solution": [
+            "e3d4",
+            "a7a6",
+            "d4f6"
+          ],
+          "success": {
+            "en": "Bxd4! The bishop captures a central pawn while attacking the a7-rook and the f6-knight simultaneously.",
+            "az": "Bxd4! Fil mərkəz piyadasını vurur və eyni anda a7 topu ilə f6 atına hücum edir."
+          },
+          "hint": {
+            "en": "Capture the d4-pawn with your bishop to attack both a7 and f6.",
+            "az": "Həm a7-yə, həm də f6-ya hücum etmək üçün filinizlə d4 piyadasını vurun."
+          }
+        },
+        {
+          "id": "fork-6-setup-fork",
+          "fen": "3rk2r/pp3ppp/8/4N3/8/8/PP3PPP/3R2K1 w k - 0 1",
+          "prompt": {
+            "en": "White to move. Trade into a forcing Knight Fork that wins a whole rook!",
+            "az": "Ağların gedişidir. Bütöv bir top udan məcburi at Fork-una keçid edin!"
+          },
+          "solution": [
+            "d1d8",
+            "e8d8",
+            "e5f7",
+            "d8e7",
+            "f7h8"
+          ],
+          "success": {
+            "en": "Rxd8+ Kxd8 Nxf7+! The knight takes f7 with Check while forking the king and the h8-rook.",
+            "az": "Rxd8+ Kxd8 Nxf7+! At f7-ni Check ilə vurur, şahı və h8 topunu Fork-a salır."
+          },
+          "hint": {
+            "en": "Capture on d8 first to drag the king onto a forkable square.",
+            "az": "Şahı Fork xanasına çəkmək üçün əvvəlcə d8-i vurun."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tactics-pin",
+      "title": {
+        "en": "Pin",
+        "az": "Pin"
+      },
+      "level": "beginner",
+      "category": "tactics",
+      "ideas": [
+        {
+          "en": "A Pin occurs when an attacking long-range piece (bishop, rook, or queen) traps an enemy piece against a more valuable piece behind it—most forcefully the king (an Absolute Pin, where moving the pinned piece is illegal).",
+          "az": "Pin uzaqmənzilli fiqurun (fil, top və ya vəzir) rəqib fiqurunu arxasındakı daha dəyərli fiqura qarşı sıxışdırmasıdır. Arxadakı fiqur şahdırsa, bu Absolute Pin adlanır və ön fiqurun tərpənməsi qadağandır."
+        },
+        {
+          "en": "A Relative Pin shields a queen or rook instead of the king. Moving the pinned piece is legal, but doing so drops the more valuable piece behind it.",
+          "az": "Relative Pin zamanı arxada şah əvəzinə vəzir və ya top dayanır. Ön fiqur tərpənə bilər, lakin bunu edərsə arxadakı qiymətli fiquru itirər."
+        },
+        {
+          "en": "Classic rule: \"PP on the PP\"—Put Pressure on the Pinned Piece! Because a pinned piece cannot move (or cannot move without huge loss), attacking it with a pawn or another minor piece usually wins it cleanly.",
+          "az": "Qızıl qayda: \"Pin altındakı fiqura təzyiqi artır!\" Hərəkət edə bilməyən fiqura piyada və ya digər yüngül fiqurla hücum etmək onu təmiz udmağa gətirir."
+        },
+        {
+          "en": "Pinned pieces also lose their defensive power: a piece pinned to its king cannot genuinely guard another square or capture an attacker outside the pin line.",
+          "az": "Pin altındakı fiqur müdafiə gücünü də itirir: şaha Pin olunmuş fiqur əslində kənar xanaları qoruya bilmir."
+        }
+      ],
+      "challenges": [
+        {
+          "id": "pin-1-win-queen",
+          "fen": "4k3/pp1q1ppp/8/8/P7/8/1P2BPPP/5RK1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Win the Black queen using a deadly Absolute Pin!",
+            "az": "Ağların gedişidir. Ölümcül Absolute Pin ilə Qara vəziri udun!"
+          },
+          "solution": [
+            "e2b5",
+            "d7b5",
+            "a4b5"
+          ],
+          "success": {
+            "en": "Bb5! Supported by the a4-pawn, the bishop pins the queen to the king and wins it.",
+            "az": "Bb5! a4 piyadasının dəstəyi ilə fil vəziri şaha Pin edir və udur."
+          },
+          "hint": {
+            "en": "Pin the queen to the king along the a4-e8 diagonal.",
+            "az": "a4-e8 diaqonalı boyunca vəziri şaha Pin edin."
+          }
+        },
+        {
+          "id": "pin-2-pile-on-pawn",
+          "fen": "r3k3/pp3ppp/2n5/1B6/3P4/7P/PP3PP1/1R4K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Put pressure on the pinned f6-knight to win a piece!",
+            "az": "Ağların gedişidir. Pin altındakı f6 atına təzyiqi artıraraq fiqur udun!"
+          },
+          "solution": [
+            "d4d5",
+            "e8f8",
+            "d5c6"
+          ],
+          "success": {
+            "en": "d5! The c6-knight cannot move because of the Absolute Pin to e8, so White wins a full piece.",
+            "az": "d5! c6 atı e8-ə Absolute Pin altında olduğu üçün tərpənə bilmir və Ağlar tam fiqur udur."
+          },
+          "hint": {
+            "en": "Attack the pinned c6-knight with your d-pawn.",
+            "az": "Pin altındakı c6 atına d-piyadanızla hücum edin."
+          }
+        },
+        {
+          "id": "pin-3-relative-pin",
+          "fen": "r3q1k1/pp3ppp/4b3/8/3P4/5N2/PP3PPP/3QR1K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Exploit the Relative Pin along the e-file to win a full piece!",
+            "az": "Ağların gedişidir. e-xətti boyunca Relative Pin-dən istifadə edərək tam bir fiqur udun!"
+          },
+          "solution": [
+            "d4d5",
+            "e8d7",
+            "d5e6"
+          ],
+          "success": {
+            "en": "d5! Because the e6-bishop is pinned to the queen on e8, it cannot escape or capture on d5.",
+            "az": "d5! e6 fili e8-dəki vəzirə Pin olunduğu üçün qaça və ya d5-i vura bilmir."
+          },
+          "hint": {
+            "en": "Attack the pinned e6-bishop with a pawn.",
+            "az": "Pin altındakı e6 filinə piyada ilə hücum edin."
+          }
+        },
+        {
+          "id": "pin-4-pinned-defender",
+          "fen": "2q2rk1/pp3ppp/5n2/8/3Q4/2N5/PP3P1P/6RK w - - 0 1",
+          "prompt": {
+            "en": "White to move. The f6-knight looks protected by the g7-pawn, but is it really? Win a free piece!",
+            "az": "Ağların gedişidir. f6 atı g7 piyadası ilə qorunmuş kimi görünür, amma həqiqətən elədirmi? Havayı fiqur udun!"
+          },
+          "solution": [
+            "d4f6"
+          ],
+          "success": {
+            "en": "Qxf6! Because the g1-rook pins the g7-pawn to the Black king, capturing back with ...gxf6 is illegal!",
+            "az": "Qxf6! g1 topu g7 piyadasını Qara şaha Pin etdiyi üçün ...gxf6 ilə geri vurmaq qanunsuzdur!"
+          },
+          "hint": {
+            "en": "Check if the g7-pawn is legally allowed to move off the g-file.",
+            "az": "g7 piyadasının g-xəttindən kənara çıxa bilib-bilmədiyini yoxlayın."
+          }
+        },
+        {
+          "id": "pin-5-cross-pin",
+          "fen": "r4k2/pp2qppp/5n2/8/1P6/4B3/P2Q1PPP/5RK1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Pin the Black queen to the king along a surprising diagonal!",
+            "az": "Ağların gedişidir. Qara vəziri gözlənilməz diaqonal boyunca şaha Pin edin!"
+          },
+          "solution": [
+            "e3c5",
+            "e7c5",
+            "b4c5"
+          ],
+          "success": {
+            "en": "Bc5! Protected by the b4-pawn, the bishop pins the queen to f8 and wins it.",
+            "az": "Bc5! b4 piyadası ilə qorunan fil vəziri f8-ə Pin edir və udur."
+          },
+          "hint": {
+            "en": "Use the a3-f8 diagonal with your bishop, supported by the b4-pawn.",
+            "az": "b4 piyadasının dəstəyi ilə filinizi a3-f8 diaqonalına qoyun."
+          }
+        },
+        {
+          "id": "pin-6-rook-pin-b2",
+          "fen": "r3k3/pp2bppp/8/8/8/2N5/PP3PPP/4R1K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. The e7-bishop is pinned to the king. Pile on the pressure to win a piece!",
+            "az": "Ağların gedişidir. e7 fili şaha Pin olunub. Fiqur udmaq üçün təzyiqi artırın!"
+          },
+          "solution": [
+            "c3d5",
+            "e8f8",
+            "e1e7"
+          ],
+          "success": {
+            "en": "Nd5! The pinned e7-bishop cannot flee, and White wins it on the next move.",
+            "az": "Nd5! Pin olunmuş e7 fili qaça bilmir və Ağlar növbəti gedişdə onu udur."
+          },
+          "hint": {
+            "en": "Attack the pinned e7-bishop with your knight.",
+            "az": "Pin altındakı e7 filinə atınızla hücum edin."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tactics-skewer",
+      "title": {
+        "en": "Skewer",
+        "az": "Skewer"
+      },
+      "level": "beginner",
+      "category": "tactics",
+      "ideas": [
+        {
+          "en": "A Skewer (sometimes called an X-ray attack) is the reverse of a Pin: you attack a high-value piece (like the king or queen) so it is forced to move out of the way, exposing a valuable piece behind it.",
+          "az": "Skewer (bəzən rentgen hücumu da deyilir) Pin-in əksidir: siz yüksək dəyərli fiqura (məsələn, şaha və ya vəzirə) hücum edərək onu yoldan çəkilməyə məcbur edir, arxasındakı fiquru vurursunuz."
+        },
+        {
+          "en": "Only long-range line pieces—rooks, bishops, and queens—can execute a Skewer. Checks that Skewer a queen or rook behind the king are the most forcing because the king must respond immediately.",
+          "az": "Yalnız uzaqmənzilli xətt fiqurları — top, fil və vəzir Skewer qura bilər. Şaha Check verərək arxasındakı vəzir və ya topu hədəfləyən Skewer ən məcburi formadır."
+        },
+        {
+          "en": "Skewers are especially common in rook endgames: giving check from the side or behind forces the enemy king away from defending its rook or passed pawn.",
+          "az": "Skewer xüsusilə top sonluqlarında tez-tez baş verir: yandan və ya arxadan Check vermək rəqib şahını öz topunu və ya keçid piyadasını qorumaqdan uzaqlaşdırır."
+        },
+        {
+          "en": "Look for two enemy pieces lined up on the same rank, file, or diagonal—even if the front piece is defended, a Skewer still wins if the back piece is undefended or worth more than your attacker.",
+          "az": "Eyni üfüqi, şaquli xətt və ya diaqonal üzərində düzülmüş iki rəqib fiquru axtarın — öndəki fiqur qorunsa belə, arxadakı fiqur qorumasızdırsa Skewer material qazandırır."
+        }
+      ],
+      "challenges": [
+        {
+          "id": "skewer-1-rook-king-queen",
+          "fen": "4q3/pp3p1p/6p1/4k3/8/8/PP3PPP/R5K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Force the Black king to step aside and win the queen behind it!",
+            "az": "Ağların gedişidir. Qara şahı kənara çəkilməyə məcbur edib arxasındakı vəziri udun!"
+          },
+          "solution": [
+            "a1e1",
+            "e5d6",
+            "e1e8"
+          ],
+          "success": {
+            "en": "Re1+! A textbook Rook Skewer: the king must move off the e-file, leaving the e8-queen doomed.",
+            "az": "Re1+! Dərslik nümunəsi Top Skewer-i: şah e-xəttini tərk etməyə məcburdur və e8 vəziri düşür."
+          },
+          "hint": {
+            "en": "Bring your rook to the e-file with Check.",
+            "az": "Topunuzu Check ilə e-xəttinə gətirin."
+          }
+        },
+        {
+          "id": "skewer-2-bishop-skewer",
+          "fen": "r7/p4ppp/2k5/8/8/8/PP2BPPP/6K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Use a Bishop Skewer to win the Black rook!",
+            "az": "Ağların gedişidir. Fil Skewer-i ilə Qara topu udun!"
+          },
+          "solution": [
+            "e2f3",
+            "c6c5",
+            "f3a8"
+          ],
+          "success": {
+            "en": "Bf3+! The king must evade the Check, allowing Bxa8.",
+            "az": "Bf3+! Şah Check-dən qaçmağa məcbur olur və Bxa8 topu udur."
+          },
+          "hint": {
+            "en": "Give Check along the h1-a8 diagonal.",
+            "az": "h1-a8 diaqonalı boyunca Check verin."
+          }
+        },
+        {
+          "id": "skewer-3-endgame-rook",
+          "fen": "8/r2k4/8/8/P7/1P6/6K1/7R w - - 0 1",
+          "prompt": {
+            "en": "White to move. Win Black's rook in this endgame with a Skewer!",
+            "az": "Ağların gedişidir. Bu sonluqda Skewer ilə Qara topu udun!"
+          },
+          "solution": [
+            "h1h7",
+            "d7c6",
+            "h7a7"
+          ],
+          "success": {
+            "en": "Rh7+! A classic rook-endgame Skewer: the king cannot stay close enough to defend a7.",
+            "az": "Rh7+! Klassik top sonluğu Skewer-i: şah a7-ni qorumaq üçün kifayət qədər yaxın qala bilmir."
+          },
+          "hint": {
+            "en": "Check on the 7th rank so the king is forced away from the rook.",
+            "az": "Şahı topdan uzaqlaşdırmaq üçün 7-ci üfüqi xətdən Check verin."
+          }
+        },
+        {
+          "id": "skewer-4-queen-skewer",
+          "fen": "q7/5ppp/8/3k4/8/2Q5/PP3PPP/6K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Use a diagonal Queen Skewer to win Black's queen!",
+            "az": "Ağların gedişidir. Diaqonal vəzir Skewer-i ilə Qara vəziri udun!"
+          },
+          "solution": [
+            "c3f3",
+            "d5d6",
+            "f3a8"
+          ],
+          "success": {
+            "en": "Qf3+! The king must step out of Check, and Qxa8 wins the queen.",
+            "az": "Qf3+! Şah Check-dən çəkilməyə məcbur olur və Qxa8 vəziri udur."
+          },
+          "hint": {
+            "en": "Line up the Black king and queen on the a8-h1 diagonal.",
+            "az": "Qara şahı və vəziri a8-h1 diaqonalı üzərində hədəfə alın."
+          }
+        },
+        {
+          "id": "skewer-5-relative-skewer",
+          "fen": "5rk1/1p3ppp/3q1n2/8/1P6/4B2P/P3QPP1/2R3K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Skew the Black queen and rook to win the exchange!",
+            "az": "Ağların gedişidir. Qara vəzir və topu Skewer-ə salaraq keyfiyyət udun!"
+          },
+          "solution": [
+            "e3c5",
+            "d6d8",
+            "c5f8"
+          ],
+          "success": {
+            "en": "Bc5! Protected by b4, the bishop skewers the queen against the f8-rook.",
+            "az": "Bc5! b4 ilə qorunan fil vəziri f8 topuna qarşı Skewer edir."
+          },
+          "hint": {
+            "en": "Attack the d6-queen along the a3-f8 diagonal with your bishop.",
+            "az": "Filinizlə a3-f8 diaqonalı boyunca d6 vəzirinə hücum edin."
+          }
+        },
+        {
+          "id": "skewer-6-lure-to-skewer",
+          "fen": "6k1/p4ppp/b7/8/8/8/PP4KP/7R b - - 0 1",
+          "prompt": {
+            "en": "Black to move. Spot the diagonal Skewer to win White's rook!",
+            "az": "Qaraların gedişidir. Ağların topunu udmaq üçün diaqonal Skewer-i tapın!"
+          },
+          "solution": [
+            "a6b7",
+            "g2g1",
+            "b7h1"
+          ],
+          "success": {
+            "en": "Bb7+! The White king must step aside, leaving the h1-rook defenseless.",
+            "az": "Bb7+! Ağ şah kənara çəkilməyə məcbur olur və h1 topu müdafiəsiz qalır."
+          },
+          "hint": {
+            "en": "Check White's king along the a8-h1 diagonal.",
+            "az": "a8-h1 diaqonalı boyunca Ağ şaha Check verin."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tactics-discovered-attack",
+      "title": {
+        "en": "Discovered attack",
+        "az": "Discovered attack"
+      },
+      "level": "intermediate",
+      "category": "tactics",
+      "ideas": [
+        {
+          "en": "A Discovered attack happens when you move one piece out of the way to uncover an attack from a line piece (bishop, rook, or queen) standing behind it.",
+          "az": "Discovered attack bir fiquru kənara çəkərək arxasındakı xətt fiqurunun (fil, top və ya vəzir) hücum yolunu açmaqla yaranır."
+        },
+        {
+          "en": "When the uncovered attack hits the enemy king, it is a Discovered Check! Because the opponent must deal with the check, your moving piece gets a \"free\" turn to capture a queen, rook, or create a second threat.",
+          "az": "Açılan hücum rəqib şahına yönələrsə, bu Discovered Check adlanır! Rəqib Check-i həll etməyə məcbur olduğu üçün çəkilən fiqurunuz rəqib vəzirini, topunu vurmaq və ya ikinci təhdid yaratmaq üçün pulsuz gediş qazanır."
+        },
+        {
+          "en": "Even without check, a Discovered attack can win material if the moving piece simultaneously threatens checkmate or attacks another high-value piece.",
+          "az": "Check olmadan belə, kənara çəkilən fiqur eyni anda Mate təhdidi yaradarsa və ya başqa dəyərli fiqura hücum edərsə, Discovered attack material qazandırır."
+        },
+        {
+          "en": "A Windmill is a famous repeated Discovered Check where a rook and bishop (or queen) alternate checks, harvesting enemy pieces one after another.",
+          "az": "Windmill (dəyirman) top və filin növbə ilə Discovered Check verərək rəqib fiqurlarını bir-bir topladığı məşhur kombinasiyadır."
+        }
+      ],
+      "challenges": [
+        {
+          "id": "disc-1-check-wins-queen",
+          "fen": "3q2k1/pp2nppp/8/3N4/8/1Q6/PP3PPP/3R2K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Move the d5-knight with Check to uncover an attack on the Black queen!",
+            "az": "Ağların gedişidir. Qara vəzirə hücumu açmaq üçün d5 atını Check ilə çəkin!"
+          },
+          "solution": [
+            "d5f6",
+            "g7f6",
+            "d1d8"
+          ],
+          "success": {
+            "en": "Nf6+! Because Black must answer the knight Check, the d8-queen cannot escape the d1-rook.",
+            "az": "Nf6+! Qaralar atın Check-inə cavab verməyə məcbur olduğu üçün d8 vəziri d1 topundan qaça bilmir."
+          },
+          "hint": {
+            "en": "Give Check with the knight on f6 so the d1-rook discovers an attack on d8.",
+            "az": "d1 topunun d8-ə hücumunu açmaq üçün atla f6-dan Check verin."
+          }
+        },
+        {
+          "id": "disc-2-capture-free-piece",
+          "fen": "4k3/p4ppp/1p6/2n5/8/4B3/PP3PPP/4R1K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. The c5-knight looks defended by the b6-pawn. Exploit a Discovered Check to win it!",
+            "az": "Ağların gedişidir. c5 atı b6 piyadası ilə qorunmuş kimi görünür. Discovered Check ilə onu udun!"
+          },
+          "solution": [
+            "e3c5"
+          ],
+          "success": {
+            "en": "Bxc5+! Recapturing with ...bxc5 is illegal because moving the bishop uncovered Check from the e1-rook.",
+            "az": "Bxc5+! ...bxc5 ilə geri vurmaq qanunsuzdur, çünki filin çəkilməsi e1 topundan Check açır."
+          },
+          "hint": {
+            "en": "Capture on c5 with the bishop—the e1-rook will deliver Check!",
+            "az": "Fil ilə c5-i vurun — e1 topu Check verəcək!"
+          }
+        },
+        {
+          "id": "disc-3-mate-threat-discovered",
+          "fen": "3qk3/pp3ppp/8/8/8/3B4/PP3PPP/3R2K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Deliver Check with the bishop to uncover a winning attack on the Black queen!",
+            "az": "Ağların gedişidir. Qara vəzirə qalibiyyət gətirən hücumu açmaq üçün fillə Check verin!"
+          },
+          "solution": [
+            "d3b5",
+            "d8d7",
+            "b5d7"
+          ],
+          "success": {
+            "en": "Bb5+! Whether Black moves the king or blocks with ...Qd7, the Black queen is lost.",
+            "az": "Bb5+! Qaralar şahı qaçsa da, ...Qd7 ilə bağlasa da vəziri itirir."
+          },
+          "hint": {
+            "en": "Move the d3-bishop with Check so the d1-rook targets d8.",
+            "az": "d1 topunun d8-i hədəfə alması üçün d3 filini Check ilə çəkin."
+          }
+        },
+        {
+          "id": "disc-4-windmill",
+          "fen": "5b1k/4q1Rp/8/8/8/8/PB3PPP/6K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Unleash a Discovered Check with your rook to win Black's queen!",
+            "az": "Ağların gedişidir. Qara vəziri udmaq üçün topunuzla Discovered Check açın!"
+          },
+          "solution": [
+            "g7e7"
+          ],
+          "success": {
+            "en": "Rxe7+! The b2-bishop delivers Discovered Check while the rook captures the queen.",
+            "az": "Rxe7+! b2 fili Discovered Check verir, top isə vəziri vurur."
+          },
+          "hint": {
+            "en": "Capture on e7 with the rook to uncover Check from the b2-bishop.",
+            "az": "b2 filindən Check açmaq üçün topla e7-ni vurun."
+          }
+        },
+        {
+          "id": "disc-5-king-hunt-discovered",
+          "fen": "r4rk1/pp2p2p/3q4/6N1/8/8/PP3P1P/Q4KR1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Move the g5-knight to win Black's queen with a Discovered Check!",
+            "az": "Ağların gedişidir. Discovered Check ilə Qara vəziri udmaq üçün g5 atını oynayın!"
+          },
+          "solution": [
+            "g5e4",
+            "g8h8",
+            "e4d6"
+          ],
+          "success": {
+            "en": "Ne4+! The g1-rook forces the king to move, and Black loses the d6-queen.",
+            "az": "Ne4+! g1 topu şahı qaçmağa məcbur edir və Qaralar d6 vəzirini itirir."
+          },
+          "hint": {
+            "en": "Jump the knight to e4, attacking d6 while the g1-rook gives Check.",
+            "az": "g1 topu Check verərkən d6-ya hücum edən e4 xanasına atla sıçrayın."
+          }
+        },
+        {
+          "id": "disc-6-black-discovered",
+          "fen": "3r2k1/pp3ppp/8/8/3b4/3Q4/PP3PPP/5RK1 b - - 0 1",
+          "prompt": {
+            "en": "Black to move. Use a Discovered Attack with Check to win the White queen!",
+            "az": "Qaraların gedişidir. Ağ vəziri udmaq üçün Check ilə Discovered Attack qurun!"
+          },
+          "solution": [
+            "d4f2",
+            "g1f2",
+            "d8d3"
+          ],
+          "success": {
+            "en": "Bxf2+! While White responds to the Check, Black's d8-rook captures the d3-queen.",
+            "az": "Bxf2+! Ağlar Check-ə cavab verərkən Qaraların d8 topu d3 vəzirini vurur."
+          },
+          "hint": {
+            "en": "Move the d4-bishop with Check so the d8-rook attacks the d3-queen.",
+            "az": "d8 topunun d3 vəzirinə hücumunu açmaq üçün d4 filini Check ilə oynayın."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tactics-double-check",
+      "title": {
+        "en": "Double check",
+        "az": "Double check"
+      },
+      "level": "intermediate",
+      "category": "tactics",
+      "ideas": [
+        {
+          "en": "A Double check occurs when two pieces deliver Check at the exact same moment—usually via a discovered check where the moving piece also checks the king.",
+          "az": "Double check iki fiqurun eyni anda şaha Check verməsidir — adətən kənara çəkilən fiqurun özü də Check verdikdə yaranır."
+        },
+        {
+          "en": "A Double check is the single most forcing tactical weapon in chess: you CANNOT capture either checking piece, and you CANNOT block the checks. The king MUST move!",
+          "az": "Double check şahmatdakı ən məcburi taktiki silahdır: nə hücum edən fiqurları vurmaq, nə də qarşısını bağlamaq mümkündür. Şah mütləq hərəkət etməlidir!"
+        },
+        {
+          "en": "Because the king is forced to flee, Double checks routinely lead to rapid checkmate (such as Réti–Tartakower's Qd8+ Kxd8 Bg5++!) or let you ignore threats against your own queen.",
+          "az": "Şah qaçmağa məcbur olduğu üçün Double check tez-tez sürətli Mate-ə (məsələn, Réti–Tartakower oyunundakı Qd8+ Kxd8 Bg5++!) gətirir."
+        },
+        {
+          "en": "Always look for queen sacrifices that drag the enemy king onto a line where your bishop + rook (or knight + rook/queen) can unleash a lethal Double check.",
+          "az": "Rəqib şahını fil+top (və ya at+top/vəzir) cütlüyünün öldürücü Double check xəttinə çəkən vəzir qurbanlarını axtarın."
+        }
+      ],
+      "challenges": [
+        {
+          "id": "dbl-1-reti-pattern",
+          "fen": "1rb1kb2/ppp2ppp/qn6/8/8/2NQ4/PP1B1PPP/3R2K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Sacrifice the queen to force a lethal Double check and Mate!",
+            "az": "Ağların gedişidir. Ölümcül Double check və Mate qurmaq üçün vəziri qurban verin!"
+          },
+          "solution": [
+            "d3d8",
+            "e8d8",
+            "d2g5",
+            "d8e8",
+            "d1d8"
+          ],
+          "success": {
+            "en": "Qd8+ Kxd8 Bg5+! Even though Black's queen and knight could block a single check, against Double check only the king can move—walking into Rd8#.",
+            "az": "Qd8+ Kxd8 Bg5+! Tək Check-i vəzir və ya at bağlaya bilərdi, amma Double check qarşısında yalnız şah tərpənə bilər və Rd8# Mate olur."
+          },
+          "hint": {
+            "en": "Drag the Black king onto d8 with Qd8+, then deliver a Double check.",
+            "az": "Qd8+ ilə Qara şahı d8-ə çəkin, sonra Double check verin."
+          }
+        },
+        {
+          "id": "dbl-2-double-check-mate-in-2",
+          "fen": "3bk3/pp3ppp/3P4/8/4N3/8/PP3PPP/4R1K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Unleash a Double check that forces Check and Mate in two moves!",
+            "az": "Ağların gedişidir. İki gedişdə Mate-ə məcbur edən Double check qurun!"
+          },
+          "solution": [
+            "e4f6",
+            "e8f8",
+            "e1e8"
+          ],
+          "success": {
+            "en": "Nf6+! Because it is Double check, Black cannot capture on f6 with the g7-pawn and must walk into Re8#.",
+            "az": "Nf6+! Bu Double check olduğu üçün Qaralar g7 piyadası ilə f6-nı vura bilmir və Re8# Mate-inə düşür."
+          },
+          "hint": {
+            "en": "Move the e4-knight so both the knight and the e1-rook give Check.",
+            "az": "Həm atın, həm də e1 topunun Check verməsi üçün e4 atını oynayın."
+          }
+        },
+        {
+          "id": "dbl-3-queen-sac-smothered-double",
+          "fen": "r2q1rk1/pp4pp/8/3N4/2B5/8/PPQ2PPP/6K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Deliver a Double check that leads to immediate Checkmate!",
+            "az": "Ağların gedişidir. Dərhal Mate-ə aparan Double check verin!"
+          },
+          "solution": [
+            "d5f6",
+            "g8h8",
+            "c2h7"
+          ],
+          "success": {
+            "en": "Nf6+! Both the knight and the c4-bishop give Check, so ...gxf6 is illegal and Qxh7# follows.",
+            "az": "Nf6+! Həm at, həm də c4 fili Check verir; buna görə ...gxf6 qanunsuzdur və Qxh7# Mate olur."
+          },
+          "hint": {
+            "en": "Jump the d5-knight to uncover the c4-bishop while attacking g8 and guarding h7.",
+            "az": "c4 filinin yolunu açmaq və h7-ni qorumaq üçün d5 atı ilə g8-ə Check verin."
+          }
+        },
+        {
+          "id": "dbl-4-bishop-rook-mate",
+          "fen": "2rkr3/pp2pppp/1p1B4/1N6/8/8/PP3PPP/3R2K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Deliver an instant Double check Checkmate!",
+            "az": "Ağların gedişidir. Bir gedişdə Double check Mate verin!"
+          },
+          "solution": [
+            "d6c7"
+          ],
+          "success": {
+            "en": "Bc7#! Because of the Double check, Black's c8-rook cannot capture the bishop, and Nb5 guards c7 against the king.",
+            "az": "Bc7#! Double check olduğu üçün Qaraların c8 topu fili vura bilmir, Nb5 isə c7-ni şahdan qoruyur."
+          },
+          "hint": {
+            "en": "Move the d6-bishop to uncover the d1-rook while giving Check itself.",
+            "az": "d1 topunu açmaqla yanaşı özü də Check verən xanaya d6 filini oynayın."
+          }
+        },
+        {
+          "id": "dbl-5-queen-knight-double",
+          "fen": "4r1k1/pp3ppp/8/4n3/8/8/PP3PPP/3QKB1R b - - 0 1",
+          "prompt": {
+            "en": "Black to move. Deliver a stunning Double check Checkmate in one move!",
+            "az": "Qaraların gedişidir. Bir gedişdə möhtəşəm Double check Mate verin!"
+          },
+          "solution": [
+            "e5f3"
+          ],
+          "success": {
+            "en": "Nf3#! White cannot capture with the g2-pawn or the queen due to the Double check, and d2 is covered.",
+            "az": "Nf3#! Double check səbəbindən Ağlar nə g2 piyadası, nə də vəzirlə vura bilir, d2 isə nəzarət altındadır."
+          },
+          "hint": {
+            "en": "Jump the e5-knight so both the knight and the e8-rook attack e1, while taking away d2.",
+            "az": "Həm atın, həm də e8 topunun e1-ə hücum etməsi və d2-ni bağlaması üçün e5 atını sıçradın."
+          }
+        },
+        {
+          "id": "dbl-6-double-check-win-queen",
+          "fen": "3r1k2/pp3ppp/5q2/2N5/8/B7/PPQ2PPP/6K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Combine a Double check with a Knight Fork to win Black's queen!",
+            "az": "Ağların gedişidir. Qara vəziri udmaq üçün Double check-i at Fork-u ilə birləşdirin!"
+          },
+          "solution": [
+            "c5d7",
+            "f8g8",
+            "d7f6"
+          ],
+          "success": {
+            "en": "Nd7+! Because of the Double check, Black cannot capture on d7 and loses the f6-queen.",
+            "az": "Nd7+! Double check səbəbindən Qaralar d7-dəki atı vura bilmir və f6 vəzirini itirir."
+          },
+          "hint": {
+            "en": "Move the c5-knight to d7 with Check, uncovering the a3-bishop.",
+            "az": "a3 filinin yolunu açaraq c5 atını Check ilə d7-yə oynayın."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tactics-deflection",
+      "title": {
+        "en": "Deflection",
+        "az": "Deflection"
+      },
+      "level": "intermediate",
+      "category": "tactics",
+      "ideas": [
+        {
+          "en": "Deflection forces an overworked defending piece away from its duty—guarding a checkmate square, defending the back rank, or protecting another piece.",
+          "az": "Deflection artıq yüklənmiş müdafiəçi fiquru öz vəzifəsindən — məsələn, Mate xanasını, son sıranı və ya başqa bir fiquru qorumaqdan uzaqlaşdırmağa məcbur edir."
+        },
+        {
+          "en": "Unlike Decoy (which lures a piece onto a bad square), Deflection simply chases or sacrifices to pull the defender off the key square/file/diagonal it is protecting.",
+          "az": "Decoy fiquru pis xanaya cəlb edirsə, Deflection müdafiəçini qoruduğu əsas xana, xətt və ya diaqonaldan uzaqlaşdırır."
+        },
+        {
+          "en": "Look for pieces doing two jobs at once (\"overloaded pieces\"): a queen guarding both a back-rank rook and a mate threat, or a king holding two pawns.",
+          "az": "Eyni anda iki iş görən (\"həddindən artıq yüklənmiş\") fiqurları axtarın: məsələn, həm son sıra topunu, həm də Mate təhdidini qoruyan vəzir."
+        },
+        {
+          "en": "To execute a Deflection, attack the defender directly or offer an irresistible sacrifice (like a rook or queen check) that it is forced to capture.",
+          "az": "Deflection tətbiq etmək üçün müdafiəçiyə birbaşa hücum edin və ya onu götürməyə məcbur olacağı qurban təklif edin."
+        }
+      ],
+      "challenges": [
+        {
+          "id": "defl-1-queen-backrank",
+          "fen": "4rb2/pp3kpp/8/8/8/8/PP2BPPP/4R1K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Deflect the Black king from defending the e8-rook!",
+            "az": "Ağların gedişidir. Qara şahı e8 topunu qorumaqdan uzaqlaşdırın!"
+          },
+          "solution": [
+            "e2c4",
+            "f7f6",
+            "e1e8"
+          ],
+          "success": {
+            "en": "Bc4+! The king has no safe square that still protects e8, so White wins the rook.",
+            "az": "Bc4+! Şahın e8-i qorumağa davam edə biləcəyi təhlükəsiz xanası qalmır və Ağlar topu udur."
+          },
+          "hint": {
+            "en": "Give Check with the bishop so the king must abandon e8.",
+            "az": "Şahın e8-i tərk etməsi üçün fillə Check verin."
+          }
+        },
+        {
+          "id": "defl-2-rook-sac-backrank",
+          "fen": "4r1k1/pp3ppp/8/1q6/8/7P/PP1Q1PPK/4R3 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Deflect the overloaded Black queen from guarding the back rank!",
+            "az": "Ağların gedişidir. Həddindən artıq yüklənmiş Qara vəziri son sıranı qorumaqdan uzaqlaşdırın!"
+          },
+          "solution": [
+            "d2d7",
+            "b5d7",
+            "e1e8"
+          ],
+          "success": {
+            "en": "Qd7! The b5-queen is overloaded guarding e8; capturing with ...Qxd7 walks into Rxe8#.",
+            "az": "Qd7! b5 vəziri e8-i qorumaqla yüklənib; ...Qxd7 ilə vurmaq Rxe8# Mate-inə gətirir."
+          },
+          "hint": {
+            "en": "Attack the b5-queen on d7—if Black captures your queen, Rxe8# is Checkmate.",
+            "az": "d7-dən b5 vəzirinə hücum edin — Qaralar vəzirinizi vurarsa, Rxe8# Mate olur."
+          }
+        },
+        {
+          "id": "defl-3-overloaded-pawn",
+          "fen": "6k1/pp1q1ppp/1n6/8/3r4/1Q3NPP/PP3P1K/4R3 w - - 0 1",
+          "prompt": {
+            "en": "White to move. The d4-rook looks protected by Black's queen, but the queen is overloaded. Win the rook!",
+            "az": "Ağların gedişidir. d4 topu Qara vəzirlə qorunmuş kimi görünür, amma vəzir həddindən artıq yüklənib. Topu udun!"
+          },
+          "solution": [
+            "f3d4",
+            "d7d4",
+            "e1e8"
+          ],
+          "success": {
+            "en": "Nxd4! If Black recaptures with ...Qxd4, the queen abandons the back rank and Re8# is Mate.",
+            "az": "Nxd4! Qaralar ...Qxd4 ilə geri vursa, vəzir son sıranı tərk edir və Re8# Mate olur."
+          },
+          "hint": {
+            "en": "Capture the d4-rook—what happens if Black's queen recaptures?",
+            "az": "d4 topunu vurun — Qara vəzir geri vursa nə baş verər?"
+          }
+        },
+        {
+          "id": "defl-4-deflect-rook-from-promotion",
+          "fen": "3r2k1/pp3ppp/3q4/8/8/2Q4P/PP3PP1/3R2K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. The d6-queen looks protected by the d8-rook, but the rook has another vital job. Exploit it!",
+            "az": "Ağların gedişidir. d6 vəziri d8 topu ilə qorunmuş kimi görünür, amma topun başqa vacib vəzifəsi var. Bundan yararlanın!"
+          },
+          "solution": [
+            "d1d6",
+            "d8d6",
+            "c3c8"
+          ],
+          "success": {
+            "en": "Rxd6! If Black recaptures with ...Rxd6, the rook abandons the back rank and Qc8+ leads to Mate.",
+            "az": "Rxd6! Qaralar ...Rxd6 ilə geri vursa, top son sıranı tərk edir və Qc8+ Mate-ə aparır."
+          },
+          "hint": {
+            "en": "Capture the queen anyway to deflect the d8-rook off the back rank.",
+            "az": "d8 topunu son sıradan uzaqlaşdırmaq üçün vəziri vurun."
+          }
+        },
+        {
+          "id": "defl-5-deflect-queen-from-mate",
+          "fen": "2r3k1/pp3ppp/1q6/2b5/8/N5P1/PP1Q1P1P/2R3K1 b - - 0 1",
+          "prompt": {
+            "en": "Black to move. The White queen is defending both c1 and f2. Deflect it to win material!",
+            "az": "Qaraların gedişidir. Ağ vəzir həm c1-i, həm də f2-ni qoruyur. Material udmaq üçün onu uzaqlaşdırın!"
+          },
+          "solution": [
+            "c5f2",
+            "d2f2",
+            "c8c1"
+          ],
+          "success": {
+            "en": "Bxf2+! If White plays Qxf2, the c1-rook hangs to ...Rxc1+; if the king moves, Black wins cleanly anyway.",
+            "az": "Bxf2+! Ağlar Qxf2 oynayarsa, c1 topu ...Rxc1+ zərbəsi altında qalır; şah çəkilərsə Qaralar yenə təmiz üstünlük alır."
+          },
+          "hint": {
+            "en": "Capture on f2 with Check first so the queen must abandon c1.",
+            "az": "Vəzirin c1-i tərk etməsi üçün əvvəlcə f2-ni Check ilə vurun."
+          }
+        },
+        {
+          "id": "defl-6-deflect-king-square",
+          "fen": "6k1/pp1q1ppp/1n6/5b2/8/7P/PPQ2PP1/4R1K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. The f5-bishop seems guarded by Black's queen, but the queen is overloaded. Win a piece!",
+            "az": "Ağların gedişidir. f5 fili Qara vəzirlə qorunmuş kimi görünür, amma vəzir həddindən artıq yüklənib. Fiqur udun!"
+          },
+          "solution": [
+            "c2f5"
+          ],
+          "success": {
+            "en": "Qxf5! If Black captures with ...Qxf5, the back rank collapses to Re8#.",
+            "az": "Qxf5! Qaralar ...Qxf5 ilə vursa, son sıra boş qalır və Re8# Mate olur."
+          },
+          "hint": {
+            "en": "Capture the f5-bishop—why can't Black's queen take back?",
+            "az": "f5 filini vurun — Qara vəzir niyə geri vura bilməz?"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tactics-decoy",
+      "title": {
+        "en": "Decoy/Attraction",
+        "az": "Decoy/Attraction"
+      },
+      "level": "intermediate",
+      "category": "tactics",
+      "ideas": [
+        {
+          "en": "Decoy (Attraction) sacrifices material to lure an enemy piece—most often the king or queen—onto a fatal square where it falls victim to a Fork, Pin, Skewer, or Checkmate.",
+          "az": "Decoy (Attraction) rəqib fiqurunu — əksərən şahı və ya vəziri — Fork, Pin, Skewer və ya Mate tələsinin düşəcəyi uğursuz xanaya cəlb etmək üçün material qurban verməkdir."
+        },
+        {
+          "en": "While Deflection pulls a defender AWAY from an important duty, Decoy pulls a piece TO a specific bad square.",
+          "az": "Deflection müdafiəçini vacib vəzifədən uzaqlaşdırırsa, Decoy fiquru konkret pis bir xanaya gətirir."
+        },
+        {
+          "en": "Look for near-Forks or near-Skewers: \"If only the enemy king were on f7 instead of g8, I would have a Knight Fork!\" Then ask: \"Can I sacrifice a piece on f7 to force the king there?\"",
+          "az": "Təxmini Fork və ya Skewer mövqelərini axtarın: \"Kaş rəqib şahı g8 əvəzinə f7-də olaydı!\" Sonra özünüzdən soruşun: \"Şahı ora məcbur gətirmək üçün f7-də fiqur qurban verə bilərəmmi?\""
+        },
+        {
+          "en": "In king hunts and back-rank combinations, queen sacrifices on corner squares (like Qxh7+ or Qh8+) frequently attract the king into a lethal rook or bishop battery.",
+          "az": "Şah ovunda və son sıra kombinasiyalarında künc xanalarına (Qxh7+ və ya Qh8+ kimi) vəzir qurbanları şahı ölümcül top və ya fil zərbəsinə cəlb edir."
+        }
+      ],
+      "challenges": [
+        {
+          "id": "decoy-1-lure-to-fork",
+          "fen": "r5k1/pp2qppp/2n5/8/7N/6R1/PP1P1P1P/1Q4K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Sacrifice the rook to lure the Black king onto a devastating Knight Fork!",
+            "az": "Ağların gedişidir. Qara şahı dağıdıcı at Fork-una cəlb etmək üçün topu qurban verin!"
+          },
+          "solution": [
+            "g3g7",
+            "g8g7",
+            "h4f5",
+            "g7g8",
+            "f5e7"
+          ],
+          "success": {
+            "en": "Rxg7+! Taking the rook puts the king on g7, walking straight into Nf5+ forking king and queen.",
+            "az": "Rxg7+! Topu vurmaq şahı g7-yə gətirir və düz şahla vəziri vuran Nf5+ Fork-una düşür."
+          },
+          "hint": {
+            "en": "Capture on g7 with Check so ...Kxg7 walks into Nf5+.",
+            "az": "...Kxg7 gedişinin Nf5+ Fork-una düşməsi üçün g7-ni Check ilə vurun."
+          }
+        },
+        {
+          "id": "decoy-2-corner-mate",
+          "fen": "k7/p1p2ppp/5q2/2N5/8/8/P4PPP/1R4K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Lure the Black king onto a square where you can fork it with the queen!",
+            "az": "Ağların gedişidir. Qara şahı vəzirlə birlikdə Fork-a düşəcəyi xanaya cəlb edin!"
+          },
+          "solution": [
+            "b1b8",
+            "a8b8",
+            "c5d7",
+            "b8c8",
+            "d7f6"
+          ],
+          "success": {
+            "en": "Rb8+! The king is forced to capture on b8, walking straight into Nd7+ forking king and queen.",
+            "az": "Rb8+! Şah b8-i vurmağa məcbur olur və şahla vəziri vuran Nd7+ Fork-una düşür."
+          },
+          "hint": {
+            "en": "Sacrifice the rook on b8 to drag the king onto the knight's fork square.",
+            "az": "Şahı atın Fork xanasına çəkmək üçün topu b8-də qurban verin."
+          }
+        },
+        {
+          "id": "decoy-3-lure-into-skewer",
+          "fen": "1q4rk/pp3ppp/8/8/5N2/3Q2R1/PP3PP1/6K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Sacrifice your queen to decoy the Black king into an instant Checkmate!",
+            "az": "Ağların gedişidir. Qara şahı dərhal Mate toruna cəlb etmək üçün vəzirinizi qurban verin!"
+          },
+          "solution": [
+            "d3h7",
+            "h8h7",
+            "g3h3"
+          ],
+          "success": {
+            "en": "Qxh7+! The king is dragged onto h7 and immediately checkmated by Rh3#.",
+            "az": "Qxh7+! Şah h7-yə çəkilir və dərhal Rh3# ilə Mate olur."
+          },
+          "hint": {
+            "en": "Capture on h7 with the queen, then slide the g3-rook to the h-file.",
+            "az": "Vəzirlə h7-ni vurun, sonra g3 topunu h-xəttinə keçirin."
+          }
+        },
+        {
+          "id": "decoy-4-queen-lure-fork",
+          "fen": "r1q3k1/pb3p1p/6p1/7N/8/7P/PP3PP1/2Q1R1K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Lure Black's queen onto e8 so your knight can fork it with the king!",
+            "az": "Ağların gedişidir. Atınızın onu şahla Fork-a salması üçün Qara vəziri e8-ə cəlb edin!"
+          },
+          "solution": [
+            "e1e8",
+            "c8e8",
+            "h5f6",
+            "g8f8",
+            "f6e8"
+          ],
+          "success": {
+            "en": "Re8! Capturing with ...Qxe8 lures the queen onto a fatal Knight Fork square (Nf6+).",
+            "az": "Re8! ...Qxe8 ilə vurmaq vəziri ölümcül Nf6+ at Fork-u xanasına cəlb edir."
+          },
+          "hint": {
+            "en": "Offer your rook on e8—if Black captures it, Nf6+ forks king and queen.",
+            "az": "Topunuzu e8-də təklif edin — Qaralar onu vurarsa, Nf6+ şahla vəziri Fork-a salacaq."
+          }
+        },
+        {
+          "id": "decoy-5-skewer-lure",
+          "fen": "q4rk1/pp1p2pp/8/8/6n1/8/PPQ3PP/R3N1K1 b - - 0 1",
+          "prompt": {
+            "en": "Black to move. Lure the White king onto a square where your knight can fork it with the queen!",
+            "az": "Qaraların gedişidir. Atınızın onu vəzirlə Fork-a salması üçün Ağ şahı tələyə cəlb edin!"
+          },
+          "solution": [
+            "f8f1",
+            "g1f1",
+            "g4e3",
+            "f1g1",
+            "e3c2"
+          ],
+          "success": {
+            "en": "Rf1+! The White king is forced to capture on f1, walking straight into the Ne3+ Royal Fork.",
+            "az": "Rf1+! Ağ şah f1-i vurmağa məcbur olur və birbaşa Ne3+ Royal Fork-una düşür."
+          },
+          "hint": {
+            "en": "Sacrifice your rook on f1 with Check!",
+            "az": "Topunuzu f1-də Check ilə qurban verin!"
+          }
+        },
+        {
+          "id": "decoy-6-king-backrank-decoy",
+          "fen": "3rkb1r/ppp1pppp/2n5/8/2B1q3/5N2/PP3PPP/R2Q1RK1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Your c4-bishop is under attack by the Black queen. Turn defence into a winning Decoy!",
+            "az": "Ağların gedişidir. c4 filiniz Qara vəzirin hücumu altındadır. Müdafiəni qalibiyyət gətirən Decoy-a çevirin!"
+          },
+          "solution": [
+            "c4f7",
+            "e8f7",
+            "f3g5",
+            "f7e8",
+            "g5e4"
+          ],
+          "success": {
+            "en": "Bxf7+! The Black king is forced to capture on f7, walking straight into the Ng5+ Royal Fork.",
+            "az": "Bxf7+! Qara şah f7-ni vurmağa məcbur olur və birbaşa Ng5+ Royal Fork-una düşür."
+          },
+          "hint": {
+            "en": "Sacrifice on f7 with Check so ...Kxf7 walks into a Knight Fork.",
+            "az": "...Kxf7 gedişinin at Fork-una düşməsi üçün f7-də Check ilə qurban verin."
+          }
+        }
+      ]
+    },
+    {
+      "id": "tactics-back-rank-mate",
+      "title": {
+        "en": "Back-rank mate",
+        "az": "Back-rank mate"
+      },
+      "level": "beginner",
+      "category": "tactics",
+      "ideas": [
+        {
+          "en": "A Back-rank mate occurs when a rook or queen delivers checkmate on the 8th (or 1st) rank because the enemy king is trapped behind its own unmoved Castling pawns.",
+          "az": "Back-rank mate top və ya vəzirin 8-ci (və ya 1-ci) üfüqi xətdə Mate verməsidir; bu zaman rəqib şahı öz yerindən tərpənməmiş Castling piyadalarının arxasında tələyə düşür."
+        },
+        {
+          "en": "Even when the back rank looks guarded by an enemy rook or queen, check whether you have two attackers against one defender, or whether you can deflect the defender away.",
+          "az": "Son sıra rəqib topu və ya vəziri ilə qorunmuş kimi görünsə belə, bir müdafiəçiyə qarşı iki hücumçunuzun olub-olmadığını və ya müdafiəçini uzaqlaşdıra biləcəyinizi yoxlayın."
+        },
+        {
+          "en": "Back-rank threats also win material without delivering mate: an enemy piece forced to stay on the back rank cannot recapture or defend other squares.",
+          "az": "Back-rank mate təhdidləri Mate etmədən də material qazandırır: son sıranı qorumağa məcbur qalan rəqib fiquru başqa xanaları müdafiə edə bilmir."
+        },
+        {
+          "en": "To prevent Back-rank mate against your own king, create \"luft\" (an escape square like h3/h6 or g3/g6) before trading down or leaving the back rank.",
+          "az": "Öz şahınıza qarşı Back-rank mate təhlükəsini önləmək üçün son sıranı tərk etməzdən əvvəl \"luft\" (h3/h6 və ya g3/g6 kimi qaçış xanası) yaradın."
+        }
+      ],
+      "challenges": [
+        {
+          "id": "brm-1-doubled-rooks",
+          "fen": "3rr1k1/pp3ppp/8/8/8/7P/PP2RPP1/4R1K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Break through Black's back-rank defence with your doubled rooks!",
+            "az": "Ağların gedişidir. Qoşalaşmış toplarınızla Qaraların son sıra müdafiəsini yarın!"
+          },
+          "solution": [
+            "e2e8",
+            "d8e8",
+            "e1e8"
+          ],
+          "success": {
+            "en": "Rxe8+ Rxe8 Rxe8#! Doubled rooks overwhelm a single back-rank defender.",
+            "az": "Rxe8+ Rxe8 Rxe8#! Qoşalaşmış toplar tək son sıra müdafiəçisini üstələyir."
+          },
+          "hint": {
+            "en": "Trade into the back rank on e8.",
+            "az": "e8-də mübadilə ilə son sıraya daxil olun."
+          }
+        },
+        {
+          "id": "brm-2-queen-sac-clearance",
+          "fen": "3rr1k1/pp3ppp/8/8/8/4Q2P/PP3PP1/4R1K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Sacrifice the queen to clear the e-file for a Back-rank mate!",
+            "az": "Ağların gedişidir. Back-rank mate üçün e-xəttini açmaq məqsədilə vəziri qurban verin!"
+          },
+          "solution": [
+            "e3e8",
+            "d8e8",
+            "e1e8"
+          ],
+          "success": {
+            "en": "Qxe8+ Rxe8 Rxe8#! The queen clears the file and removes one defender so the rook mates.",
+            "az": "Qxe8+ Rxe8 Rxe8#! Vəzir xətti açır və bir müdafiəçini aradan qaldırır, top isə Mate edir."
+          },
+          "hint": {
+            "en": "Capture on e8 with your queen first so the e1-rook can finish the job.",
+            "az": "e1 topunun işi bitirməsi üçün əvvəlcə vəzirlə e8-i vurun."
+          }
+        },
+        {
+          "id": "brm-3-bishop-cuts-luft",
+          "fen": "6k1/pp3ppp/2q5/2r5/8/8/PP1Q1PPP/2R3K1 b - - 0 1",
+          "prompt": {
+            "en": "Black to move. White's queen defends c1, but you have a battery on the c-file. Deliver Back-rank mate!",
+            "az": "Qaraların gedişidir. Ağ vəzir c1-i qoruyur, lakin sizin c-xəttində batareyanız var. Back-rank mate verin!"
+          },
+          "solution": [
+            "c5c1",
+            "d2c1",
+            "c6c1"
+          ],
+          "success": {
+            "en": "Rxc1+ Qxc1 Qxc1#! White's queen cannot defend c1 against both the rook and the queen.",
+            "az": "Rxc1+ Qxc1 Qxc1#! Ağ vəzir c1-i həm topa, həm də vəzirə qarşı qoruya bilmir."
+          },
+          "hint": {
+            "en": "Capture on c1 with the front piece of your battery first.",
+            "az": "Əvvəlcə batareyanızın ön fiquru ilə c1-i vurun."
+          }
+        },
+        {
+          "id": "brm-4-indirect-backrank-win",
+          "fen": "4r1k1/pp2Pppp/8/8/8/7P/PP3PP1/3R2K1 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Combine your d1-rook with the passed e7-pawn to force a Back-rank mate!",
+            "az": "Ağların gedişidir. Back-rank mate qurmaq üçün d1 topunu e7 keçid piyadası ilə əlaqələndirin!"
+          },
+          "solution": [
+            "d1d8",
+            "e8d8",
+            "e7d8q"
+          ],
+          "success": {
+            "en": "Rd8! If Black captures on d8, exd8=Q# is immediate Back-rank mate; otherwise Rxe8+ wins easily.",
+            "az": "Rd8! Qaralar d8-i vurarsa, exd8=Q# dərhal Back-rank mate olur; əks halda Rxe8+ asanlıqla udur."
+          },
+          "hint": {
+            "en": "Pin or challenge the e8-rook on the back rank so ...Rxd8 allows a deadly promotion.",
+            "az": "Son sırada e8 topuna meydan oxuyun ki, ...Rxd8 gedişi ölümcül çevrilməyə imkan versin."
+          }
+        },
+        {
+          "id": "brm-5-rook-bishop-arabian",
+          "fen": "3r2k1/pp1q1ppp/8/8/8/2Q4P/PP3PPK/3R4 w - - 0 1",
+          "prompt": {
+            "en": "White to move. Black's queen and rook defend each other and the back rank. Break through to force Back-rank mate!",
+            "az": "Ağların gedişidir. Qara vəzir və top bir-birini və son sıranı qoruyur. Back-rank mate qurmaq üçün müdafiəni yarın!"
+          },
+          "solution": [
+            "d1d7",
+            "d8d7",
+            "c3c8"
+          ],
+          "success": {
+            "en": "Rxd7! If Black recaptures with ...Rxd7, the c8-square is left unprotected for Qc8+ Rd8 Qxd8#.",
+            "az": "Rxd7! Qaralar ...Rxd7 ilə geri vursa, c8 xanası müdafiəsiz qalır və Qc8+ Rd8 Qxd8# Mate olur."
+          },
+          "hint": {
+            "en": "Capture the d7-queen with your rook first so ...Rxd7 allows Qc8+.",
+            "az": "...Rxd7 gedişinin Qc8+-a imkan verməsi üçün əvvəlcə topunuzla d7 vəzirini vurun."
+          }
+        },
+        {
+          "id": "brm-6-black-queen-sac-mate",
+          "fen": "3r2k1/pp3pp1/3q3p/8/8/8/PP3PPP/3R1RK1 b - - 0 1",
+          "prompt": {
+            "en": "Black to move. White's d1-rook is protected by f1, while your king has luft. Execute a Back-rank mate!",
+            "az": "Qaraların gedişidir. Ağların d1 topu f1 ilə qorunur, sizin şahınızın isə \"luft\"u var. Back-rank mate icra edin!"
+          },
+          "solution": [
+            "d6d1",
+            "f1d1",
+            "d8d1"
+          ],
+          "success": {
+            "en": "Qxd1 Rxd1 Rxd1#! Black trades into the back rank because White's king has no escape square.",
+            "az": "Qxd1 Rxd1 Rxd1#! Ağ şahın qaçış xanası olmadığı üçün Qaralar son sıraya daxil olaraq Mate edir."
+          },
+          "hint": {
+            "en": "Capture on d1 with the queen first so the d8-rook can deliver Mate.",
+            "az": "d8 topunun Mate verməsi üçün əvvəlcə vəzirlə d1-i vurun."
+          }
+        }
+      ]
+    }
+  ]
+}

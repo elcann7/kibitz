@@ -1,0 +1,604 @@
+{
+  "endgames": [
+    {
+      "id": "end-mate-kq-vs-k",
+      "title": {
+        "en": "King and Queen vs King",
+        "az": "Şah və Vəzir — Şaha qarşı"
+      },
+      "category": "checkmates",
+      "level": "beginner",
+      "fen": "8/8/8/4k3/8/8/3Q4/4K3 w - - 0 1",
+      "goal": "mate",
+      "maxMoves": 12,
+      "explanation": {
+        "en": "Drive the enemy king to the edge of the board by placing your queen a knight's jump away from it, shrinking its box step by step. Once the king is trapped on the edge, bring your own king closer to help deliver Checkmate—and always watch out for stalemate!",
+        "az": "Vəzirinizi rəqib şahından at sıçrayışı məsafəsində saxlayaraq onun hərəkət qutusunu addım-addım kiçildin və şahı lövhənin kənarına sıxışdırın. Rəqib şahı kənara düşdükdən sonra öz şahınızı yaxınlaşdırıb Mate verin — və həmişə Stalemate təhlükəsindən qorunun!"
+      },
+      "hint": {
+        "en": "Restrict the Black king with a queen move a knight's distance away, avoiding unnecessary checks.",
+        "az": "Lazımsız Check-lərdən yayınaraq vəzirinizi at sıçrayışı məsafəsinə qoyub Qara şahı məhdudlaşdırın."
+      }
+    },
+    {
+      "id": "end-mate-kr-vs-k",
+      "title": {
+        "en": "King and Rook vs King",
+        "az": "Şah və Top — Şaha qarşı"
+      },
+      "category": "checkmates",
+      "level": "beginner",
+      "fen": "8/8/4k3/8/8/8/3R4/4K3 w - - 0 1",
+      "goal": "mate",
+      "maxMoves": 18,
+      "explanation": {
+        "en": "Use your rook to cut off the enemy king along a rank or file, then march your own king up to seize Opposition. When both kings face each other with one square between them, give a rook Check along the rank or file to push the defending king back one row toward Checkmate.",
+        "az": "Topunuzla rəqib şahının yolunu xətt boyunca kəsin, sonra öz şahınızı irəli gətirib Opposition tutun. İki şah bir xana ara ilə üz-üzə dayandıqda, topunuzla Check verərək müdafiəçi şahı bir sıra geri sıxışdırın."
+      },
+      "hint": {
+        "en": "Cut off the Black king along the 5th rank first, then bring your king closer.",
+        "az": "Əvvəlcə 5-ci üfüqi xətt boyunca Qara şahın yolunu kəsin, sonra şahınızı yaxınlaşdırın."
+      }
+    },
+    {
+      "id": "end-mate-two-rooks",
+      "title": {
+        "en": "Two Rooks Ladder Mate",
+        "az": "İki Top ilə Nərdivan Mate"
+      },
+      "category": "checkmates",
+      "level": "beginner",
+      "fen": "8/8/8/4k3/8/8/R7/1R4K1 w - - 0 1",
+      "goal": "mate",
+      "maxMoves": 8,
+      "explanation": {
+        "en": "Alternate checks with your two rooks on adjacent ranks (or files) so each rook pushes the lone king one step closer to the edge—the classic \"ladder\" or \"lawnmower\" Mate. If the defending king approaches a rook, swing that rook to the far side of the board and continue the ladder.",
+        "az": "İki topunuzla qonşu xətlərdə növbə ilə Check verərək tək şahı addım-addım kənara sıxışdırın — bu klassik \"nərdivan\" Mate texnikasıdır. Rəqib şahı topa yaxınlaşarsa, həmin topu lövhənin əks tərəfinə köçürüb davam edin."
+      },
+      "hint": {
+        "en": "Start pushing the Black king back toward the 8th rank with Ra5+ or Rb4+.",
+        "az": "Ra5+ və ya Rb4+ ilə Qara şahı 8-ci sıraya doğru sıxışdırmağa başlayın."
+      }
+    },
+    {
+      "id": "end-mate-k2b-vs-k",
+      "title": {
+        "en": "King and Two Bishops vs King",
+        "az": "Şah və İki Fil — Şaha qarşı"
+      },
+      "category": "checkmates",
+      "level": "intermediate",
+      "fen": "8/2k5/8/3K4/2BB4/8/8/8 w - - 0 1",
+      "goal": "mate",
+      "maxMoves": 22,
+      "explanation": {
+        "en": "Place your two bishops side by side so they form an impenetrable diagonal barrier, then advance your king to herd the enemy king toward a corner. Once the king is near a corner, use waiting moves or bishop maneuvers to force it onto the corner square and deliver Checkmate.",
+        "az": "İki filinizi yan-yana yerləşdirərək keçilməz diaqonal sədd qurun, sonra şahınızı irəli çəkib rəqib şahını küncə sıxışdırın. Küncə yaxınlaşdıqda gözləmə gedişləri ilə şahı künc xanasına məcbur edib Mate verin."
+      },
+      "hint": {
+        "en": "Keep the bishops together on adjacent diagonals and bring your king up to restrict d6.",
+        "az": "Filləri qonşu diaqonallarda birlikdə saxlayın və şahınızı irəli gətirərək d6-nı məhdudlaşdırın."
+      }
+    },
+    {
+      "id": "end-mate-backrank-1",
+      "title": {
+        "en": "Back-Rank Mate Endgame",
+        "az": "Sonluqda Back-Rank Mate"
+      },
+      "category": "checkmates",
+      "level": "beginner",
+      "fen": "4r1k1/5ppp/8/8/8/7P/5PP1/3RR1K1 w - - 0 1",
+      "goal": "mate",
+      "maxMoves": 6,
+      "explanation": {
+        "en": "Even in simplified endgames, a king trapped behind three unmoved pawns is vulnerable to Back-rank mate. Trade off the defending rook with your battery so the second rook lands on the 8th rank with Checkmate.",
+        "az": "Sadələşdirilmiş sonluqlarda belə, üç yerindən tərpənməmiş piyadanın arxasında qalan şah Back-rank mate təhlükəsi altındadır. Batareyanızla müdafiəçi topu dəyişin ki, ikinci top 8-ci sırada Mate versin."
+      },
+      "hint": {
+        "en": "Capture on e8—if Black recaptures, you have a second rook ready.",
+        "az": "e8-i vurun — Qaralar geri vursa, ikinci topunuz hazırdır."
+      }
+    },
+    {
+      "id": "end-mate-backrank-2",
+      "title": {
+        "en": "Rook and Bishop Mating Net",
+        "az": "Top və Fil ilə Mate Toru"
+      },
+      "category": "checkmates",
+      "level": "intermediate",
+      "fen": "6k1/5p1p/6p1/8/8/2B4P/5PP1/3R2K1 w - - 0 1",
+      "goal": "mate",
+      "maxMoves": 8,
+      "explanation": {
+        "en": "When the opponent creates a dark-squared weakness around their castled king (such as ...g6 without a dark-squared bishop), your bishop and rook combine effortlessly. Deliver Check along the 8th rank to drive the king into the corner, then cut off the dark squares or double along the 8th rank for Mate.",
+        "az": "Rəqib Castling etdiyi şahın ətrafında qara xanaları zəiflətdikdə (məsələn, qara xanalı filsiz ...g6 oynadıqda), fil və topunuz asanlıqla birləşir. 8-ci xətdə Check verərək şahı küncə sıxışdırın və qara xanalardan Mate qurun."
+      },
+      "hint": {
+        "en": "Give Check on d8 and use the c3-bishop to seal the dark squares.",
+        "az": "d8-dən Check verin və qara xanaları bağlamaq üçün c3 filindən istifadə edin."
+      }
+    },
+    {
+      "id": "end-pawn-opposition-1",
+      "title": {
+        "en": "Outflanking with Opposition",
+        "az": "Opposition ilə Cinahdan Keçid"
+      },
+      "category": "pawn",
+      "level": "beginner",
+      "fen": "4k3/8/8/4K3/4P3/8/8/8 w - - 0 1",
+      "goal": "promote",
+      "maxMoves": 12,
+      "explanation": {
+        "en": "With your king in front of the pawn, use Opposition and outflanking to escort it to the 8th rank. Never push the pawn prematurely; advance your king first (1.Kd5 or 1.Kf5), step onto the 6th rank when the defending king gives way, and claim the promotion square.",
+        "az": "Şahınız piyadanın önündə olduqda, onu 8-ci sıraya aparmaq üçün Opposition və cinahdan keçid texnikasından istifadə edin. Piyadanı vaxtından əvvəl sürməyin; əvvəlcə şahınızı irəli çəkin və müdafiəçi şah geri çəkildikdə 6-cı sıranı tutun."
+      },
+      "hint": {
+        "en": "Step forward diagonally with your king (Kd5 or Kf5), keeping the pawn behind you.",
+        "az": "Piyadanı arxanızda saxlayaraq şahınızı diaqonal irəli (Kd5 və ya Kf5) aparın."
+      }
+    },
+    {
+      "id": "end-pawn-opposition-defend",
+      "title": {
+        "en": "Holding the Draw with Opposition",
+        "az": "Opposition ilə Heç-heçə Müdafiəsi"
+      },
+      "category": "pawn",
+      "level": "beginner",
+      "fen": "8/8/3k4/8/3PK3/8/8/8 b - - 0 1",
+      "goal": "draw",
+      "maxMoves": 12,
+      "explanation": {
+        "en": "When defending a single pawn down, keep your king directly in front of the pawn and seize Opposition whenever the attacker steps forward. After 1...Ke6!, you face the White king on the same file with one square between you, forcing White either to retreat or push the pawn into a stalemate draw.",
+        "az": "Bir piyada geridə qaldığınız sonluqda şahınızı düz piyadanın önündə saxlayın və hücumçu irəlilədikdə Opposition tutun. 1...Ke6! gedişi ilə Ağ şahla bir xana ara ilə üz-üzə dayanıb onu geri çəkilməyə və ya Stalemate heç-heçəsinə məcbur edirsiniz."
+      },
+      "hint": {
+        "en": "Take Direct Opposition right in front of the pawn.",
+        "az": "Düz piyadanın qarşısında Direct Opposition tutun."
+      }
+    },
+    {
+      "id": "end-pawn-square-promote",
+      "title": {
+        "en": "Rule of the Square (Breakaway)",
+        "az": "Kvadrat Qaydası (Qaçış)"
+      },
+      "category": "pawn",
+      "level": "beginner",
+      "fen": "8/8/8/1P6/8/8/6k1/4K3 w - - 0 1",
+      "goal": "promote",
+      "maxMoves": 8,
+      "explanation": {
+        "en": "Draw an imaginary square from your passed pawn to the promotion square (b5–b8–e8–e5). Because the Black king on g2 cannot step inside that square even after 1.b6 Kf3, your pawn races straight down the b-file untouched.",
+        "az": "Keçid piyadanızdan çevrilmə xanasına qədər xəyali kvadrat çəkin (b5–b8–e8–e5). g2-dəki Qara şah 1.b6 Kf3 sonrasında belə bu kvadratın içinə girə bilmədiyi üçün piyadanız b-xətti ilə maneəsiz vəzirə çıxır."
+      },
+      "hint": {
+        "en": "Count the squares—just push the b-pawn right away!",
+        "az": "Xanaları sayın — b-piyadasını dərhal irəli sürün!"
+      }
+    },
+    {
+      "id": "end-pawn-square-draw",
+      "title": {
+        "en": "Rule of the Square (Catching the Pawn)",
+        "az": "Kvadrat Qaydası (Piyadanı Tutmaq)"
+      },
+      "category": "pawn",
+      "level": "beginner",
+      "fen": "8/8/8/P7/4k3/8/8/4K3 b - - 0 1",
+      "goal": "draw",
+      "maxMoves": 10,
+      "explanation": {
+        "en": "White's pawn on a5 creates a 4x4 square (a5–a8–d8–d5). Because it is Black to move, 1...Kd5! steps directly inside the square and catches the pawn on a8 for a Draw.",
+        "az": "a5-dəki Ağ piyada 4x4 kvadrat yaradır (a5–a8–d8–d5). Gediş Qaraların olduğu üçün 1...Kd5! ilə birbaşa kvadratın içinə girirsiniz və piyadanı a8-də yaxalayaraq heç-heçə edirsiniz."
+      },
+      "hint": {
+        "en": "Step diagonally toward the pawn to enter the promotion square.",
+        "az": "Çevrilmə kvadratına girmək üçün diaqonal olaraq piyadaya doğru addımlayın."
+      }
+    },
+    {
+      "id": "end-pawn-key-squares",
+      "title": {
+        "en": "Seizing the 6th-Rank Key Squares",
+        "az": "6-cı Sıra Açar Xanalarını Tutmaq"
+      },
+      "category": "pawn",
+      "level": "intermediate",
+      "fen": "4k3/8/8/3KP3/8/8/8/8 w - - 0 1",
+      "goal": "promote",
+      "maxMoves": 10,
+      "explanation": {
+        "en": "For a pawn on the 5th rank (e5), the three squares directly in front of it on the 6th rank (d6, e6, f6) are Key Squares: placing your king on any of them wins regardless of who holds Opposition. Step onto e6 or d6 and escort the pawn home.",
+        "az": "5-ci sıradakı piyada (e5) üçün onun önündəki 6-cı sıra xanaları (d6, e6, f6) Açar Xanalardır: şahınızı bunlardan birinə qoymaq Opposition-dan asılı olmayaraq qalibiyyət gətirir. e6 və ya d6-ya çıxıb piyadanı vəzirə aparın."
+      },
+      "hint": {
+        "en": "Step onto the 6th rank right in front of your e5-pawn.",
+        "az": "e5 piyadanızın önündəki 6-cı sıraya addımlayın."
+      }
+    },
+    {
+      "id": "end-pawn-distant-opposition",
+      "title": {
+        "en": "Distant Opposition",
+        "az": "Uzaq Opposition"
+      },
+      "category": "pawn",
+      "level": "intermediate",
+      "fen": "4k3/8/8/8/8/4K3/4P3/8 w - - 0 1",
+      "goal": "promote",
+      "maxMoves": 16,
+      "explanation": {
+        "en": "With your king ahead of the e2-pawn, you also hold a spare tempo (e2-e3) to flip Opposition whenever needed. Advance your king boldly (1.Kf4 or 1.Kd4) to take Distant Opposition and outflank the Black king until your pawn promotes.",
+        "az": "Şahınız e2 piyadasının önündə olduqda, lazım gələndə Opposition-ı çevirmək üçün əlavə temponuz (e2-e3) var. Şahınızı cəsarətlə irəli aparın (1.Kf4 və ya 1.Kd4), Distant Opposition ilə Qara şahı cinahdan keçib piyadanı vəzirə çıxarın."
+      },
+      "hint": {
+        "en": "Move your king onto the same file as the Black king at an odd distance.",
+        "az": "Şahınızı Qara şahla eyni şaquli xəttə, tək sayda xana məsafəsinə qoyun."
+      }
+    },
+    {
+      "id": "end-pawn-outside-passed",
+      "title": {
+        "en": "Outside Passed Pawn Decoy",
+        "az": "Kənar Keçid Piyadası ilə Yayındırma"
+      },
+      "category": "pawn",
+      "level": "intermediate",
+      "fen": "8/5pp1/4k2p/8/P4K2/6P1/5P1P/8 w - - 0 1",
+      "goal": "win",
+      "maxMoves": 18,
+      "explanation": {
+        "en": "An outside passed pawn (like White's a-pawn) acts as a powerful decoy. Push it forward to force the Black king over to the queenside to capture it, then march your own king into the kingside to sweep up Black's undefended pawns.",
+        "az": "Kənar keçid piyadası (Ağların a-piyadası kimi) güclü yayındırıcı rolunu oynayır. Onu irəli sürərək Qara şahı vəzir cinahına çəkin, sonra öz şahınızla şah cinahına daxil olub Qaraların müdafiəsiz piyadalarını toplayın."
+      },
+      "hint": {
+        "en": "Advance the a-pawn to drag the Black king away from the kingside.",
+        "az": "Qara şahı şah cinahından uzaqlaşdırmaq üçün a-piyadasını irəli sürün."
+      }
+    },
+    {
+      "id": "end-pawn-breakthrough",
+      "title": {
+        "en": "Three-vs-Three Pawn Breakthrough",
+        "az": "Üçə-Üç Piyada Yarılması"
+      },
+      "category": "pawn",
+      "level": "intermediate",
+      "fen": "8/k4ppp/8/5PPP/8/8/8/K7 w - - 0 1",
+      "goal": "promote",
+      "maxMoves": 8,
+      "explanation": {
+        "en": "In a symmetrical 3-vs-3 pawn chain, you can sacrifice two pawns to force the third one through! Push the center pawn first (1.g6!); whichever way Black captures, you push the opposite wing pawn (f6 or h6) to clear an unstoppable path to promotion.",
+        "az": "Simmetrik 3-ə 3 piyada zəncirində üçüncü piyadanı keçirmək üçün iki piyada qurban verə bilərsiniz! Əvvəlcə ortadakı piyadanı sürün (1.g6!); Qaralar hansı tərəflə vursa, əks cinah piyadasını (f6 və ya h6) irəli sürüb qarşısıalınmaz çevrilmə yaradın."
+      },
+      "hint": {
+        "en": "Sacrifice the middle pawn first with 1.g6!",
+        "az": "Əvvəlcə ortadakı piyadanı 1.g6! ilə qurban verin!"
+      }
+    },
+    {
+      "id": "end-minor-wrong-bishop-draw",
+      "title": {
+        "en": "Wrong-Coloured Bishop Fortress",
+        "az": "Səhv Rəngli Fil Qalası (Heç-heçə)"
+      },
+      "category": "minor",
+      "level": "beginner",
+      "fen": "5k2/8/5K2/7P/8/8/4B3/8 b - - 0 1",
+      "goal": "draw",
+      "maxMoves": 12,
+      "explanation": {
+        "en": "A rook pawn plus a bishop that does not control the promotion square (here h8 is dark, while White's bishop is light-squared) cannot win if the defending king reaches the corner. Play 1...Kg8! and tuck into h8—White can never force you out without causing stalemate.",
+        "az": "Kənar piyada və çevrilmə xanasını görməyən fil (h8 qara xanadır, Ağların fili isə ağ xanalıdır) müdafiəçi şah küncə çatdıqda qalib gələ bilmir. 1...Kg8! oynayıb h8 küncünə keçin — Ağlar Stalemate olmadan sizi çıxara bilməz."
+      },
+      "hint": {
+        "en": "Head straight for the h8 corner square.",
+        "az": "Birbaşa h8 künc xanasına doğru gedin."
+      }
+    },
+    {
+      "id": "end-minor-wrong-bishop-race",
+      "title": {
+        "en": "Racing to the Wrong-Bishop Corner",
+        "az": "Səhv Fil Küncünə Qaçış"
+      },
+      "category": "minor",
+      "level": "intermediate",
+      "fen": "8/8/3k4/8/7P/3B4/5K2/8 b - - 0 1",
+      "goal": "draw",
+      "maxMoves": 15,
+      "explanation": {
+        "en": "Even from a distance, the defender draws a wrong-coloured bishop endgame as long as the king reaches the corner ahead of the attacker. Sprint toward h8 via e7/f7/g8 (or e6/f6/g7), ignoring the center.",
+        "az": "Uzaqdan belə, müdafiəçi şah hücumçudan əvvəl küncə çata bildiyi müddətcə səhv rəngli fil sonluğunda heç-heçə edir. Mərkəzə fikir vermədən h8 küncünə qaçın."
+      },
+      "hint": {
+        "en": "Run directly toward the kingside corner (h8).",
+        "az": "Birbaşa şah cinahındakı küncə (h8) doğru qaçın."
+      }
+    },
+    {
+      "id": "end-minor-bishop-vs-pawns-win",
+      "title": {
+        "en": "Bishop and Pawn vs Pawns",
+        "az": "Fil və Piyada — Piyadalara qarşı"
+      },
+      "category": "minor",
+      "level": "intermediate",
+      "fen": "8/5p2/6p1/4k3/2P3P1/4B3/5K2/8 w - - 0 1",
+      "goal": "win",
+      "maxMoves": 18,
+      "explanation": {
+        "en": "With an extra bishop in a pawn endgame, keep your bishop active to fix the enemy pawns on the bishop's color while invading with your king. Use Tempo and Zugzwang to win Black's pawns and promote your own.",
+        "az": "Piyada sonluğunda artıq filiniz olduqda, fili aktiv saxlayıb rəqib piyadalarını filin rəngindəki xanalarda saxlayın və şahınızla hücum edin. Tempo və Zugzwang ilə Qara piyadaları udub öz piyadanızı vəzirə çıxarın."
+      },
+      "hint": {
+        "en": "Activate your king toward the center and target Black's pawns.",
+        "az": "Şahınızı mərkəzə aktivləşdirin və Qara piyadaları hədəfə alın."
+      }
+    },
+    {
+      "id": "end-minor-bishop-vs-pawns-draw",
+      "title": {
+        "en": "Bishop Stopping Connected Pawns",
+        "az": "Fil ilə Bağlı Piyadaları Dayandırmaq"
+      },
+      "category": "minor",
+      "level": "intermediate",
+      "fen": "8/8/8/1k6/1pp5/8/3B4/3K4 w - - 0 1",
+      "goal": "draw",
+      "maxMoves": 15,
+      "explanation": {
+        "en": "A single bishop can hold two connected passed pawns as long as your king helps blockade them. Step your king in front of the pawns (or sacrifice the bishop for the last pawn once your king covers the other) to secure the Draw.",
+        "az": "Şahınız blokadaya kömək etdiyi müddətcə tək fil iki bağlı keçid piyadasını saxlaya bilər. Şahınızı piyadaların önünə gətirin (və ya şah digərini tutduqdan sonra fili son piyadaya dəyişin) və heç-heçə edin."
+      },
+      "hint": {
+        "en": "Bring your king across to blockade the pawns on the dark squares while your bishop covers the light squares.",
+        "az": "Filiniz ağ xanaları qoruyarkən şahınızı qara xanalarda piyadaların qarşısına çəkin."
+      }
+    },
+    {
+      "id": "end-minor-good-bishop-win",
+      "title": {
+        "en": "Right-Coloured Bishop Promotion",
+        "az": "Düzgün Rəngli Fil ilə Çevrilmə"
+      },
+      "category": "minor",
+      "level": "intermediate",
+      "fen": "7k/8/5K2/7P/8/8/3B4/8 w - - 0 1",
+      "goal": "promote",
+      "maxMoves": 14,
+      "explanation": {
+        "en": "Unlike the wrong-coloured bishop case, here h8 is a dark square and White's bishop is dark-squared! Use your bishop to cover h8 (or force the defending king out of the corner with tempo checks) and advance the h-pawn safely to promotion.",
+        "az": "Səhv rəngli fil halından fərqli olaraq, burada h8 qara xanadır və Ağların fili də qara xanalıdır! Filinizlə h8-i nəzarətə götürərək (və ya gözləmə/Check gedişi ilə şahı küncdən çıxararaq) h-piyadasını vəzirə aparın."
+      },
+      "hint": {
+        "en": "Drive the Black king away from h8 by controlling the dark squares.",
+        "az": "Qara xanalara nəzarət edərək Qara şahı h8-dən uzaqlaşdırın."
+      }
+    },
+    {
+      "id": "end-rook-lucena-win",
+      "title": {
+        "en": "Lucena Position (Building the Bridge)",
+        "az": "Lucena Position (Körpü Qurmaq)"
+      },
+      "category": "rook",
+      "level": "intermediate",
+      "fen": "1K1k4/1P6/8/8/8/8/4R3/2r5 w - - 0 1",
+      "goal": "promote",
+      "maxMoves": 12,
+      "explanation": {
+        "en": "The Lucena Position is the most important winning rook endgame. First give a rook Check to drive the enemy king one file away from your pawn, then lift your rook to the 4th rank to \"build a bridge\"—shielding your king from vertical checks so the pawn promotes.",
+        "az": "Lucena Position top sonluqlarının ən vacib qalibiyyət mövqeyidir. Əvvəlcə topla Check verərək rəqib şahını piyadanızdan bir xətt uzaqlaşdırın, sonra topunuzu 4-cü sıraya qaldırıb \"körpü qurun\" — şahınızı şaquli Check-lərdən qoruyub piyadanı vəzirə çıxarın."
+      },
+      "hint": {
+        "en": "Give Check on the d-file to push the Black king aside, then lift your rook to the 4th rank.",
+        "az": "Qara şahı kənara itələmək üçün d-xəttindən Check verin, sonra topu 4-cü sıraya qaldırın."
+      }
+    },
+    {
+      "id": "end-rook-lucena-bridge",
+      "title": {
+        "en": "Completing the Lucena Bridge",
+        "az": "Lucena Körpüsünü Tamamlamaq"
+      },
+      "category": "rook",
+      "level": "intermediate",
+      "fen": "3K4/3P1k2/8/8/4R3/8/8/2r5 w - - 0 1",
+      "goal": "promote",
+      "maxMoves": 10,
+      "explanation": {
+        "en": "Your rook is already lifted to the 4th rank! Step your king out (1.Kc7) and weave toward the d-file when Black checks from behind, then interpose your rook on d4 to complete the Lucena bridge and promote.",
+        "az": "Topunuz artıq 4-cü sıraya qaldırılıb! Şahınızı çıxarın (1.Kc7), Qaralar arxadan Check verdikdə şahınızı irəlilədin və topunuzu d4-ə qoyaraq Lucena körpüsünü tamamlayın."
+      },
+      "hint": {
+        "en": "Step out with your king and prepare Rd4 to block Black's checks.",
+        "az": "Şahınızı çıxarın və Qaraların Check-lərini bağlamaq üçün Rd4 gedişinə hazırlaşın."
+      }
+    },
+    {
+      "id": "end-rook-philidor-draw",
+      "title": {
+        "en": "Philidor Position (3rd-Rank Defence)",
+        "az": "Philidor Position (3-cü Sıra Müdafiəsi)"
+      },
+      "category": "rook",
+      "level": "intermediate",
+      "fen": "4k3/8/1r6/4PK2/8/8/8/R7 b - - 0 1",
+      "goal": "draw",
+      "maxMoves": 15,
+      "explanation": {
+        "en": "The Philidor Position is the cornerstone drawing method in rook + pawn vs rook endgames. Keep your rook on the 6th rank (your 3rd rank) to deny the White king entry; the moment White pushes the pawn to e6, swing your rook all the way to the 1st rank and deliver relentless checks from behind.",
+        "az": "Philidor Position top + piyada — topa qarşı sonluqlarda əsas heç-heçə üsuludur. Ağ şahın irəli keçməməsi üçün topunuzu 6-cı sırada (öz 3-cü sıranızda) saxlayın; Ağlar piyadanı e6-ya sürdüyü anda topunuzu 1-ci sıraya endirib arxadan fasiləsiz Check verin."
+      },
+      "hint": {
+        "en": "Keep your rook active along the 6th rank until White advances the e-pawn to e6.",
+        "az": "Ağlar e-piyadasını e6-ya sürənə qədər topunuzu 6-cı sırada saxlayın."
+      }
+    },
+    {
+      "id": "end-rook-philidor-back-rank",
+      "title": {
+        "en": "Philidor Checks from Behind",
+        "az": "Philidor — Arxadan Check-lər"
+      },
+      "category": "rook",
+      "level": "intermediate",
+      "fen": "4k3/8/1r2P3/5K2/8/8/8/R7 b - - 0 1",
+      "goal": "draw",
+      "maxMoves": 15,
+      "explanation": {
+        "en": "White has just pushed the pawn to e6, taking away the shelter square for their king. Immediately drop your rook to the back rank (1...Rb1!)—White's king has nowhere to hide from perpetual checks along the 1st and 2nd ranks.",
+        "az": "Ağlar piyadanı indicə e6-ya sürdü və bununla da öz şahının sığınacaq xanasını tutdu. Dərhal topunuzu son sıraya endirin (1...Rb1!) — Ağ şahın arxadan gələn sonsuz Check-lərdən gizlənəcək yeri yoxdur."
+      },
+      "hint": {
+        "en": "Drop your rook to the 1st rank immediately to prepare checks from behind.",
+        "az": "Arxadan Check-lərə hazırlaşmaq üçün topunuzu dərhal 1-ci sıraya endirin."
+      }
+    },
+    {
+      "id": "end-rook-behind-passed-win",
+      "title": {
+        "en": "Rook Behind Your Passed Pawn",
+        "az": "Öz Keçid Piyadasının Arxasında Top"
+      },
+      "category": "rook",
+      "level": "intermediate",
+      "fen": "r7/5k2/P7/8/1K6/8/8/4R3 w - - 0 1",
+      "goal": "promote",
+      "maxMoves": 14,
+      "explanation": {
+        "en": "Tarrasch's famous rule states that rooks belong behind passed pawns—yours or your opponent's! Here Black's rook is stuck passively in front of the a6-pawn; swing your rook behind it (or march your king to b7) so every advance of the pawn gains space for your rook.",
+        "az": "Tarraşın məşhur qaydasına görə, top keçid piyadasının arxasında durmalıdır! Burada Qaraların topu a6 piyadasının qarşısında passiv qalıb; öz topunuzu piyadanın arxasına keçirin (və ya şahınızı b7-yə aparın) və piyadanı vəzirə çıxarın."
+      },
+      "hint": {
+        "en": "Put your rook behind the a6-pawn (Ra1) or escort it with Kb5-b6.",
+        "az": "Topunuzu a6 piyadasının arxasına (Ra1) qoyun və ya Kb5-b6 ilə piyadanı müşayiət edin."
+      }
+    },
+    {
+      "id": "end-rook-behind-passed-draw",
+      "title": {
+        "en": "Rook Behind Enemy Passed Pawn",
+        "az": "Rəqib Keçid Piyadasının Arxasında Top"
+      },
+      "category": "rook",
+      "level": "intermediate",
+      "fen": "R7/P7/5k2/1K6/8/8/8/r7 b - - 0 1",
+      "goal": "draw",
+      "maxMoves": 15,
+      "explanation": {
+        "en": "When defending against an advanced rook pawn, place your rook behind the passed pawn (or harass the attacker's king from the side/behind if it tries to hide in front of its pawn). Because White's rook is trapped passively on a8, perpetual checks and attacks on a7 hold the Draw.",
+        "az": "İrəli çıxmış piyadaya qarşı müdafiədə topunuzu keçid piyadasının arxasına yerləşdirin (və ya Ağ şah piyadanın önünə keçərsə, yandan/arxadan Check verin). Ağların topu a8-də passiv qaldığı üçün fasiləsiz Check-lər heç-heçəni təmin edir."
+      },
+      "hint": {
+        "en": "Give checks with your rook along the 1st/b-file and keep your rook active behind the a-pawn.",
+        "az": "Topunuzla Check-lər verin və onu a-piyadasının arxasında aktiv saxlayın."
+      }
+    },
+    {
+      "id": "end-rook-cut-off-king",
+      "title": {
+        "en": "Cutting Off the Enemy King",
+        "az": "Rəqib Şahının Yolunu Kəsmək"
+      },
+      "category": "rook",
+      "level": "advanced",
+      "fen": "r7/8/6k1/3P4/3K4/8/8/2R5 w - - 0 1",
+      "goal": "win",
+      "maxMoves": 16,
+      "explanation": {
+        "en": "One of the strongest techniques in rook endgames is cutting off the defending king along a file so it cannot join the defence of the passed pawn. Swing your rook to the e-file (1.Re1!) to build an invisible wall between Black's king and your d-pawn, then advance the king and pawn together.",
+        "az": "Top sonluqlarında ən güclü üsullardan biri müdafiəçi şahın yolunu şaquli xətt boyunca kəsərək onun keçid piyadasına çatmasını əngəlləməkdir. Topunuzu e-xəttinə (1.Re1!) gətirib Qara şahla d-piyadanız arasına sədd çəkin, sonra şah və piyadanı birlikdə irəlilədin."
+      },
+      "hint": {
+        "en": "Cut off the Black king along the e-file with 1.Re1.",
+        "az": "1.Re1 ilə Qara şahın yolunu e-xətti boyunca kəsin."
+      }
+    },
+    {
+      "id": "end-queen-vs-center-pawn",
+      "title": {
+        "en": "Queen vs 7th-Rank Center Pawn",
+        "az": "Vəzir — 7-ci Sıra Mərkəz Piyadasına qarşı"
+      },
+      "category": "queen",
+      "level": "intermediate",
+      "fen": "8/8/8/8/8/2Q5/4pk2/K7 w - - 0 1",
+      "goal": "win",
+      "maxMoves": 18,
+      "explanation": {
+        "en": "A queen beats a 7th-rank center (d/e) or knight (b/g) pawn using the \"staircase\" method: give checks to force the defending king in front of its own pawn (on e1), freeing one Tempo to bring your own king closer. Repeat until your king arrives to capture the pawn or deliver Mate.",
+        "az": "Vəzir 7-ci sıradakı mərkəz (d/e) və ya at (b/g) piyadasına qarşı \"pilləkən\" üsulu ilə qalib gəlir: Check-lər verərək müdafiəçi şahı öz piyadasının önünə (e1-ə) keçməyə məcbur edin, bu yolla şahınızı yaxınlaşdırmaq üçün bir Tempo qazanın."
+      },
+      "hint": {
+        "en": "Give checks to force the Black king onto e1 in front of the pawn, then bring your king closer.",
+        "az": "Qara şahı piyadanın önünə (e1-ə) məcbur etmək üçün Check-lər verin, sonra şahınızı yaxınlaşdırın."
+      }
+    },
+    {
+      "id": "end-queen-vs-knight-pawn",
+      "title": {
+        "en": "Queen vs 7th-Rank Knight Pawn",
+        "az": "Vəzir — 7-ci Sıra At Piyadasına qarşı"
+      },
+      "category": "queen",
+      "level": "intermediate",
+      "fen": "8/8/8/8/8/5Q2/1pk5/7K w - - 0 1",
+      "goal": "win",
+      "maxMoves": 18,
+      "explanation": {
+        "en": "Against a knight pawn (b2 or g2) on the 7th rank, there is no corner stalemate trick because the king still has room on a1 when pinned or blocked, wait—watch out for stalemate if Black plays ...Ka1 after you check! Use accurate queen checks (for example pinning on b1/b3) to force ...Kb1 and step your king closer step by step.",
+        "az": "7-ci sıradakı at piyadasına (b2 və ya g2) qarşı müdafiəçinin Stalemate hiyləsi işləmir, lakin ehtiyatlı olub ...Ka1 sonrasında Stalemate verməməlisiniz. Dəqiq vəzir Check-ləri ilə şahı b1-ə məcbur edib öz şahınızı addım-addım yaxınlaşdırın."
+      },
+      "hint": {
+        "en": "Force the Black king onto b1 with queen checks so your king gains time to approach.",
+        "az": "Şahınızın yaxınlaşması üçün vəzir Check-ləri ilə Qara şahı b1-ə məcbur edin."
+      }
+    },
+    {
+      "id": "end-queen-vs-bishop-pawn-draw",
+      "title": {
+        "en": "7th-Rank Bishop Pawn Stalemate Trick",
+        "az": "7-ci Sıra Fil Piyadası — Stalemate Hiyləsi"
+      },
+      "category": "queen",
+      "level": "advanced",
+      "fen": "K7/8/8/8/3Q4/8/5pk1/8 b - - 0 1",
+      "goal": "draw",
+      "maxMoves": 15,
+      "explanation": {
+        "en": "When the attacking king is far away, a 7th-rank bishop pawn (f2 or c2) draws against a queen thanks to a famous stalemate resource! Retreat toward the h1 corner rather than blocking f1 prematurely—if White captures on f2 while your king sits on h1, it is instant Stalemate.",
+        "az": "Hücumçu şah uzaqda olduqda, 7-ci sıradakı fil piyadası (f2 və ya c2) məşhur Stalemate hiyləsi sayəsində vəzirə qarşı heç-heçə edir! f1-i vaxtından əvvəl bağlamaq əvəzinə h1 küncünə çəkilin — şahınız h1-də ikən Ağlar f2-ni vursa, dərhal Stalemate olur."
+      },
+      "hint": {
+        "en": "Aim for the h1 corner where capturing your f2-pawn causes Stalemate.",
+        "az": "f2 piyadasının vurulmasının Stalemate yaradacağı h1 küncünə yönəlin."
+      }
+    },
+    {
+      "id": "end-queen-vs-rook-pawn-draw",
+      "title": {
+        "en": "7th-Rank Rook Pawn Draw",
+        "az": "7-ci Sıra Kənar Piyada Heç-heçəsi"
+      },
+      "category": "queen",
+      "level": "advanced",
+      "fen": "7K/8/8/8/3Q4/8/p1k5/8 b - - 0 1",
+      "goal": "draw",
+      "maxMoves": 15,
+      "explanation": {
+        "en": "Like the bishop pawn, a 7th-rank rook pawn (a2 or h2) holds a theoretical Draw against a lone queen whenever the attacking king is too far away. Tuck your king onto a1 when checked; White cannot make progress because releasing the queen lets you promote, while keeping it in front causes Stalemate.",
+        "az": "Fil piyadası kimi, 7-ci sıradakı kənar piyada (a2 və ya h2) da hücumçu şah uzaqda olduqda tək vəzirə qarşı heç-heçə edir. Check veriləndə şahınızı a1-ə çəkin — Ağlar vəziri çəksə piyada çevrilir, öndə saxlasa Stalemate olur."
+      },
+      "hint": {
+        "en": "Step into the a1-b1 corner squares (avoiding losing the pawn without stalemate) to hold the Draw.",
+        "az": "Heç-heçəni qorumaq üçün a1-b1 künc xanalarına çəkilin."
+      }
+    }
+  ]
+}

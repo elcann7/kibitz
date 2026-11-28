@@ -24,6 +24,7 @@ export class OutpostDB extends Dexie {
   dailyActivity!: EntityTable<DailyActivityRecord, 'date'>;
   themeProgress!: EntityTable<ThemeProgressRecord, 'theme'>;
   repertoire!: EntityTable<RepertoirePosition, 'id'>;
+  lessonProgress!: EntityTable<LessonProgressRecord, 'id'>;
 
   constructor(name = 'outpost-db') {
     super(name);
@@ -87,7 +88,28 @@ export class OutpostDB extends Dexie {
       themeProgress: 'theme, updatedAt',
       repertoire: 'id, updatedAt',
     });
+
+    // Version 6: solved lesson challenges and completed endgame drills.
+    this.version(6).stores({
+      games: 'id, endTime, status, timeClass, openingEco, importedAt, source',
+      analyses: 'gameId, createdAt',
+      evalCache: 'fen, depth, updatedAt',
+      puzzleProgress: 'id, source, gameId, rating, *themes, nextDueAt, lastAttemptAt',
+      srsCards: 'id, kind, refId, courseId, lineId, dueAt',
+      settings: 'id',
+      dailyActivity: 'date, updatedAt',
+      themeProgress: 'theme, updatedAt',
+      repertoire: 'id, updatedAt',
+      lessonProgress: 'id, updatedAt',
+    });
   }
+}
+
+/** Solved challenge ids per lesson; for endgame drills `solved` is ['done'] once passed. */
+export interface LessonProgressRecord {
+  id: string;
+  solved: string[];
+  updatedAt: number;
 }
 
 export const db = new OutpostDB();

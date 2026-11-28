@@ -7,6 +7,7 @@ import type { TranslationKey } from '../../i18n';
 import {
   AnalysisNavIcon,
   GamesNavIcon,
+  LessonsNavIcon,
   OpeningsNavIcon,
   PlayNavIcon,
   ProgressNavIcon,
@@ -32,6 +33,7 @@ const PRIMARY_NAV: readonly NavItem[] = [
   { to: '/analysis', labelKey: 'nav.analysis', icon: AnalysisNavIcon, colorVar: 'var(--nav-analysis)' },
   { to: '/puzzles', labelKey: 'nav.puzzles', icon: PuzzlesNavIcon, colorVar: 'var(--nav-puzzles)' },
   { to: '/openings', labelKey: 'nav.openings', icon: OpeningsNavIcon, colorVar: 'var(--nav-openings)' },
+  { to: '/lessons', labelKey: 'nav.lessons', icon: LessonsNavIcon, colorVar: 'var(--nav-lessons)' },
   { to: '/progress', labelKey: 'nav.progress', icon: ProgressNavIcon, colorVar: 'var(--nav-progress)' },
 ];
 
