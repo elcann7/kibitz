@@ -6,7 +6,7 @@ describe('db helpers', () => {
     const defaults = createDefaultSettings();
     expect(defaults.id).toBe('default');
     expect(defaults.language).toBe('az');
-    expect(defaults.boardTheme).toBe('olive');
+    expect(defaults.boardTheme).toBe('green');
     expect(defaults.pieceSet).toBe('staunty');
     expect(defaults.soundEnabled).toBe(true);
     expect(defaults.soundVolume).toBe(0.4);

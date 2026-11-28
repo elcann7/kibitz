@@ -11,6 +11,7 @@ import {
   type PromotionPiece,
   type Square,
 } from '../Board';
+import { CoachBubble, type CoachBubbleTone } from '../CoachBubble';
 import { computeCourseLine, type ComputedLinePly } from '../../training/courses';
 import {
   findCheckedKingSquare,
@@ -378,10 +379,10 @@ function OpeningDrillLine({
 
   const lineFailed = hadMistake || usedHint;
 
-  const statusTone = (() => {
-    if (finished && !lineFailed) return 'trainer-note-box--success';
-    if (wrongArrow || (finished && lineFailed)) return 'trainer-note-box--fail';
-    return '';
+  const bubbleTone: CoachBubbleTone = (() => {
+    if (finished && !lineFailed) return 'success';
+    if (wrongArrow || (finished && lineFailed)) return 'blunder';
+    return 'neutral';
   })();
 
   const statusHeadline = (() => {
@@ -498,14 +499,12 @@ function OpeningDrillLine({
               </div>
             </div>
 
-            <div className={`trainer-note-box ${statusTone}`}>
-              <p className="trainer-note-box__serif">{statusHeadline}</p>
+            <CoachBubble tone={bubbleTone}>
+              <p className="coach-bubble__serif">{statusHeadline}</p>
               {contextNote && (
-                <p className="trainer-note-box__sub trainer-note-box__sub--serif">
-                  {contextNote}
-                </p>
+                <p className="coach-bubble__sub coach-bubble__sub--serif">{contextNote}</p>
               )}
-            </div>
+            </CoachBubble>
 
             <div className="trainer-drill-actions">
               {!finished ? (

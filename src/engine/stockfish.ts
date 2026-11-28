@@ -172,6 +172,7 @@ export interface EvaluateOptions {
   threads?: number;
   multiPv?: number;
   useCache?: boolean;
+  timeCapMs?: number;
   signal?: AbortSignal;
 }
 
@@ -188,6 +189,7 @@ interface QueuedTask {
   threads: number;
   multiPv: number;
   useCache: boolean;
+  timeCapMs?: number;
   signal?: AbortSignal;
   resolve: (value: PositionEval) => void;
   reject: (err: unknown) => void;
@@ -218,7 +220,7 @@ export class StockfishEngine {
   }
 
   public evaluate(fen: string, options: EvaluateOptions): Promise<PositionEval> {
-    const { depth, threads = 1, multiPv = 2, useCache = true, signal } = options;
+    const { depth, threads = 1, multiPv = 2, useCache = true, timeCapMs, signal } = options;
 
     if (signal?.aborted) {
       return Promise.reject(new AbortError());
@@ -236,6 +238,7 @@ export class StockfishEngine {
         threads: Math.max(1, threads),
         multiPv: Math.max(1, multiPv),
         useCache,
+        timeCapMs,
         signal,
         resolve,
         reject,
@@ -480,7 +483,8 @@ export class StockfishEngine {
       this.send(`position fen ${task.fen}`);
       // Depth target with a per-position time cap: whichever comes first. Without the cap a
       // sharp middlegame position could take seconds and a 70-ply game several minutes.
-      this.send(`go depth ${task.depth} movetime ${positionTimeCapMs()}`);
+      const capMs = task.timeCapMs ?? positionTimeCapMs();
+      this.send(`go depth ${task.depth} movetime ${capMs}`);
     });
 
     if (task.signal?.aborted) {

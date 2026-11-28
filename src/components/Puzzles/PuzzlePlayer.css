@@ -57,7 +57,7 @@
   font-family: var(--font-serif);
   font-size: 1.1875rem;
   line-height: 1.5rem;
-  font-weight: 500;
+  font-weight: var(--weight-heading);
 }
 
 .puzzle-card__badges {

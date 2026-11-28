@@ -1,0 +1,202 @@
+.coach-bubble {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.coach-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.coach-avatar__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.coach-bubble__box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background-color: var(--coach-bubble-bg);
+  color: var(--coach-bubble-text);
+  border: 1.5px solid var(--coach-bubble-border);
+  border-radius: 12px;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Left speech-bubble tail pointing toward avatar */
+.coach-bubble__tail {
+  position: absolute;
+  top: 14px;
+  left: -8px;
+  width: 13px;
+  height: 13px;
+  background-color: var(--coach-bubble-bg);
+  border-left: 1.5px solid var(--coach-bubble-border);
+  border-bottom: 1.5px solid var(--coach-bubble-border);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.coach-bubble__box--success {
+  border-color: var(--success);
+}
+
+.coach-bubble__box--success .coach-bubble__tail {
+  border-left-color: var(--success);
+  border-bottom-color: var(--success);
+}
+
+.coach-bubble__box--mistake {
+  border-color: var(--class-mistake);
+}
+
+.coach-bubble__box--mistake .coach-bubble__tail {
+  border-left-color: var(--class-mistake);
+  border-bottom-color: var(--class-mistake);
+}
+
+.coach-bubble__box--blunder {
+  border-color: var(--class-blunder);
+}
+
+.coach-bubble__box--blunder .coach-bubble__tail {
+  border-left-color: var(--class-blunder);
+  border-bottom-color: var(--class-blunder);
+}
+
+.coach-bubble__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.coach-bubble__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.coach-bubble__headline {
+  font-family: var(--font-serif);
+  font-size: 1.125rem;
+  line-height: 1.4rem;
+  font-weight: 700;
+  color: var(--coach-bubble-text);
+}
+
+.coach-bubble__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--coach-bubble-muted);
+}
+
+.coach-bubble__right {
+  flex-shrink: 0;
+}
+
+.coach-bubble__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.coach-bubble__serif {
+  font-family: var(--font-serif);
+  font-size: var(--text-coach);
+  line-height: var(--leading-coach);
+  color: var(--coach-bubble-text);
+}
+
+.coach-bubble__sub {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--coach-bubble-muted);
+}
+
+.coach-bubble__sub--serif {
+  font-family: var(--font-serif);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--coach-bubble-text);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--coach-bubble-border);
+}
+
+.coach-bubble__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* Ensure secondary buttons inside the light coach bubble have high contrast in dark mode too */
+.coach-bubble__box .btn:not(.btn-primary):not(.btn-ghost) {
+  background-color: #ffffff;
+  color: var(--coach-bubble-text);
+  border-color: var(--coach-bubble-border);
+  box-shadow: 0 2px 0 #c9bfb0;
+}
+
+.coach-bubble__box .btn:not(.btn-primary):not(.btn-ghost):hover:not(:disabled) {
+  background-color: var(--coach-bubble-surface-2);
+}
+
+.coach-bubble__box .btn:not(.btn-primary):not(.btn-ghost):active:not(:disabled) {
+  box-shadow: 0 1px 0 #c9bfb0;
+}
+
+.coach-bubble__box .coach-btn--active {
+  border-color: #8a5f12 !important;
+  color: #8a5f12 !important;
+  background-color: #f4ebd8 !important;
+}
+
+.coach-bubble__retry-box {
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  border: 1.5px solid var(--coach-bubble-border);
+  background-color: var(--coach-bubble-surface-2);
+  color: var(--coach-bubble-text);
+}
+
+.coach-bubble__retry-box--success {
+  border-color: var(--success);
+}
+
+.coach-bubble__retry-box--fail {
+  border-color: var(--danger);
+}
+
+.coach-bubble__retry-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--coach-bubble-muted);
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .coach-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .coach-bubble__box {
+    padding: var(--space-3);
+  }
+}

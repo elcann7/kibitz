@@ -69,25 +69,26 @@
   box-shadow: inset 0 0 0 3px var(--board-legal-dot);
 }
 
-/* Coordinates: inside board corners, Plex Mono 10px, opposite square colour */
+/* Coordinates: inside board corners, Plex Mono 12px bold, opposite square colour */
 .board__coord {
   position: absolute;
   font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.02em;
   pointer-events: none;
   z-index: 2;
 }
 
 .board__coord--rank {
-  top: 3px;
-  left: 4px;
+  top: 4px;
+  left: 5px;
 }
 
 .board__coord--file {
-  bottom: 3px;
-  right: 4px;
+  bottom: 4px;
+  right: 5px;
 }
 
 /* Legal move markers */
@@ -110,12 +111,13 @@
   z-index: 4;
 }
 
-/* Pieces */
+/* Pieces (~96% of square, centred, smooth subpixel rendering) */
 .board__piece {
   position: relative;
-  width: 88%;
-  height: 88%;
+  width: 96%;
+  height: 96%;
   object-fit: contain;
+  image-rendering: auto;
   pointer-events: none;
   z-index: 5;
   will-change: transform;
@@ -141,9 +143,10 @@
 }
 
 .board__capture-ghost {
-  width: 88%;
-  height: 88%;
+  width: 96%;
+  height: 96%;
   object-fit: contain;
+  image-rendering: auto;
   pointer-events: none;
 }
 

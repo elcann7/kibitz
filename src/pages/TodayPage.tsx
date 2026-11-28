@@ -8,6 +8,7 @@ import {
   computeDefaultTargetRating,
   refreshChessComStatsIfStale,
 } from '../services/chesscom';
+import { filterGamesForAccount } from '../services/accountGames';
 import { formatTimeControl } from '../services/pgn';
 import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
@@ -42,14 +43,17 @@ export function TodayPage() {
   const hydrate = useAppStore((s) => s.hydrate);
 
   const username = settings.username;
-  const rapidRating = settings.chessComRapidRating;
+  const rapidRating =
+    settings.chessComStatsUsername?.trim().toLowerCase() === username.trim().toLowerCase()
+      ? settings.chessComRapidRating
+      : undefined;
   const storedTargetRating = settings.targetRating;
   const puzzleRating = settings.puzzleRating;
 
   const [pgnOpen, setPgnOpen] = useState(false);
-  const [games, setGames] = useState<GameRecord[]>([]);
+  const [rawGames, setRawGames] = useState<GameRecord[]>([]);
   const [activityRows, setActivityRows] = useState<DailyActivityRecord[]>([]);
-  const [personalPuzzles, setPersonalPuzzles] = useState<PuzzleProgressRecord[]>([]);
+  const [rawPersonalPuzzles, setRawPersonalPuzzles] = useState<PuzzleProgressRecord[]>([]);
   const [puzzleSrsCards, setPuzzleSrsCards] = useState<SrsCardRecord[]>([]);
   const [queueSnap, setQueueSnap] = useState<QueueSnapshot>(() => analysisQueue.getSnapshot());
   const [now, setNow] = useState<number>(() => Date.now());
@@ -58,13 +62,15 @@ export function TodayPage() {
   const openingDueCount = useOpeningDueCount();
   const { summary: openingsSummary } = useOpeningsProgress();
 
-  const visitRecordedRef = useRef(false);
+  const visitRecordedForRef = useRef<string | null>(null);
 
-  // Capture last-visit cutoff once per session, then record current visit timestamp
+  // Capture last-visit cutoff once per session/username, then record current visit timestamp
   useEffect(() => {
-    if (!initialized || !username.trim() || visitRecordedRef.current) return;
-    visitRecordedRef.current = true;
-    const cutoff = resolveSessionLastVisitCutoff(settings.lastTodayVisitAt);
+    const norm = username.trim().toLowerCase();
+    if (!initialized || !norm || visitRecordedForRef.current === norm) return;
+    const switched = visitRecordedForRef.current !== null && visitRecordedForRef.current !== norm;
+    visitRecordedForRef.current = norm;
+    const cutoff = switched ? 0 : resolveSessionLastVisitCutoff(settings.lastTodayVisitAt);
     setVisitCutoff(cutoff);
     void saveSettingsPatch({ lastTodayVisitAt: Date.now() });
   }, [initialized, settings.lastTodayVisitAt, username]);
@@ -94,8 +100,8 @@ export function TodayPage() {
     const gamesSub = liveQuery(() =>
       db.games.orderBy('endTime').reverse().toArray(),
     ).subscribe({
-      next: (rows) => setGames(rows),
-      error: () => setGames([]),
+      next: (rows) => setRawGames(rows),
+      error: () => setRawGames([]),
     });
 
     const activitySub = liveQuery(() => db.dailyActivity.toArray()).subscribe({
@@ -106,8 +112,8 @@ export function TodayPage() {
     const personalSub = liveQuery(() =>
       db.puzzleProgress.where('source').equals('personal').toArray(),
     ).subscribe({
-      next: (rows) => setPersonalPuzzles(rows),
-      error: () => setPersonalPuzzles([]),
+      next: (rows) => setRawPersonalPuzzles(rows),
+      error: () => setRawPersonalPuzzles([]),
     });
 
     const srsSub = liveQuery(() =>
@@ -127,6 +133,18 @@ export function TodayPage() {
       unsubQueue();
     };
   }, []);
+
+  const games = useMemo(
+    () => filterGamesForAccount(rawGames, username),
+    [rawGames, username],
+  );
+
+  const visibleGameIds = useMemo(() => new Set(games.map((g) => g.id)), [games]);
+
+  const personalPuzzles = useMemo(
+    () => rawPersonalPuzzles.filter((rec) => !rec.gameId || visibleGameIds.has(rec.gameId)),
+    [rawPersonalPuzzles, visibleGameIds],
+  );
 
   const todayKey = toLocalDateKey(now);
   const todayRecord = useMemo(

@@ -41,7 +41,7 @@
   font-family: var(--font-serif);
   font-size: var(--text-title);
   line-height: var(--leading-title);
-  font-weight: 500;
+  font-weight: var(--weight-heading);
 }
 
 .review-summary__opening {
@@ -222,7 +222,7 @@
 .review-summary__start-btn {
   flex: 1;
   min-width: 200px;
-  height: 40px;
+  height: 44px;
 }
 
 @media (max-width: 480px) {

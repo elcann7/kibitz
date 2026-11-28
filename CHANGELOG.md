@@ -1,5 +1,30 @@
 # Changelog
 
+## Visual Polish, Account Switching Fix & Play vs Bots + Play Coach (2026-11-28)
+
+### Built
+- **A) Visual Polish (`src/styles/tokens.css`, `src/styles/global.css`, `src/components/Board/`, `src/components/Layout/`, `src/components/CoachBubble.tsx`, `src/main.tsx`):**
+  - Enlarged board pieces from 88% to 96% of the square (centred, smooth rendering, drag/slide animation math updated to match) and made corner coordinates bolder and larger (`12px` IBM Plex Mono `700`).
+  - Added **Green** (`#EEEED2` / `#769656`, new default) and **Blue** (`#EEF2F7` / `#6C98D8`) board themes alongside Olive, Walnut, and Slate in tokens, defaults, and Settings.
+  - Upgraded primary and secondary buttons to chunky tactile controls: primary `44px` height, `10px` radius, bold white text on AA-verified green (`#467721` / `5.36:1`, hover `#4E8126` / `4.67:1` dark & `#3B661B` / `6.45:1` light), `3px` darker bottom edge compressing on `:active` (`translateY(2px)`), `120ms` hover; brass (`--accent`) preserved for focus rings and small highlights; neutral raised secondary buttons with matching bottom edge.
+  - Replaced sidebar icons with original filled duotone SVG icons (`NavIcons.tsx`), each tinted in its own calm AA-checked section colour (Today amber, Play slate, Games blue, Analysis teal, Puzzles orange, Openings green, Lessons cyan token, Progress violet), with bolder labels and a filled pill active background.
+  - Created reusable `CoachBubble` (round Kibitz monogram avatar + light paper speech bubble with left tail and dark ink) and wired it into Review, Opening Learn/Drill, and Play Coach.
+  - Strengthened typographic hierarchy (`700` headings via self-hosted Source Serif 4 & IBM Plex Mono 700, `600` labels) and increased section spacing.
+- **B) Account Switching & Filtering (`src/services/accountGames.ts`, `src/services/syncCoordinator.ts`, `src/services/useChessComSync.ts`, `src/pages/GamesPage.tsx`, `src/pages/TodayPage.tsx`, `src/pages/ProgressPage.tsx`, `src/pages/ReviewPage.tsx`, `src/pages/PuzzlesPage.tsx`, `src/pages/SettingsPage.tsx`, `src/components/ConnectAccountForm.tsx`):**
+  - Filtered Games, Today, Progress, Puzzles (My mistakes / Daily personal), and Review auto-selection strictly to the active chess.com username (case-insensitive White/Black match, with automatic side/result/accuracy projection) plus pasted-PGN and bot games.
+  - Replaced the `inFlightRef` lock race in `useChessComPoller` with a sequence-tracked `syncCoordinator` so changing usernames in Settings or Connect Account aborts stale requests and immediately syncs the new account.
+  - Surfaced clear inline `'chess.com account not found'` / `'chess.com hesabı tapılmadı'` feedback on API 404.
+  - Persisted recently used valid usernames (`SettingsRecord.recentUsernames`) with 1-click quick-switch chips in Settings, Connect Account, and Games.
+- **C) Play vs Bots + Play Coach (`src/pages/PlayPage.tsx`, `src/pages/PlayPage.css`, `src/data/bots.ts`, `src/services/botGameRecord.ts`, `src/engine/stockfish.ts`, `src/App.tsx`):**
+  - Added `/play` (`Play` / `Oyna` in sidebar & mobile tab bar) featuring all 13 `BOT_LEVELS` with original names, ratings, and AZ+EN personalities, colour selector (White/Random/Black), and clock options (Untimed default, `10+0`, `5+0`).
+  - Integrated lead-owned `chooseBotMove()` and `botThinkMs()` on a dedicated Stockfish worker (with configurable `timeCapMs` and clean termination on unmount).
+  - Built Play Coach (default ON): runs depth-10 `explainWrongMove()` after each user move, pauses the game for `Mistake`/`Blunder`/`Miss` to show the `CoachBubble` explanation, square `ClassBadge`, and `Take back` / `Continue` buttons, and praises `Brilliant`/`Great` moves.
+  - Added `Hint` (best-move arrow, `H`), `Flip` (`F`), `Offer draw` (bot accepts within ±0.30 pawns), `Resign`, `New game`, and end-of-game result dialog with **Review this game** storing a `GameRecord` (`source: 'pgn'`, bot name & rating as opponent) and opening `/review/:id` with analysis queued.
+- **Tests:** Added unit tests in `src/services/accountGames.test.ts` and `src/services/botGameRecord.test.ts`, and updated `src/db/db.test.ts` for the Green default board theme.
+
+### Known Missing
+- None for this batch.
+
 ## Product Owner Fixes — Openings, Analysis Board, Queue, Controls, Integrity, Progress, Pieces & Annotations (2026-11-28)
 
 ### Built

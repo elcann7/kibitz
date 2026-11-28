@@ -15,7 +15,7 @@
   font-family: var(--font-serif);
   font-size: var(--text-title);
   line-height: var(--leading-title);
-  font-weight: 500;
+  font-weight: var(--weight-heading);
 }
 
 .progress-header__subtitle {
@@ -43,7 +43,7 @@
   font-family: var(--font-serif);
   font-size: 1.25rem;
   line-height: 1.625rem;
-  font-weight: 500;
+  font-weight: var(--weight-heading);
   color: var(--text);
 }
 

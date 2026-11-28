@@ -12,14 +12,12 @@ import { exportDatabase, importDatabase } from '../db';
 import { playSound, type SoundEffect } from '../audio/sounds';
 import { PIECE_SETS } from '../data/pieceSets';
 import { getPieceImageUrl, type PieceCode } from '../components/Board';
-import {
-  computeDefaultTargetRating,
-  syncChessComProfileRatings,
-} from '../services/chesscom';
+import { computeDefaultTargetRating } from '../services/chesscom';
+import { switchAndSyncAccount } from '../services/syncCoordinator';
 import type { BoardTheme, EngineDepth } from '../types/models';
 import './SettingsPage.css';
 
-const BOARD_THEMES: readonly BoardTheme[] = ['olive', 'walnut', 'slate'];
+const BOARD_THEMES: readonly BoardTheme[] = ['green', 'blue', 'olive', 'walnut', 'slate'];
 const PIECE_PREVIEW_CODES: readonly PieceCode[] = ['wK', 'wQ', 'wR', 'wB', 'wN', 'bK', 'bQ', 'bN'];
 const ENGINE_DEPTHS: readonly EngineDepth[] = [14, 16, 18, 20];
 const SOUND_TESTS: ReadonlyArray<{ effect: SoundEffect; labelKey: 'settings.sound.move' | 'settings.sound.capture' | 'settings.sound.check' | 'settings.sound.success' | 'settings.sound.fail' }> = [
@@ -42,7 +40,11 @@ export function SettingsPage() {
   const hydrate = useAppStore((s) => s.hydrate);
 
   const [usernameDraft, setUsernameDraft] = useState<string | null>(null);
-  const [usernameFeedback, setUsernameFeedback] = useState<string | null>(null);
+  const [usernameSaving, setUsernameSaving] = useState(false);
+  const [usernameFeedback, setUsernameFeedback] = useState<{
+    text: string;
+    isError?: boolean;
+  } | null>(null);
   const [targetRatingDraft, setTargetRatingDraft] = useState<string | null>(null);
   const [targetRatingFeedback, setTargetRatingFeedback] = useState<string | null>(null);
   const [dataFeedback, setDataFeedback] = useState<{ text: string; isError?: boolean } | null>(
@@ -64,28 +66,34 @@ export function SettingsPage() {
   const isCrossOriginIsolated =
     typeof window !== 'undefined' && Boolean(window.crossOriginIsolated);
 
+  const applyAccountSwitch = async (targetRaw: string) => {
+    const cleaned = targetRaw.trim();
+    if (usernameSaving) return;
+    setUsernameSaving(true);
+    setUsernameFeedback(null);
+    try {
+      const outcome = await switchAndSyncAccount(cleaned);
+      setUsernameDraft(null);
+      if (outcome.aborted) return;
+      if (!cleaned) {
+        setUsernameFeedback({ text: t('settings.username.saved') });
+      } else if (outcome.notFound) {
+        setUsernameFeedback({ text: t('account.notFound'), isError: true });
+      } else if (outcome.rateLimited) {
+        setUsernameFeedback({ text: t('games.error429'), isError: true });
+      } else if (!outcome.ok) {
+        setUsernameFeedback({ text: t('games.errorGeneric'), isError: true });
+      } else {
+        setUsernameFeedback({ text: t('settings.username.synced') });
+      }
+    } finally {
+      setUsernameSaving(false);
+    }
+  };
+
   const handleSaveUsername = async (event: FormEvent) => {
     event.preventDefault();
-    const cleaned = displayedUsername.trim();
-    const prevNorm = settings.username.trim().toLowerCase();
-    const nextNorm = cleaned.toLowerCase();
-    const changedAccount = Boolean(nextNorm) && nextNorm !== prevNorm;
-    await updateSettings({
-      username: cleaned,
-      ...(changedAccount
-        ? {
-            accountConnectedAt: Date.now(),
-            accountConnectedUsername: nextNorm,
-          }
-        : {}),
-    });
-    if (cleaned) {
-      await syncChessComProfileRatings(cleaned);
-      await hydrate();
-    }
-    setUsernameDraft(null);
-    setUsernameFeedback(t('settings.username.saved'));
-    window.setTimeout(() => setUsernameFeedback(null), 2500);
+    await applyAccountSwitch(displayedUsername);
   };
 
   const handleSaveTargetRating = async (event: FormEvent) => {
@@ -166,13 +174,51 @@ export function SettingsPage() {
                 autoComplete="off"
                 spellCheck={false}
               />
-              <button type="submit" className="btn btn-primary">
-                {t('common.save')}
+              <button type="submit" className="btn btn-primary" disabled={usernameSaving}>
+                {usernameSaving ? t('games.syncing') : t('common.save')}
               </button>
             </form>
           </div>
         </div>
-        {usernameFeedback && <p className="settings-feedback">{usernameFeedback}</p>}
+        {usernameFeedback && (
+          <p
+            role={usernameFeedback.isError ? 'alert' : 'status'}
+            className={
+              usernameFeedback.isError
+                ? 'settings-feedback settings-feedback--error'
+                : 'settings-feedback'
+            }
+          >
+            {usernameFeedback.text}
+          </p>
+        )}
+
+        {(settings.recentUsernames?.length ?? 0) > 0 && (
+          <div className="settings-recent-accounts">
+            <span className="settings-recent-accounts__label">{t('account.recentLabel')}</span>
+            <div className="settings-recent-accounts__chips">
+              {settings.recentUsernames!.map((recentUser) => {
+                const isCurrent =
+                  recentUser.trim().toLowerCase() === settings.username.trim().toLowerCase();
+                return (
+                  <button
+                    key={recentUser}
+                    type="button"
+                    disabled={usernameSaving || isCurrent}
+                    className={
+                      isCurrent
+                        ? 'recent-user-chip recent-user-chip--active font-mono'
+                        : 'recent-user-chip font-mono'
+                    }
+                    onClick={() => void applyAccountSwitch(recentUser)}
+                  >
+                    {recentUser}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="settings-row">
           <div className="settings-row__info">

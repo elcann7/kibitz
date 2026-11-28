@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { liveQuery } from 'dexie';
 import { ArrowLeft, Loader2, Play, RotateCcw, Search } from 'lucide-react';
 import { db } from '../db';
+import { filterGamesForAccount } from '../services/accountGames';
 import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
 import { ClassBadge } from '../components/ClassBadge';
@@ -30,7 +31,7 @@ import {
   puzzleSrsCardId,
 } from '../training/srs';
 import { recordDailyPuzzleSetDone } from '../training/activity';
-import type { PuzzleProgressRecord, SrsCardRecord } from '../types/models';
+import type { GameRecord, PuzzleProgressRecord, SrsCardRecord } from '../types/models';
 import './PuzzlesPage.css';
 
 type PuzzleTab = 'daily' | 'themes' | 'mistakes';
@@ -46,6 +47,7 @@ export function PuzzlesPage() {
   const { t, lang } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const username = useAppStore((s) => s.settings.username);
   const puzzleRating = useAppStore((s) => s.settings.puzzleRating);
   const puzzleRd = useAppStore((s) => s.settings.puzzleRd);
 
@@ -81,14 +83,24 @@ export function PuzzlesPage() {
 
   // --- Stored puzzle progress & SRS ---
   const [allPuzzleProgress, setAllPuzzleProgress] = useState<PuzzleProgressRecord[]>([]);
+  const [allGames, setAllGames] = useState<GameRecord[]>([]);
   const [puzzleSrsCards, setPuzzleSrsCards] = useState<SrsCardRecord[]>([]);
   const [mistakesFilter, setMistakesFilter] = useState<'due' | 'all'>('due');
   const [mistakesQueue, setMistakesQueue] = useState<PuzzleItem[] | null>(null);
   const [mistakesIdx, setMistakesIdx] = useState<number>(0);
 
+  const visibleGameIds = useMemo(
+    () => new Set(filterGamesForAccount(allGames, username).map((g) => g.id)),
+    [allGames, username],
+  );
+
   const personalRecords = useMemo(
-    () => allPuzzleProgress.filter((rec) => rec.source === 'personal'),
-    [allPuzzleProgress],
+    () =>
+      allPuzzleProgress.filter(
+        (rec) =>
+          rec.source === 'personal' && (!rec.gameId || visibleGameIds.has(rec.gameId)),
+      ),
+    [allPuzzleProgress, visibleGameIds],
   );
 
   const themeStatsMap = useMemo(
@@ -122,11 +134,16 @@ export function PuzzlesPage() {
       });
   }, []);
 
-  // Subscribe to all puzzle progress & puzzle SRS cards in Dexie
+  // Subscribe to all puzzle progress, games & puzzle SRS cards in Dexie
   useEffect(() => {
     const progressSub = liveQuery(() => db.puzzleProgress.toArray()).subscribe({
       next: (rows) => setAllPuzzleProgress(rows),
       error: () => setAllPuzzleProgress([]),
+    });
+
+    const gamesSub = liveQuery(() => db.games.toArray()).subscribe({
+      next: (rows) => setAllGames(rows),
+      error: () => setAllGames([]),
     });
 
     const srsSub = liveQuery(() =>
@@ -138,6 +155,7 @@ export function PuzzlesPage() {
 
     return () => {
       progressSub.unsubscribe();
+      gamesSub.unsubscribe();
       srsSub.unsubscribe();
     };
   }, []);
@@ -162,12 +180,19 @@ export function PuzzlesPage() {
       await backfillPersonalPuzzles();
 
       const now = Date.now();
-      const [allProgress, dueSrs] = await Promise.all([
+      const [allProgress, dueSrs, storedGames] = await Promise.all([
         db.puzzleProgress.toArray(),
         getDuePuzzleSrsCards(now),
+        db.games.toArray(),
       ]);
 
-      const allPersonal = allProgress.filter((rec) => rec.source === 'personal');
+      const activeGameIds = new Set(
+        filterGamesForAccount(storedGames, username).map((g) => g.id),
+      );
+      const allPersonal = allProgress.filter(
+        (rec) =>
+          rec.source === 'personal' && (!rec.gameId || activeGameIds.has(rec.gameId)),
+      );
       const progressById = new Map<string, PuzzleProgressRecord>();
       for (const rec of allProgress) progressById.set(rec.id, rec);
 
@@ -259,7 +284,7 @@ export function PuzzlesPage() {
     } finally {
       setDailyLoading(false);
     }
-  }, [puzzleRating]);
+  }, [puzzleRating, username]);
 
   // Auto-load Daily set on first mount when on Daily tab
   const dailyBootstrappedRef = useRef(false);

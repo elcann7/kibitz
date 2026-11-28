@@ -15,6 +15,7 @@ import type { Course, CourseChapter, CourseLine } from '../../data/courses/schem
 import { useAppStore } from '../../store/useAppStore';
 import { useI18n } from '../../i18n/useI18n';
 import { Board, type BoardArrow } from '../Board';
+import { CoachBubble } from '../CoachBubble';
 import { computeCourseLine, type ComputedLinePly } from '../../training/courses';
 import { findCheckedKingSquare, playMoveFeedbackSound } from '../../training/chessHelpers';
 import { ensureOpeningSrsCard } from '../../training/srs';
@@ -370,19 +371,18 @@ function OpeningLearnViewInner({
             )}
 
             {atEnd && learnedNow ? (
-              <div className="trainer-note-box trainer-note-box--success">
-                <p className="trainer-note-box__heading">{t('openings.learn.completeTitle')}</p>
-                {activeNote && <p className="trainer-note-box__serif">{activeNote}</p>}
-                <p className="trainer-note-box__sub">{t('openings.learn.completeDesc')}</p>
-              </div>
+              <CoachBubble tone="success" headline={t('openings.learn.completeTitle')}>
+                {activeNote && <p className="coach-bubble__serif">{activeNote}</p>}
+                <p className="coach-bubble__sub">{t('openings.learn.completeDesc')}</p>
+              </CoachBubble>
             ) : (
-              <div className="trainer-note-box">
-                <p className="trainer-note-box__serif">
+              <CoachBubble>
+                <p className="coach-bubble__serif">
                   {plyIdx === -1
                     ? t('openings.learn.startPrompt')
                     : (activeNote ?? t('openings.learn.noNote'))}
                 </p>
-              </div>
+              </CoachBubble>
             )}
 
             {/* Playback controls */}

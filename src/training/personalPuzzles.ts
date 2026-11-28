@@ -63,7 +63,8 @@ export function resolveUserColorsForGame(
     if (blackTag === normalized) return ['black'];
   }
 
-  return [game.playerColor];
+  // chess.com game that does not belong to the active account
+  return [];
 }
 
 function tryPlayUci(chess: Chess, uci: string) {

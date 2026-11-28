@@ -11,7 +11,8 @@ import {
 } from 'lucide-react';
 import { db } from '../db';
 import { analysisQueue, type QueueSnapshot } from '../engine/analysisQueue';
-import { syncChessComGames, ChessComApiError } from '../services/chesscom';
+import { filterGamesForAccount } from '../services/accountGames';
+import { switchAndSyncAccount, syncAccountNow } from '../services/syncCoordinator';
 import { formatTimeControl } from '../services/pgn';
 import { formatShortDate } from '../utils/dates';
 import { useAppStore } from '../store/useAppStore';
@@ -37,12 +38,11 @@ export function GamesPage() {
 
   const initialized = useAppStore((s) => s.initialized);
   const username = useAppStore((s) => s.settings.username);
+  const recentUsernames = useAppStore((s) => s.settings.recentUsernames);
   const syncState = useAppStore((s) => s.syncState);
   const syncError = useAppStore((s) => s.syncError);
-  const setSyncStatus = useAppStore((s) => s.setSyncStatus);
-  const hydrate = useAppStore((s) => s.hydrate);
 
-  const [games, setGames] = useState<GameRecord[]>([]);
+  const [rawGames, setRawGames] = useState<GameRecord[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [queueSnap, setQueueSnap] = useState<QueueSnapshot>(() => analysisQueue.getSnapshot());
   const [filter, setFilter] = useState<FilterKind>('all');
@@ -54,7 +54,7 @@ export function GamesPage() {
       db.games.orderBy('endTime').reverse().toArray(),
     ).subscribe({
       next: (rows) => {
-        setGames(rows);
+        setRawGames(rows);
         setLoaded(true);
       },
       error: () => {
@@ -67,6 +67,11 @@ export function GamesPage() {
   useEffect(() => {
     return analysisQueue.subscribe(setQueueSnap);
   }, []);
+
+  const games = useMemo(
+    () => filterGamesForAccount(rawGames, username),
+    [rawGames, username],
+  );
 
   const filteredGames = useMemo(() => {
     if (filter === 'all') return games;
@@ -93,23 +98,13 @@ export function GamesPage() {
   const handleManualSync = async () => {
     const trimmed = username.trim();
     if (!trimmed || syncState === 'checking') return;
-    setSyncStatus('checking', undefined, null);
-    try {
-      await syncChessComGames(trimmed);
-      await hydrate();
-      setSyncStatus('idle', Date.now(), null);
-    } catch (err) {
-      if (err instanceof ChessComApiError) {
-        setSyncStatus('error', undefined, String(err.status));
-      } else {
-        setSyncStatus(
-          'error',
-          undefined,
-          err instanceof Error ? err.message : 'Sync failed',
-        );
-      }
-    }
+    await syncAccountNow(trimmed);
   };
+
+  const otherRecentUsernames = useMemo(() => {
+    const cur = username.trim().toLowerCase();
+    return (recentUsernames ?? []).filter((u) => u.trim().toLowerCase() !== cur);
+  }, [recentUsernames, username]);
 
   const syncErrorText = (() => {
     if (!syncError) return null;
@@ -247,6 +242,18 @@ export function GamesPage() {
           {username.trim() && (
             <div className="games-account-tag font-mono">
               <span>{username.trim()}</span>
+              {otherRecentUsernames.slice(0, 3).map((u) => (
+                <button
+                  key={u}
+                  type="button"
+                  className="games-recent-chip"
+                  onClick={() => void switchAndSyncAccount(u)}
+                  disabled={syncState === 'checking'}
+                  title={t('account.switchTo', { username: u })}
+                >
+                  {u}
+                </button>
+              ))}
               <button
                 type="button"
                 className="games-account-change"

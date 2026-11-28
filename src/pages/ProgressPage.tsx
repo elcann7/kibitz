@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { liveQuery } from 'dexie';
 import { ArrowRight } from 'lucide-react';
 import { db } from '../db';
+import { filterGamesForAccount } from '../services/accountGames';
 import { computeDefaultTargetRating } from '../services/chesscom';
 import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
@@ -82,17 +83,22 @@ export function ProgressPage() {
   const { t, lang } = useI18n();
 
   const username = useAppStore((s) => s.settings.username);
-  const rapidRating = useAppStore((s) => s.settings.chessComRapidRating);
+  const statsUsername = useAppStore((s) => s.settings.chessComStatsUsername);
+  const rawRapidRating = useAppStore((s) => s.settings.chessComRapidRating);
+  const rapidRating =
+    statsUsername?.trim().toLowerCase() === username.trim().toLowerCase()
+      ? rawRapidRating
+      : undefined;
   const storedTargetRating = useAppStore((s) => s.settings.targetRating);
 
-  const [games, setGames] = useState<GameRecord[]>([]);
+  const [rawGames, setRawGames] = useState<GameRecord[]>([]);
   const [analyses, setAnalyses] = useState<AnalysisRecord[]>([]);
   const [selectedTimeClass, setSelectedTimeClass] = useState<ChartTimeClass | null>(null);
 
   useEffect(() => {
     const gamesSub = liveQuery(() => db.games.toArray()).subscribe({
-      next: (rows) => setGames(rows),
-      error: () => setGames([]),
+      next: (rows) => setRawGames(rows),
+      error: () => setRawGames([]),
     });
     const analysesSub = liveQuery(() => db.analyses.toArray()).subscribe({
       next: (rows) => setAnalyses(rows),
@@ -103,6 +109,11 @@ export function ProgressPage() {
       analysesSub.unsubscribe();
     };
   }, []);
+
+  const games = useMemo(
+    () => filterGamesForAccount(rawGames, username),
+    [rawGames, username],
+  );
 
   const ratingSeries = useMemo(
     () => buildRatingHistoryByTimeClass(games, username),

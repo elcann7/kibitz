@@ -159,16 +159,8 @@ function resolveUserRatingForGame(game: GameRecord, settingsUsername: string): {
           }
         : null;
     }
-  }
-
-  if (game.source === 'chess.com') {
-    const rating = game.playerColor === 'white' ? game.whiteRating : game.blackRating;
-    if (rating <= 0) return null;
-    return {
-      rating,
-      result: game.result,
-      opponent: game.opponentUsername,
-    };
+    // chess.com games belonging to another account must never leak into this account's chart
+    return null;
   }
 
   return null;

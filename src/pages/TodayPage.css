@@ -29,7 +29,7 @@
   font-family: var(--font-serif);
   font-size: var(--text-title);
   line-height: var(--leading-title);
-  font-weight: 500;
+  font-weight: var(--weight-heading);
 }
 
 .today-header__date {

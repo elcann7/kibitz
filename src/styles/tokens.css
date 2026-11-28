@@ -9,9 +9,41 @@
   --line: #3b3934;
   --text: #ece8e1;
   --muted: #a6a096;
+
+  /* Brand accent (brass: focus rings & small highlights) */
   --accent: #d9a441;
   --accent-fg: #1e1d1b;
   --accent-subtle: rgba(217, 164, 65, 0.14);
+
+  /* Primary action green (#FFFFFF on #467721 = 5.36:1, on #4E8126 = 4.67:1) */
+  --primary: #467721;
+  --primary-hover: #4e8126;
+  --primary-edge: #2e5114;
+  --primary-fg: #ffffff;
+
+  /* Tactile secondary button surfaces (#ECE8E1 on #35332F = 10.1:1, on #3F3C37 = 8.7:1) */
+  --btn-secondary-bg: #35332f;
+  --btn-secondary-hover: #3f3c37;
+  --btn-secondary-edge: #151412;
+
+  /* Coach speech bubble (light paper surface + dark ink, 15.1:1 contrast) */
+  --coach-bubble-bg: #f6f2ea;
+  --coach-bubble-surface-2: #eae3d5;
+  --coach-bubble-border: #dcd3c2;
+  --coach-bubble-text: #1e1d1b;
+  --coach-bubble-muted: #5c564c;
+
+  /* Sidebar active pill & calm section icon colours (all >= 6:1 on dark surface) */
+  --nav-pill-bg: #35332f;
+  --nav-today: #e0a948;
+  --nav-play: #9cb0c4;
+  --nav-games: #6ea0e0;
+  --nav-analysis: #4bb3a7;
+  --nav-puzzles: #e08b4b;
+  --nav-openings: #7bb05a;
+  --nav-lessons: #58b4ca;
+  --nav-progress: #a68ce0;
+
   --danger: #dd4c42;
   --danger-fg: #1e1d1b;
   --success: #82ab4e;
@@ -29,7 +61,7 @@
   --board-annot-blue: rgba(76, 142, 224, 0.75);
   --board-annot-orange: rgba(234, 139, 55, 0.78);
   --board-drag-shadow: 0 10px 18px rgba(0, 0, 0, 0.35);
-  --backdrop: rgba(30, 29, 27, 0.55);
+  --backdrop: rgba(30, 29, 27, 0.62);
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a6a096' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 
   /* Classification marks (semantic, independent of UI theme) */
@@ -50,16 +82,18 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
   --font-serif: 'Source Serif 4', Georgia, serif;
 
-  --text-body: 0.875rem;
-  --leading-body: 1.25rem;
-  --text-sm: 0.75rem;
-  --leading-sm: 1rem;
-  --text-title: 1.75rem;
-  --leading-title: 2.125rem;
+  --text-body: 0.9rem;
+  --leading-body: 1.375rem;
+  --text-sm: 0.78125rem;
+  --leading-sm: 1.125rem;
+  --text-title: 1.875rem;
+  --leading-title: 2.25rem;
   --text-coach: 1.0625rem;
   --leading-coach: 1.625rem;
   --text-mono: 0.8125rem;
   --leading-mono: 1.25rem;
+  --weight-heading: 700;
+  --weight-label: 600;
 
   /* 4px grid */
   --space-1: 4px;
@@ -68,33 +102,36 @@
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
+  --space-7: 28px;
   --space-8: 32px;
   --space-10: 40px;
 
   /* Shape */
-  --radius-control: 6px;
+  --radius-control: 8px;
+  --radius-btn: 10px;
   --radius-panel: 10px;
   --radius-board: 0px;
   --radius-round: 9999px;
 
   /* Layout */
-  --sidebar-width: 220px;
-  --sidebar-collapsed-width: 64px;
-  --mobile-topbar-height: 48px;
-  --mobile-tabbar-height: 60px;
+  --sidebar-width: 228px;
+  --sidebar-collapsed-width: 68px;
+  --mobile-topbar-height: 50px;
+  --mobile-tabbar-height: 62px;
 
   /* Motion */
   --dur-snap: 90ms;
   --dur-capture: 100ms;
+  --dur-btn: 120ms;
   --dur-move: 140ms;
   --dur-ui: 160ms;
   --dur-eval: 220ms;
   --dur-badge: 240ms;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Board theme default: Olive */
-  --board-light: #ebe7d9;
-  --board-dark: #7e9460;
+  /* Board theme default: Green */
+  --board-light: #eeeed2;
+  --board-dark: #769656;
 
   /* Eval bar fills (neutral warm contrast in both themes) */
   --eval-white: #ece8e1;
@@ -111,15 +148,55 @@
   --surface-2: #ede8e0;
   --line: #ddd6cb;
   --text: #1f1d1a;
-  --muted: #6b655b;
+  --muted: #666056;
   --accent: #8a5f12;
   --accent-fg: #ffffff;
   --accent-subtle: rgba(138, 95, 18, 0.12);
-  --backdrop: rgba(31, 29, 26, 0.38);
-  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b655b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+
+  /* Primary green (#FFFFFF on #467721 = 5.36:1, on #3B661B = 6.45:1) */
+  --primary: #467721;
+  --primary-hover: #3b661b;
+  --primary-edge: #2d5014;
+  --primary-fg: #ffffff;
+
+  /* Tactile secondary button surfaces (#1F1D1A on #FFFFFF = 16.6:1, on #F4EFE7 = 14.4:1) */
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-hover: #f4efe7;
+  --btn-secondary-edge: #ccc3b5;
+
+  /* Coach speech bubble on light UI */
+  --coach-bubble-bg: #ffffff;
+  --coach-bubble-surface-2: #f1ece3;
+  --coach-bubble-border: #d5cdc0;
+  --coach-bubble-text: #1f1d1a;
+  --coach-bubble-muted: #5c564c;
+
+  /* Sidebar active pill & calm section icon colours (all >= 4.6:1 on light pill #E8E1D6) */
+  --nav-pill-bg: #e8e1d6;
+  --nav-today: #966510;
+  --nav-play: #4c5d6e;
+  --nav-games: #2d60a3;
+  --nav-analysis: #1b756d;
+  --nav-puzzles: #ad5516;
+  --nav-openings: #3a7022;
+  --nav-lessons: #196f87;
+  --nav-progress: #6545ab;
+
+  --backdrop: rgba(31, 29, 26, 0.44);
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666056' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 }
 
 /* Board themes (same in both dark and light UI themes) */
+[data-board-theme='green'] {
+  --board-light: #eeeed2;
+  --board-dark: #769656;
+}
+
+[data-board-theme='blue'] {
+  --board-light: #eef2f7;
+  --board-dark: #6c98d8;
+}
+
 [data-board-theme='olive'] {
   --board-light: #ebe7d9;
   --board-dark: #7e9460;
@@ -141,6 +218,7 @@
   [data-theme='light'] {
     --dur-snap: 0ms;
     --dur-capture: 0ms;
+    --dur-btn: 0ms;
     --dur-move: 0ms;
     --dur-ui: 0ms;
     --dur-eval: 0ms;

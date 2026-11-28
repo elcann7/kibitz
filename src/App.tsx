@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/Layout/AppShell';
 import { TodayPage } from './pages/TodayPage';
+import { PlayPage } from './pages/PlayPage';
 import { GamesPage } from './pages/GamesPage';
 import { AnalysisPage } from './pages/AnalysisPage';
 import { ReviewPage } from './pages/ReviewPage';
@@ -39,6 +40,7 @@ export function App() {
       <AppShell>
         <Routes>
           <Route path="/" element={<TodayPage />} />
+          <Route path="/play" element={<PlayPage />} />
           <Route path="/games" element={<GamesPage />} />
           <Route path="/analysis" element={<AnalysisPage />} />
           <Route path="/review" element={<ReviewPage />} />

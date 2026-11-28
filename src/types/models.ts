@@ -4,7 +4,7 @@ export type Language = 'az' | 'en';
 
 export type ThemeMode = 'dark' | 'light';
 
-export type BoardTheme = 'olive' | 'walnut' | 'slate';
+export type BoardTheme = 'green' | 'blue' | 'olive' | 'walnut' | 'slate';
 
 export type PieceSet =
   | 'cburnett'
@@ -205,6 +205,8 @@ export interface SettingsRecord {
   accountConnectedAt?: number;
   /** Lowercased username corresponding to accountConnectedAt. */
   accountConnectedUsername?: string;
+  /** Recently used chess.com usernames for quick account switching (newest first). */
+  recentUsernames?: string[];
 }
 
 export interface DailyActivityRecord {

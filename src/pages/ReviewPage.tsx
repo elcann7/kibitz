@@ -21,6 +21,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { db } from '../db';
+import { filterGamesForAccount, projectGameForAccount } from '../services/accountGames';
 import { recordGameReviewed } from '../training/activity';
 import { explain } from '../coach/explain';
 import { lookupOpeningByFen } from '../data/openings';
@@ -47,6 +48,7 @@ import {
   type Square,
 } from '../components/Board';
 import { ClassBadge } from '../components/ClassBadge';
+import { CoachBubble, type CoachBubbleTone } from '../components/CoachBubble';
 import { FigurineSan } from '../components/FigurineSan';
 import { EngineLinesPanel } from '../components/Review/EngineLinesPanel';
 import { EvalBar } from '../components/Review/EvalBar';
@@ -204,6 +206,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
   const navigate = useNavigate();
   const { t, lang } = useI18n();
 
+  const username = useAppStore((s) => s.settings.username);
   const boardTheme = useAppStore((s) => s.settings.boardTheme);
   const engineDepth = useAppStore((s) => s.settings.engineDepth);
   const engineThreads = useAppStore((s) => s.settings.engineThreads);
@@ -261,7 +264,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
     }
   }, [analysis]);
 
-  // If /review without :id, redirect to latest ready game if any
+  // If /review without :id, redirect to latest ready game of the active account if any
   useEffect(() => {
     if (gameId) return;
     let cancelled = false;
@@ -271,7 +274,8 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
       .toArray()
       .then((list) => {
         if (cancelled) return;
-        const target = list.find((g) => g.status === 'ready') ?? list[0];
+        const accountGames = filterGamesForAccount(list, username);
+        const target = accountGames.find((g) => g.status === 'ready') ?? accountGames[0];
         if (target) {
           navigate(`/review/${encodeURIComponent(target.id)}`, { replace: true });
         } else {
@@ -282,13 +286,13 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
     return () => {
       cancelled = true;
     };
-  }, [gameId, navigate]);
+  }, [gameId, navigate, username]);
 
   // Subscribe to GameRecord + AnalysisRecord in Dexie
   useEffect(() => {
     if (!gameId) return;
     const gameSub = liveQuery(() => db.games.get(gameId)).subscribe({
-      next: (g) => setGame(g ?? null),
+      next: (g) => setGame(g ? projectGameForAccount(g, username) : null),
       error: () => setGame(null),
     });
     const analysisSub = liveQuery(() => db.analyses.get(gameId)).subscribe({
@@ -299,7 +303,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
       gameSub.unsubscribe();
       analysisSub.unsubscribe();
     };
-  }, [gameId]);
+  }, [gameId, username]);
 
   // Subscribe to queue progress
   useEffect(() => {
@@ -1532,189 +1536,237 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
 
         {/* Right panel order: Coach bubble -> Full-width Next -> [Variation + Engine lines] -> Move list -> Eval graph -> Playback bar */}
         <aside className="review-panel">
-          {/* 1. Coach bubble */}
-          <section className="coach-card" aria-live="polite">
-            {variation ? (
-              <>
-                {activeVariationMove && activeVariationMove.plyResult && variationExplanation ? (
-                  <>
-                    <div className="coach-card__head">
-                      <ClassBadge
-                        key={`coach-var-${activeVariationMove.index}-${activeVariationMove.plyResult.cls}`}
-                        classification={activeVariationMove.plyResult.cls}
-                        size="summary"
-                        animate
-                      />
-                      <div className="coach-card__titles">
-                        <h2 className="coach-card__headline">
-                          {variationExplanation.headline}
-                        </h2>
-                        <span className="coach-card__ply-meta font-mono">
-                          {activeVariationMove.moveNumber}
-                          {activeVariationMove.color === 'white' ? '.' : '…'}{' '}
-                          <FigurineSan
-                            san={activeVariationMove.san}
-                            color={activeVariationMove.color === 'white' ? 'w' : 'b'}
-                          />
-                        </span>
-                      </div>
-                      <span className={`eval-chip eval-chip--${evalChip.side} font-mono`}>
-                        {evalChip.text}
-                      </span>
-                    </div>
+          {/* 1. Coach speech bubble */}
+          {(() => {
+            const evalChipEl = (
+              <span className={`eval-chip eval-chip--${evalChip.side} font-mono`}>
+                {evalChip.text}
+              </span>
+            );
 
-                    <div className="coach-card__body">
-                      {variationExplanation.sentences.map((s, i) => (
-                        <p key={i} className="coach-card__serif">
-                          {s}
-                        </p>
-                      ))}
-                    </div>
-                  </>
-                ) : activeVariationMove ? (
-                  <>
-                    <div className="coach-card__head">
-                      <div className="coach-card__titles">
-                        <h2 className="coach-card__headline">
-                          {activeVariationMove.moveNumber}
-                          {activeVariationMove.color === 'white' ? '.' : '…'}{' '}
-                          <FigurineSan
-                            san={activeVariationMove.san}
-                            color={activeVariationMove.color === 'white' ? 'w' : 'b'}
-                          />
-                        </h2>
-                        <span className="coach-card__ply-meta">
-                          {t('review.variation.analysing')}
-                        </span>
-                      </div>
-                      <span className={`eval-chip eval-chip--${evalChip.side} font-mono`}>
-                        {evalChip.text}
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="coach-card__head">
-                    <div className="coach-card__titles">
-                      <h2 className="coach-card__headline">{t('review.variation.title')}</h2>
-                      <p className="coach-card__serif">{t('review.variation.atBranch')}</p>
-                    </div>
-                    <span className={`eval-chip eval-chip--${evalChip.side} font-mono`}>
-                      {evalChip.text}
-                    </span>
-                  </div>
-                )}
+            const toneForClass = (cls: Classification | undefined): CoachBubbleTone => {
+              if (cls === 'blunder' || cls === 'miss') return 'blunder';
+              if (cls === 'mistake') return 'mistake';
+              if (cls === 'brilliant' || cls === 'great' || cls === 'best') return 'success';
+              return 'neutral';
+            };
 
-                <div className="coach-card__actions">
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={exitVariation}
+            if (variation) {
+              if (activeVariationMove && activeVariationMove.plyResult && variationExplanation) {
+                return (
+                  <CoachBubble
+                    classification={activeVariationMove.plyResult.cls}
+                    badgeKey={`coach-var-${activeVariationMove.index}-${activeVariationMove.plyResult.cls}`}
+                    headline={variationExplanation.headline}
+                    meta={
+                      <>
+                        {activeVariationMove.moveNumber}
+                        {activeVariationMove.color === 'white' ? '.' : '…'}{' '}
+                        <FigurineSan
+                          san={activeVariationMove.san}
+                          color={activeVariationMove.color === 'white' ? 'w' : 'b'}
+                        />
+                      </>
+                    }
+                    rightSlot={evalChipEl}
+                    tone={toneForClass(activeVariationMove.plyResult.cls)}
+                    actions={
+                      <>
+                        <button type="button" className="btn btn-sm" onClick={exitVariation}>
+                          <Undo2 size={14} strokeWidth={1.75} />
+                          <span>{t('review.btn.backToGame')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={showBest ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'}
+                          onClick={() => setShowBest((prev) => !prev)}
+                        >
+                          <Compass size={14} strokeWidth={1.75} />
+                          <span>
+                            {showBest ? t('review.btn.hideBest') : t('review.btn.showBest')}
+                          </span>
+                        </button>
+                      </>
+                    }
                   >
-                    <Undo2 size={14} strokeWidth={1.5} />
-                    <span>{t('review.btn.backToGame')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={showBest ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'}
-                    onClick={() => setShowBest((prev) => !prev)}
-                  >
-                    <Compass size={14} strokeWidth={1.5} />
-                    <span>
-                      {showBest ? t('review.btn.hideBest') : t('review.btn.showBest')}
-                    </span>
-                  </button>
-                </div>
-              </>
-            ) : currentMove && gameExplanation ? (
-              <>
-                <div className="coach-card__head">
-                  <ClassBadge
-                    key={`coach-${clampedPly}-${currentMove.classification}`}
-                    classification={currentMove.classification}
-                    size="summary"
-                    animate
+                    {variationExplanation.sentences.map((s, i) => (
+                      <p key={i} className="coach-bubble__serif">
+                        {s}
+                      </p>
+                    ))}
+                  </CoachBubble>
+                );
+              }
+
+              if (activeVariationMove) {
+                return (
+                  <CoachBubble
+                    headline={
+                      <>
+                        {activeVariationMove.moveNumber}
+                        {activeVariationMove.color === 'white' ? '.' : '…'}{' '}
+                        <FigurineSan
+                          san={activeVariationMove.san}
+                          color={activeVariationMove.color === 'white' ? 'w' : 'b'}
+                        />
+                      </>
+                    }
+                    meta={t('review.variation.analysing')}
+                    rightSlot={evalChipEl}
+                    actions={
+                      <>
+                        <button type="button" className="btn btn-sm" onClick={exitVariation}>
+                          <Undo2 size={14} strokeWidth={1.75} />
+                          <span>{t('review.btn.backToGame')}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={showBest ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'}
+                          onClick={() => setShowBest((prev) => !prev)}
+                        >
+                          <Compass size={14} strokeWidth={1.75} />
+                          <span>
+                            {showBest ? t('review.btn.hideBest') : t('review.btn.showBest')}
+                          </span>
+                        </button>
+                      </>
+                    }
                   />
-                  <div className="coach-card__titles">
-                    <h2 className="coach-card__headline">{gameExplanation.headline}</h2>
-                    <span className="coach-card__ply-meta font-mono">
+                );
+              }
+
+              return (
+                <CoachBubble
+                  headline={t('review.variation.title')}
+                  rightSlot={evalChipEl}
+                  actions={
+                    <>
+                      <button type="button" className="btn btn-sm" onClick={exitVariation}>
+                        <Undo2 size={14} strokeWidth={1.75} />
+                        <span>{t('review.btn.backToGame')}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={showBest ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'}
+                        onClick={() => setShowBest((prev) => !prev)}
+                      >
+                        <Compass size={14} strokeWidth={1.75} />
+                        <span>
+                          {showBest ? t('review.btn.hideBest') : t('review.btn.showBest')}
+                        </span>
+                      </button>
+                    </>
+                  }
+                >
+                  <p className="coach-bubble__serif">{t('review.variation.atBranch')}</p>
+                </CoachBubble>
+              );
+            }
+
+            if (currentMove && gameExplanation) {
+              return (
+                <CoachBubble
+                  classification={currentMove.classification}
+                  badgeKey={`coach-${clampedPly}-${currentMove.classification}`}
+                  headline={gameExplanation.headline}
+                  meta={
+                    <>
                       {currentMove.moveNumber}
                       {currentMove.color === 'white' ? '.' : '…'}{' '}
                       <FigurineSan
                         san={currentMove.san}
                         color={currentMove.color === 'white' ? 'w' : 'b'}
                       />
-                    </span>
-                  </div>
-                  <span className={`eval-chip eval-chip--${evalChip.side} font-mono`}>
-                    {evalChip.text}
-                  </span>
-                </div>
+                    </>
+                  }
+                  rightSlot={evalChipEl}
+                  tone={toneForClass(currentMove.classification)}
+                  actions={
+                    <>
+                      <button
+                        type="button"
+                        className={showBest ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'}
+                        onClick={() => setShowBest((prev) => !prev)}
+                      >
+                        <Compass size={14} strokeWidth={1.75} />
+                        <span>
+                          {showBest ? t('review.btn.hideBest') : t('review.btn.showBest')}
+                        </span>
+                      </button>
 
-                {retry.active ? (
-                  <div
-                    className={[
-                      'coach-retry-box',
-                      retry.status === 'success' ? 'coach-retry-box--success' : '',
-                      retry.status === 'fail' ? 'coach-retry-box--fail' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                  >
-                    {retry.checking ? (
-                      <span className="coach-retry-box__row">
-                        <Loader2 size={14} strokeWidth={1.75} className="games-spin" />
-                        <span>{t('review.retry.checking')}</span>
-                      </span>
-                    ) : retry.status === 'success' ? (
-                      <p className="coach-card__serif">
-                        {t('review.retry.success', { san: retry.triedSan ?? '' })}
-                      </p>
-                    ) : retry.status === 'fail' ? (
-                      <p className="coach-card__serif">
-                        {t('review.retry.fail', {
-                          san: retry.triedSan ?? '',
-                          loss: Math.round(retry.lossPct ?? 0),
-                        })}
-                      </p>
-                    ) : (
-                      <p className="coach-card__serif">
-                        {t('review.retry.prompt', { san: currentMove.san })}
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <div className="coach-card__body">
-                    {gameExplanation.sentences.map((s, i) => (
-                      <p key={i} className="coach-card__serif">
+                      <button
+                        type="button"
+                        className={retry.active ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'}
+                        onClick={toggleRetry}
+                      >
+                        <RotateCcw size={14} strokeWidth={1.75} />
+                        <span>
+                          {retry.active ? t('review.btn.exitRetry') : t('review.btn.retry')}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={
+                          engineLinesEnabled ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'
+                        }
+                        onClick={() => setEngineLinesEnabled((prev) => !prev)}
+                        aria-pressed={engineLinesEnabled}
+                      >
+                        <Cpu size={14} strokeWidth={1.75} />
+                        <span>{t('review.btn.engineLines')}</span>
+                      </button>
+                    </>
+                  }
+                >
+                  {retry.active ? (
+                    <div
+                      className={[
+                        'coach-bubble__retry-box',
+                        retry.status === 'success' ? 'coach-bubble__retry-box--success' : '',
+                        retry.status === 'fail' ? 'coach-bubble__retry-box--fail' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                    >
+                      {retry.checking ? (
+                        <span className="coach-bubble__retry-row">
+                          <Loader2 size={14} strokeWidth={1.75} className="games-spin" />
+                          <span>{t('review.retry.checking')}</span>
+                        </span>
+                      ) : retry.status === 'success' ? (
+                        <p className="coach-bubble__serif">
+                          {t('review.retry.success', { san: retry.triedSan ?? '' })}
+                        </p>
+                      ) : retry.status === 'fail' ? (
+                        <p className="coach-bubble__serif">
+                          {t('review.retry.fail', {
+                            san: retry.triedSan ?? '',
+                            loss: Math.round(retry.lossPct ?? 0),
+                          })}
+                        </p>
+                      ) : (
+                        <p className="coach-bubble__serif">
+                          {t('review.retry.prompt', { san: currentMove.san })}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    gameExplanation.sentences.map((s, i) => (
+                      <p key={i} className="coach-bubble__serif">
                         {s}
                       </p>
-                    ))}
-                  </div>
-                )}
+                    ))
+                  )}
+                </CoachBubble>
+              );
+            }
 
-                <div className="coach-card__actions">
-                  <button
-                    type="button"
-                    className={showBest ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'}
-                    onClick={() => setShowBest((prev) => !prev)}
-                  >
-                    <Compass size={14} strokeWidth={1.5} />
-                    <span>
-                      {showBest ? t('review.btn.hideBest') : t('review.btn.showBest')}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className={retry.active ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'}
-                    onClick={toggleRetry}
-                  >
-                    <RotateCcw size={14} strokeWidth={1.5} />
-                    <span>
-                      {retry.active ? t('review.btn.exitRetry') : t('review.btn.retry')}
-                    </span>
-                  </button>
-
+            return (
+              <CoachBubble
+                headline={t('review.openingPosition')}
+                rightSlot={evalChipEl}
+                actions={
                   <button
                     type="button"
                     className={
@@ -1723,38 +1775,15 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
                     onClick={() => setEngineLinesEnabled((prev) => !prev)}
                     aria-pressed={engineLinesEnabled}
                   >
-                    <Cpu size={14} strokeWidth={1.5} />
+                    <Cpu size={14} strokeWidth={1.75} />
                     <span>{t('review.btn.engineLines')}</span>
                   </button>
-                </div>
-              </>
-            ) : (
-              <div className="coach-card__start">
-                <div className="coach-card__head">
-                  <div className="coach-card__titles">
-                    <h2 className="coach-card__headline">{t('review.openingPosition')}</h2>
-                  </div>
-                  <span className={`eval-chip eval-chip--${evalChip.side} font-mono`}>
-                    {evalChip.text}
-                  </span>
-                </div>
-                <p className="coach-card__serif">{t('review.openingHint')}</p>
-                <div className="coach-card__actions">
-                  <button
-                    type="button"
-                    className={
-                      engineLinesEnabled ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'
-                    }
-                    onClick={() => setEngineLinesEnabled((prev) => !prev)}
-                    aria-pressed={engineLinesEnabled}
-                  >
-                    <Cpu size={14} strokeWidth={1.5} />
-                    <span>{t('review.btn.engineLines')}</span>
-                  </button>
-                </div>
-              </div>
-            )}
-          </section>
+                }
+              >
+                <p className="coach-bubble__serif">{t('review.openingHint')}</p>
+              </CoachBubble>
+            );
+          })()}
 
           {/* 2. Full-width primary 'Next' button */}
           <button

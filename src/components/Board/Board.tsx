@@ -350,7 +350,7 @@ export function Board({
       } else {
         const fromCoords = squareToCoords(moved.from, orientation);
         const toCoords = squareToCoords(moved.to, orientation);
-        const scaleFactor = 100 / 88;
+        const scaleFactor = 100 / 96;
         const dxPct = (fromCoords.col - toCoords.col) * 100 * scaleFactor;
         const dyPct = (fromCoords.row - toCoords.row) * 100 * scaleFactor;
         el.animate(
@@ -426,7 +426,7 @@ export function Board({
   const applyDragTransform = useCallback((state: ActiveDragState, reduced: boolean) => {
     const img = dragImgRef.current;
     if (!img) return;
-    const pieceSize = state.squareSize * 0.88;
+    const pieceSize = state.squareSize * 0.96;
     const tx = state.x - pieceSize / 2;
     const ty = state.y - pieceSize / 2;
     const scale = reduced ? 1.04 : 1.08;
@@ -1035,8 +1035,8 @@ export function Board({
             draggable={false}
             className="board__drag-piece"
             style={{
-              width: `${draggingDisplay.squareSize * 0.88}px`,
-              height: `${draggingDisplay.squareSize * 0.88}px`,
+              width: `${draggingDisplay.squareSize * 0.96}px`,
+              height: `${draggingDisplay.squareSize * 0.96}px`,
             }}
           />
         </div>
