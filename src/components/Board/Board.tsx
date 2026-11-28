@@ -73,9 +73,16 @@ interface ScopedPromotion {
 const SPRING_STIFFNESS = 420;
 const SPRING_DAMPING = 32;
 const SWAY_VELOCITY_FACTOR = 0.04;
-const SWAY_MAX_DEG = 14;
+const SWAY_MAX_DEG = 10;
 const DRAG_ACTIVATION_PX = 3;
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+/**
+ * Piece slide timing. 140ms with an expo-out curve moved most of the distance in the
+ * first frames and read as a jump; a slightly longer, even curve reads as a glide.
+ */
+const MOVE_MS = 220;
+const MOVE_EASE = 'cubic-bezier(0.25, 0.1, 0.25, 1)';
+const SNAP_MS = 130;
 const PROMOTION_ORDER: readonly PromotionPiece[] = ['q', 'r', 'b', 'n'];
 
 function prefersReducedMotion(): boolean {
@@ -230,14 +237,14 @@ export function Board({
         el.animate(
           [
             {
-              transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.12) rotate(${pendingSnap.angle.toFixed(2)}deg)`,
+              transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.08) rotate(${pendingSnap.angle.toFixed(2)}deg)`,
             },
             {
               transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)',
             },
           ],
           {
-            duration: 90,
+            duration: SNAP_MS,
             easing: EASE_OUT,
           },
         );
@@ -253,8 +260,8 @@ export function Board({
             { transform: 'translate3d(0, 0, 0)' },
           ],
           {
-            duration: 140,
-            easing: EASE_OUT,
+            duration: MOVE_MS,
+            easing: MOVE_EASE,
           },
         );
       }
@@ -282,7 +289,7 @@ export function Board({
 
         if (typeof slot.animate === 'function') {
           const anim = slot.animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: 100,
+            duration: 160,
             easing: 'ease-out',
             fill: 'forwards',
           });
@@ -322,7 +329,7 @@ export function Board({
     const pieceSize = state.squareSize * 0.88;
     const tx = state.x - pieceSize / 2;
     const ty = state.y - pieceSize / 2;
-    const scale = reduced ? 1.04 : 1.12;
+    const scale = reduced ? 1.04 : 1.08;
     const angle = reduced ? 0 : state.angle;
     img.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale}) rotate(${angle.toFixed(2)}deg)`;
   }, []);
@@ -388,14 +395,14 @@ export function Board({
       el.animate(
         [
           {
-            transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.12) rotate(${state.angle.toFixed(2)}deg)`,
+            transform: `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(1.08) rotate(${state.angle.toFixed(2)}deg)`,
           },
           {
             transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)',
           },
         ],
         {
-          duration: 90,
+          duration: SNAP_MS,
           easing: EASE_OUT,
         },
       );

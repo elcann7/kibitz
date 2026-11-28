@@ -29,8 +29,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / ".puzzle-cache" / "lichess_db_puzzle.csv.zst"
 OUT = ROOT / "public" / "puzzles"
 
-MIN_RATING, MAX_RATING, BUCKET = 400, 1900, 100
-PER_BUCKET = 2700  # 15 buckets -> ~40k puzzles
+MIN_RATING, MAX_RATING, BUCKET = 400, 2700, 100
+PER_BUCKET = 2000  # 23 buckets -> ~45k puzzles
 MIN_POPULARITY, MIN_PLAYS, MAX_RD = 80, 500, 90
 SEED = 1500
 
