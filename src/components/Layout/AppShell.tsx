@@ -134,6 +134,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         className={collapsed ? 'sidebar sidebar--collapsed' : 'sidebar'}
         aria-label="Primary navigation"
       >
+        <div className="sidebar__inner">
         <div className="sidebar__header">
           <NavLink to="/" className="sidebar__brand" title={t('app.name')}>
             <KibitzMark />
@@ -242,6 +243,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
             {!collapsed && <span className="sidebar__sync-text">{syncLabel}</span>}
           </div>
+        </div>
         </div>
       </aside>
 

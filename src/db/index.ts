@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type {
   AnalysisRecord,
+  DailyActivityRecord,
   EvalCacheRecord,
   GameRecord,
   OutpostExportBundle,
@@ -17,6 +18,7 @@ export class OutpostDB extends Dexie {
   puzzleProgress!: EntityTable<PuzzleProgressRecord, 'id'>;
   srsCards!: EntityTable<SrsCardRecord, 'id'>;
   settings!: EntityTable<SettingsRecord, 'id'>;
+  dailyActivity!: EntityTable<DailyActivityRecord, 'date'>;
 
   constructor(name = 'outpost-db') {
     super(name);
@@ -44,6 +46,17 @@ export class OutpostDB extends Dexie {
         await tx.table('evalCache').clear();
         await tx.table('analyses').clear();
       });
+
+    // Version 3: per-day activity log for Today checklist completion & streak tracking.
+    this.version(3).stores({
+      games: 'id, endTime, status, timeClass, openingEco, importedAt, source',
+      analyses: 'gameId, createdAt',
+      evalCache: 'fen, depth, updatedAt',
+      puzzleProgress: 'id, source, gameId, rating, *themes, nextDueAt, lastAttemptAt',
+      srsCards: 'id, kind, refId, courseId, lineId, dueAt',
+      settings: 'id',
+      dailyActivity: 'date, updatedAt',
+    });
   }
 }
 
@@ -119,14 +132,16 @@ export async function clearEvalCache(): Promise<number> {
 }
 
 export async function exportDatabase(): Promise<OutpostExportBundle> {
-  const [games, analyses, evalCache, puzzleProgress, srsCards, settings] = await Promise.all([
-    db.games.toArray(),
-    db.analyses.toArray(),
-    db.evalCache.toArray(),
-    db.puzzleProgress.toArray(),
-    db.srsCards.toArray(),
-    db.settings.toArray(),
-  ]);
+  const [games, analyses, evalCache, puzzleProgress, srsCards, settings, dailyActivity] =
+    await Promise.all([
+      db.games.toArray(),
+      db.analyses.toArray(),
+      db.evalCache.toArray(),
+      db.puzzleProgress.toArray(),
+      db.srsCards.toArray(),
+      db.settings.toArray(),
+      db.dailyActivity.toArray(),
+    ]);
 
   return {
     version: 1,
@@ -138,6 +153,7 @@ export async function exportDatabase(): Promise<OutpostExportBundle> {
       puzzleProgress,
       srsCards,
       settings,
+      dailyActivity,
     },
   };
 }
@@ -167,6 +183,10 @@ export function validateExportBundle(input: unknown): OutpostExportBundle {
     }
   }
 
+  if (tables.dailyActivity !== undefined && !Array.isArray(tables.dailyActivity)) {
+    throw new Error('Invalid backup: "dailyActivity" must be an array');
+  }
+
   return input as unknown as OutpostExportBundle;
 }
 
@@ -174,7 +194,15 @@ export async function importDatabase(raw: unknown): Promise<void> {
   const bundle = validateExportBundle(raw);
   await db.transaction(
     'rw',
-    [db.games, db.analyses, db.evalCache, db.puzzleProgress, db.srsCards, db.settings],
+    [
+      db.games,
+      db.analyses,
+      db.evalCache,
+      db.puzzleProgress,
+      db.srsCards,
+      db.settings,
+      db.dailyActivity,
+    ],
     async () => {
       await Promise.all([
         db.games.clear(),
@@ -183,6 +211,7 @@ export async function importDatabase(raw: unknown): Promise<void> {
         db.puzzleProgress.clear(),
         db.srsCards.clear(),
         db.settings.clear(),
+        db.dailyActivity.clear(),
       ]);
 
       if (bundle.tables.games.length > 0) await db.games.bulkPut(bundle.tables.games);
@@ -194,6 +223,9 @@ export async function importDatabase(raw: unknown): Promise<void> {
       if (bundle.tables.srsCards.length > 0) await db.srsCards.bulkPut(bundle.tables.srsCards);
       if (bundle.tables.settings.length > 0) {
         await db.settings.bulkPut(bundle.tables.settings);
+      }
+      if (bundle.tables.dailyActivity && bundle.tables.dailyActivity.length > 0) {
+        await db.dailyActivity.bulkPut(bundle.tables.dailyActivity);
       }
     },
   );

@@ -1,0 +1,250 @@
+.progress-page {
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.progress-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.progress-header__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
+  font-weight: 500;
+}
+
+.progress-header__subtitle {
+  color: var(--muted);
+  font-size: var(--text-body);
+}
+
+.progress-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.progress-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.progress-section__title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  line-height: 1.625rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.progress-section__meta {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.progress-empty {
+  color: var(--muted);
+  font-size: var(--text-body);
+}
+
+.progress-empty-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* Focus this week list */
+.progress-focus__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-focus__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.progress-focus__item:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.progress-focus__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.progress-focus__name {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.progress-focus__reason {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.progress-focus__cta {
+  flex-shrink: 0;
+}
+
+/* Profile stack */
+.progress-profile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Key-value hairline list (hung pieces, time trouble) */
+.progress-keylist {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-keylist__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.progress-keylist__row:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.progress-keylist__label {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.progress-keylist__hint {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: var(--text-sm);
+}
+
+.progress-keylist__value {
+  margin: 0;
+  font-size: var(--text-mono);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.progress-keylist__sub {
+  color: var(--muted);
+}
+
+/* Subsections & typographic hairline tables */
+.progress-subsection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.progress-subsection__title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.progress-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.progress-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--text-body);
+}
+
+.progress-table th {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.progress-table th:first-child,
+.progress-table td:first-child {
+  padding-left: 0;
+}
+
+.progress-table th:last-child,
+.progress-table td:last-child {
+  padding-right: 0;
+}
+
+.progress-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.progress-table__num {
+  text-align: right;
+  white-space: nowrap;
+  font-size: var(--text-mono);
+}
+
+.progress-side-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.progress-opening-cell {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.progress-opening-eco {
+  font-size: var(--text-sm);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+  .progress-focus__item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .progress-table th,
+  .progress-table td {
+    padding: var(--space-2);
+  }
+}

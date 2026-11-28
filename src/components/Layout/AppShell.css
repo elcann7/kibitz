@@ -1,5 +1,6 @@
 .shell {
   display: flex;
+  align-items: stretch;
   min-height: 100vh;
   width: 100%;
   background-color: var(--bg);
@@ -8,17 +9,23 @@
 
 /* Desktop & tablet sidebar */
 .sidebar {
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  align-self: stretch;
+  min-height: 100vh;
   width: var(--sidebar-width);
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
   background-color: var(--surface);
   border-right: 1px solid var(--line);
   transition: width var(--dur-ui) var(--ease-out);
   z-index: 20;
+}
+
+.sidebar__inner {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
 .sidebar--collapsed {

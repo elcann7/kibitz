@@ -13,6 +13,7 @@ import { db } from '../db';
 import { analysisQueue, type QueueSnapshot } from '../engine/analysisQueue';
 import { syncChessComGames, ChessComApiError } from '../services/chesscom';
 import { formatTimeControl } from '../services/pgn';
+import { formatShortDate } from '../utils/dates';
 import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
 import { ConnectAccountForm } from '../components/ConnectAccountForm';
@@ -29,15 +30,6 @@ const FILTERS: ReadonlyArray<{ id: FilterKind; labelKey: 'games.filter.all' | 'g
   { id: 'bullet', labelKey: 'games.filter.bullet' },
   { id: 'daily', labelKey: 'games.filter.daily' },
 ];
-
-const AZ_MONTHS = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avq', 'sen', 'okt', 'noy', 'dek'];
-
-// Chromium/Edge ship no Azerbaijani month names in ICU ("26 M11 27"), so AZ is formatted by hand.
-function formatGameDate(timestampMs: number, lang: 'az' | 'en'): string {
-  const d = new Date(timestampMs);
-  if (lang === 'az') return `${d.getDate()} ${AZ_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
-}
 
 export function GamesPage() {
   const { t, lang } = useI18n();
@@ -268,7 +260,7 @@ export function GamesPage() {
                     onClick={() => navigate(reviewPath)}
                   >
                     <td className="games-cell-date font-mono">
-                      {formatGameDate(game.endTime, lang)}
+                      {formatShortDate(game.endTime, lang)}
                     </td>
                     <td className="games-cell-side">
                       <span

@@ -19,6 +19,7 @@ import { Board, type BoardArrow } from '../Board';
 import { computeCourseLine, type ComputedLinePly } from '../../training/courses';
 import { findCheckedKingSquare, playMoveFeedbackSound } from '../../training/chessHelpers';
 import { ensureOpeningSrsCard } from '../../training/srs';
+import { recordOpeningActivity } from '../../training/activity';
 import type { PlayerColor } from '../../types/models';
 import './OpeningTrainer.css';
 
@@ -69,6 +70,7 @@ function OpeningLearnViewInner({
         learnedTriggeredRef.current = true;
         setLearnedNow(true);
         void ensureOpeningSrsCard(course.id, line.id);
+        void recordOpeningActivity();
         playSound('success');
       }
     },

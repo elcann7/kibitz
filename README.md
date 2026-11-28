@@ -1,28 +1,116 @@
 # Kibitz
 
-Local-first chess game review and training app for players of all levels. Import finished games from chess.com (or paste PGN), run Stockfish 19 analysis in the browser, explore free variations with live MultiPV lines, drill opening courses with spaced repetition, and solve puzzles adapted to your rating.
+Local-first chess **game review and learning** app for players of all levels. Connect your chess.com username (or paste any PGN), run Stockfish 19 analysis locally in your browser, explore free variations with live MultiPV lines, turn your own mistakes into spaced-repetition puzzles, drill validated opening courses, and track real progress from your analysed games.
 
 > *A kibitzer is the onlooker who comments on a game — which is what Kibitz does.*
 
-## Quick start
+No backend server, no accounts, no paid APIs. Everything lives in your browser's IndexedDB (`Dexie`).
+
+![Game Review](docs/screens/review.png)
+
+## Features
+
+- **Today (`/`)**: daily training checklist in order — new games since your last visit with Review buttons, 10 daily rating-adapted puzzles, due opening drill cards, and due personal mistake puzzles, plus a per-day activity streak and a chess.com rapid rating goal bar.
+- **Games (`/games`)**: automatic polling of finished chess.com archive games (serial requests, `ETag`/`If-None-Match`, 429 backoff, Page Visibility API), Paste-PGN import preserving `%clk` timestamps, and a background Stockfish 19 analysis queue.
+- **Review (`/review/:id`)**: move-by-move classification (`Brilliant` … `Blunder`), clickable evaluation graph, figurine SAN move list, rule-based AZ/EN coach explanations (`src/coach/motifs.ts` + `src/coach/explain.ts`), `Show best` and interactive `Retry`, plus free variation analysis powered by a dedicated live MultiPV-3 Stockfish Web Worker.
+- **Puzzles (`/puzzles`)**: 44.9k Lichess puzzles across ratings `400–2699` (lazy-loaded per rating bucket), Glicko-2 puzzle rating, 70+ tactical themes, and personal mistake puzzles extracted automatically from your analysed games with SM-2 spaced repetition.
+- **Openings (`/openings`)**: 5 engine-validated opening courses (Opening Principles, Italian Game for White, `1.e4 e5` for Black, Queen's Gambit Declined for Black, and Gambits & Trap Refutations) with interactive **Learn** and Chessable-style **Drill** modes backed by SM-2 SRS.
+- **Progress (`/progress`)**: SVG rating history line chart with target-rating line and time-class selector, phase-by-phase mistake/blunder rates, White/Black and per-time-control accuracy, recurring tactical motif detection, hung pieces per game, time-trouble errors (`< 10%` initial clock left), opening results table, and top-2 weekly focus links.
+- **Bilingual (AZ + EN)** & **Dark / Light themes**: full Azerbaijani and English UI with self-hosted IBM Plex Sans, IBM Plex Mono, and Source Serif 4 fonts; standard chess terminology stays English across both languages.
+
+### Screenshots
+
+| Today | Puzzles |
+| --- | --- |
+| ![Today](docs/screens/today.png) | ![Puzzles](docs/screens/puzzles.png) |
+
+| Openings | Progress |
+| --- | --- |
+| ![Openings](docs/screens/openings.png) | ![Progress](docs/screens/progress.png) |
+
+## Run locally
+
+Requires Node.js 20+.
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Scripts
+Vite serves the app with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` headers (`vite.config.ts`) so `SharedArrayBuffer` and multi-threaded Stockfish 19 work locally (falling back automatically to the single-threaded lite build when cross-origin isolation is unavailable). Static Vercel deployment uses the matching headers and SPA rewrites in `vercel.json`.
 
-- `npm run dev` — start Vite dev server (with COOP/COEP headers for multi-threaded Stockfish)
-- `npm run build` — typecheck (`tsc -b`) and build production bundle
-- `npm run lint` — run `oxlint`
+### Scripts
+
+- `npm run dev` — copy Stockfish 19 WASM/JS files into `public/stockfish/` and start the Vite dev server
+- `npm run build` — copy Stockfish assets, run `tsc -b`, and build `dist/`
+- `npm run preview` — preview the production build locally with COOP/COEP headers
+- `npm run lint` — run `oxlint` across `src/`
 - `npm test` — run Vitest unit tests
+- `npm run build:openings` — regenerate `src/data/openings.json` from `lichess-org/chess-openings`
 
-## Licence & Credits
+## How analysis works
 
-- **Kibitz** — GPL-3.0
-- **Stockfish 19** — GPL-3.0
-- **cburnett SVG pieces** — Colin M.L. Burnett (CC BY-SA 3.0, via Lichess)
+Every position in a game is evaluated once by Stockfish 19 in a Web Worker (`MultiPV 2`, configurable depth 14–20, default 16) and cached by FEN in IndexedDB. The next position's evaluation is reused as the post-move evaluation.
+
+### Win probability (`src/engine/winprob.ts`)
+
+Kibitz uses the Lichess centipawn-to-win-probability curve (`WinPercent.fromCentiPawns`), clamping `cp` to `[-1000, +1000]` before conversion:
+
+```text
+win% = 50 + 50 * (2 / (1 + exp(-0.00368208 * cp)) - 1)
+```
+
+Forced mates map to `100%` (for the mating side) or `0%` (for the mated side), and checkmate / draw terminal positions are resolved directly without invoking Stockfish. All move comparisons are converted to the mover's perspective:
+
+```text
+loss = max(0, win%(best) - win%(played))
+```
+
+(When the played move equals the engine's top move, `loss = 0`.)
+
+### Move & game accuracy (`src/engine/accuracy.ts`)
+
+Following Lichess (`AccuracyPercent`), per-ply accuracy is computed from the mover's win% drop:
+
+```text
+acc = clamp(103.1668100711649 * exp(-0.04354415386753951 * loss) - 3.166924740191411 + 1, 0, 100)
+```
+
+Game accuracy for each side is the average of two aggregates:
+
+1. **Volatility-weighted mean** — sliding windows over the game's White win% curve weight each move by its local standard deviation (clamped to `[0.5, 12]`), so critical swings matter more than quiet positions.
+2. **Harmonic mean** — penalises single severe blunders so one game-losing move cannot be hidden by routine moves.
+
+### Move classification rules (`src/engine/classify.ts`)
+
+Moves are classified in strict priority order:
+
+1. **Book**: the resulting position is in `src/data/openings.json`, `moveNumber <= 15`, and `loss <= 5`.
+2. **Delivering checkmate**: always classified as **Best**.
+3. **Brilliant (`!!`)**: `loss <= 2`, the move is a non-recapture **sacrifice** (offering `>= 2` pawn units of net material statically via SEE, by leaving a piece worth `>= 3` en prise, or along the first 2 plies of the engine reply), `winBefore < 95` (or the best move initiates a forced mating sacrifice), and `winAfter >= 50`.
+4. **Great (`!`)**: played the engine's best non-recapture move when the second-best move is at least `15` win% worse (not a single legal move), `winAfter >= 40`, and `winBefore < 97`.
+5. **Best**: played the engine's best move or `loss <= 0.5`.
+6. **Miss**: the opponent's immediately preceding move was a `Mistake` or `Blunder`, the position was not already decided, and the played move gave back `loss >= 10` (still labelled **Blunder** if `loss > 20` and `winAfter < 30`).
+7. **Loss bands**:
+   - **Excellent**: `loss <= 2`
+   - **Good**: `loss <= 5`
+   - **Inaccuracy (`?!`)**: `loss <= 10`
+   - **Mistake (`?`)**: `loss <= 20`
+   - **Blunder (`??`)**: `loss > 20`
+8. **Already-decided guard**: when the mover is already completely winning (`winBefore >= 97` and `winAfter >= 95`) or completely lost (`winBefore <= 3` and `winAfter <= 3`), classifications are capped at **Good** to avoid noisy mistake/blunder spam in decided positions.
+
+Game phases for Progress statistics use `gamePhase()` in `src/engine/classify.ts`: **Endgame** when `<= 6` non-pawn, non-king pieces remain on the board, **Opening** for `moveNumber <= 12`, and **Middlegame** otherwise.
+
+## Fair-play policy
+
+**Post-game only.** Kibitz reads finished games exclusively from the public chess.com archive API (`https://api.chess.com/pub/player/{username}/games/...` and `/stats`). It never reads live game pages, never scrapes the browser, and never analyses games in progress.
+
+## Data sources & licences
+
+- **Kibitz** — [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.en.html)
+- **Stockfish 19** (`stockfish` npm package) — GPL-3.0
+- **cburnett SVG chess pieces** (`public/pieces/cburnett/`) — Colin M.L. Burnett, CC BY-SA 3.0 (via Lichess)
+- **Lichess Puzzle Database** (`public/puzzles/`) — CC0 Public Domain (`https://database.lichess.org/#puzzles`)
+- **Lichess Chess Openings** (`src/data/openings.json` from `lichess-org/chess-openings`) — CC0 Public Domain
 - **chess.js** — BSD-2-Clause
-- **Lichess Puzzle & Openings databases** — CC0
-- **IBM Plex Sans, IBM Plex Mono, Source Serif 4** — SIL OFL 1.1
+- **IBM Plex Sans, IBM Plex Mono, Source Serif 4** (`@fontsource`) — SIL Open Font License 1.1

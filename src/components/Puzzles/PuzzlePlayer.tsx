@@ -29,6 +29,7 @@ import {
   updatePuzzleRating,
 } from '../../training/glicko2';
 import { formatThemeName, isTrainingTheme, type PuzzleItem } from '../../training/puzzles';
+import { recordPuzzleCompleted } from '../../training/activity';
 import { recordPuzzleSrs } from '../../training/srs';
 import {
   applyUciMove,
@@ -213,6 +214,7 @@ function PuzzlePlayerInner({
           };
 
       await db.puzzleProgress.put(nextRecord);
+      void recordPuzzleCompleted({ isPersonal: puzzle.source === 'personal' }, now);
       return nextGlicko.delta;
     },
     [puzzle, puzzleRating, puzzleRd, puzzleVol, updateSettings],

@@ -114,9 +114,27 @@ export async function fetchChessComStats(
   };
 }
 
+export const STATS_CACHE_TTL_MS = 10 * 60 * 1000;
+
+/**
+ * Returns true if cached chess.com stats are still fresh (< maxAgeMs old) for `usernameRaw`.
+ */
+export function isStatsCacheFresh(
+  settings: { chessComStatsFetchedAt?: number; chessComStatsUsername?: string },
+  usernameRaw: string,
+  now = Date.now(),
+  maxAgeMs = STATS_CACHE_TTL_MS,
+): boolean {
+  const norm = usernameRaw.trim().toLowerCase();
+  if (!norm) return true;
+  if (!settings.chessComStatsFetchedAt) return false;
+  if (settings.chessComStatsUsername?.trim().toLowerCase() !== norm) return false;
+  return now - settings.chessComStatsFetchedAt < maxAgeMs;
+}
+
 /**
  * Fetches player ratings from chess.com and persists:
- * - latest rapid/blitz ratings
+ * - latest rapid/blitz ratings + cache timestamp
  * - default targetRating (unless user explicitly set one)
  * - initial puzzle Glicko rating (rapid, else blitz, else 1200; RD 350; clamp 400-2600)
  *   on first connect when no puzzle rating has been initialised yet.
@@ -136,7 +154,10 @@ export async function syncChessComProfileRatings(
   }
 
   const settings = await loadSettings();
-  const patch: Record<string, unknown> = {};
+  const patch: Record<string, unknown> = {
+    chessComStatsFetchedAt: Date.now(),
+    chessComStatsUsername: username,
+  };
 
   if (ratings.rapid !== null) {
     patch.chessComRapidRating = Math.round(ratings.rapid);
@@ -163,6 +184,26 @@ export async function syncChessComProfileRatings(
   }
 
   return ratings;
+}
+
+/**
+ * Refreshes GET /pub/player/{u}/stats at most once per `maxAgeMs` (default 10 min).
+ * Returns true if a network refresh ran, false if served from cache.
+ */
+export async function refreshChessComStatsIfStale(
+  usernameRaw: string,
+  options?: { signal?: AbortSignal; maxAgeMs?: number },
+): Promise<boolean> {
+  const username = usernameRaw.trim().toLowerCase();
+  if (!username) return false;
+
+  const settings = await loadSettings();
+  if (isStatsCacheFresh(settings, username, Date.now(), options?.maxAgeMs)) {
+    return false;
+  }
+
+  const res = await syncChessComProfileRatings(username, options?.signal);
+  return res !== null;
 }
 
 function mapTimeClass(raw: string | undefined, timeControl: string): TimeClass {

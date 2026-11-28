@@ -194,6 +194,8 @@ interface QueuedTask {
 
 const IDLE_TERMINATE_MS = 60_000;
 const HASH_MB = 64;
+/** Upper bound for one position during game analysis (ms). */
+export const POSITION_TIME_CAP_MS = 500;
 
 /**
  * Stockfish 19 Web Worker wrapper with UCI handshake, MultiPV 2, Dexie evalCache,
@@ -475,7 +477,9 @@ export class StockfishEngine {
       };
 
       this.send(`position fen ${task.fen}`);
-      this.send(`go depth ${task.depth}`);
+      // Depth target with a per-position time cap: whichever comes first. Without the cap a
+      // sharp middlegame position could take seconds and a 70-ply game several minutes.
+      this.send(`go depth ${task.depth} movetime ${POSITION_TIME_CAP_MS}`);
     });
 
     if (task.signal?.aborted) {

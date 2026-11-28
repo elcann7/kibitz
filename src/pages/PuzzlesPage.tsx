@@ -26,6 +26,7 @@ import {
   isCardDue,
   puzzleSrsCardId,
 } from '../training/srs';
+import { recordDailyPuzzleSetDone } from '../training/activity';
 import type { PuzzleProgressRecord, SrsCardRecord } from '../types/models';
 import './PuzzlesPage.css';
 
@@ -254,6 +255,7 @@ export function PuzzlesPage() {
   const handleDailyNext = useCallback(() => {
     if (dailyIdx + 1 >= dailyQueue.length) {
       setDailyDone(true);
+      void recordDailyPuzzleSetDone();
     } else {
       setDailyIdx((i) => i + 1);
     }

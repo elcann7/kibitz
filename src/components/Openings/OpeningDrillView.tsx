@@ -19,6 +19,7 @@ import {
   sameUci,
 } from '../../training/chessHelpers';
 import { formatSrsInterval, recordOpeningDrillSrs } from '../../training/srs';
+import { recordOpeningActivity } from '../../training/activity';
 import type { PlayerColor } from '../../types/models';
 import './OpeningTrainer.css';
 
@@ -192,6 +193,7 @@ function OpeningDrillLine({
       }
 
       void recordOpeningDrillSrs(course.id, line.id, clean).then((updatedCard) => {
+        void recordOpeningActivity();
         setCompletedInterval(formatSrsInterval(updatedCard.intervalDays, lang));
         onLineComplete(clean);
       });

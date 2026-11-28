@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   computeDefaultTargetRating,
   computeInitialPuzzleRating,
+  isStatsCacheFresh,
   mapChessComGameToRecord,
+  STATS_CACHE_TTL_MS,
   type ChessComApiGame,
 } from './chesscom';
 
@@ -70,5 +72,31 @@ describe('chess.com rating defaults', () => {
     expect(computeInitialPuzzleRating({ rapid: null, blitz: null })).toBe(1200);
     expect(computeInitialPuzzleRating({ rapid: 250 })).toBe(400);
     expect(computeInitialPuzzleRating({ rapid: 2950 })).toBe(2600);
+  });
+
+  it('respects the 10-minute stats cache TTL per username', () => {
+    const now = 1_000_000;
+    expect(isStatsCacheFresh({}, 'hikaru', now)).toBe(false);
+    expect(
+      isStatsCacheFresh(
+        { chessComStatsFetchedAt: now - 60_000, chessComStatsUsername: 'hikaru' },
+        'Hikaru',
+        now,
+      ),
+    ).toBe(true);
+    expect(
+      isStatsCacheFresh(
+        { chessComStatsFetchedAt: now - STATS_CACHE_TTL_MS - 1, chessComStatsUsername: 'hikaru' },
+        'hikaru',
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      isStatsCacheFresh(
+        { chessComStatsFetchedAt: now - 10_000, chessComStatsUsername: 'otheruser' },
+        'hikaru',
+        now,
+      ),
+    ).toBe(false);
   });
 });

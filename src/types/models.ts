@@ -162,6 +162,12 @@ export interface SettingsRecord {
   chessComRapidRating?: number;
   /** Latest known chess.com blitz rating from /pub/player/{u}/stats. */
   chessComBlitzRating?: number;
+  /** Timestamp (ms) when /pub/player/{u}/stats was last fetched. */
+  chessComStatsFetchedAt?: number;
+  /** Lowercased username corresponding to cached chess.com stats. */
+  chessComStatsUsername?: string;
+  /** Timestamp (ms) of the user's last visit to the Today screen. */
+  lastTodayVisitAt?: number;
   /** Lowercased username for which initial puzzle rating was seeded from chess.com stats. */
   puzzleRatingInitializedFor?: string;
   lastSyncAt?: number;
@@ -170,6 +176,25 @@ export interface SettingsRecord {
   archiveEtags?: Record<string, string>;
   /** Lowercased username for which initial 2-month backfill already ran. */
   initialImportUsername?: string;
+}
+
+export interface DailyActivityRecord {
+  /** Local calendar date key (YYYY-MM-DD). */
+  date: string;
+  /** Unique game IDs reviewed on this date. */
+  reviewedGameIds: string[];
+  /** Number of games reviewed on this date. */
+  gamesReviewed: number;
+  /** Number of puzzles completed on this date. */
+  puzzlesSolved: number;
+  /** True once a Daily 10-puzzle set is completed on this date. */
+  dailyPuzzlesDone: boolean;
+  /** Number of opening lines learned or drilled on this date. */
+  openingDrillsDone: number;
+  /** Number of personal mistake puzzles practiced on this date. */
+  mistakesPracticed: number;
+  /** Timestamp (ms) of latest activity update on this date. */
+  updatedAt: number;
 }
 
 export interface OutpostExportBundle {
@@ -182,5 +207,6 @@ export interface OutpostExportBundle {
     puzzleProgress: PuzzleProgressRecord[];
     srsCards: SrsCardRecord[];
     settings: SettingsRecord[];
+    dailyActivity?: DailyActivityRecord[];
   };
 }

@@ -21,6 +21,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { db } from '../db';
+import { recordGameReviewed } from '../training/activity';
 import { explain } from '../coach/explain';
 import { lookupOpeningByFen } from '../data/openings';
 import { analysisQueue, type QueueSnapshot } from '../engine/analysisQueue';
@@ -233,6 +234,15 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
   const movesListRef = useRef<HTMLDivElement | null>(null);
   const liveEngineRef = useRef<LiveStockfishEngine | null>(null);
   const evalByFenRef = useRef<Map<string, PositionEval>>(new Map());
+  const reviewRecordedForRef = useRef<string | null>(null);
+
+  // Record daily review activity once an analysed game is opened in Review
+  useEffect(() => {
+    if (!game || !analysis) return;
+    if (reviewRecordedForRef.current === game.id) return;
+    reviewRecordedForRef.current = game.id;
+    void recordGameReviewed(game.id);
+  }, [analysis, game]);
 
   // Seed eval cache map whenever game analysis loads
   useEffect(() => {

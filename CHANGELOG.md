@@ -1,5 +1,30 @@
 # Changelog
 
+## Phase 5 — Today, Progress, Vercel Deploy Config & Polish (2026-11-28)
+
+### Built
+- **Dexie v3 Daily Activity & Streak Tracking (`src/db/index.ts`, `src/training/activity.ts`):**
+  - Bumped `OutpostDB` to version 3 with the `dailyActivity` store (`date`, `updatedAt`) tracking per-day games reviewed, puzzles completed, Daily 10-puzzle set completion, opening lines learned/drilled, and personal mistake puzzles practiced.
+  - Wired automatic activity recording into `ReviewPage.tsx`, `PuzzlePlayer.tsx`, `PuzzlesPage.tsx`, `OpeningDrillView.tsx`, and `OpeningLearnView.tsx`.
+  - Implemented `computeStreak()` (consecutive days with at least one completed checklist item, preserving an ongoing streak from yesterday until today's activity completes) with unit tests in `src/training/activity.test.ts`.
+  - Added 10-minute cached chess.com stats refresh (`refreshChessComStatsIfStale` / `isStatsCacheFresh` in `src/services/chesscom.ts`) with unit tests in `src/services/chesscom.test.ts`.
+- **Today Screen (`src/pages/TodayPage.tsx`, `src/pages/TodayPage.css`):**
+  - Replaced placeholder with the full vertical daily session checklist: (1) new games since last visit with Review buttons, result, opponent, time control, and accuracy/status; (2) Daily 10 puzzles with current Glicko-2 puzzle rating and today's progress linking to `/puzzles?tab=daily`; (3) Opening drill due cards via `useOpeningDueCount()`; (4) Your mistakes due personal puzzles linking to `/puzzles?tab=mistakes`. Each item displays done/not done status today.
+  - Header with Source Serif title, hand-formatted Azerbaijani / English full date (`src/utils/dates.ts`), plain-text streak, and rapid rating → target rating goal bar backed by the cached `/pub/player/{u}/stats` endpoint. Retains the centred `ConnectAccountForm` when no username is set.
+- **Progress Screen (`src/pages/ProgressPage.tsx`, `src/analytics/progressStats.ts`, `src/components/Progress/RatingChart.tsx`):**
+  - Built custom SVG `RatingChart` (zero chart dependencies) plotting chronological rating history per time class (`rapid`/`blitz`/`bullet`/`daily`), dashed target-rating line, Plex Mono axis labels, interactive hover inspection, and clear empty state.
+  - Built pure Dexie analytics (`computeProgressProfile`) with case-insensitive username matching (both sides for pasted PGNs): mistakes+blunders per game by phase via lead-owned `gamePhase()`, White/Black and per-time-class average accuracy, top recurring tactical motifs via lead-owned `detectMotifs()` across all 10 mistake/blunder/miss motif kinds with readable AZ/EN labels, hung pieces per game, time-trouble errors (`< 10%` of initial clock left from stored `%clk`), and opening results table (opening, games, score %, avg accuracy).
+  - Implemented **Focus this week** surfacing the top 2 weaknesses with one-line data-backed reasons and direct links to matching puzzle themes (`hangingPiece`, `fork`, `mateIn2` / `backRankMate`, `pin`, `endgame`) or opening courses. Added unit tests in `src/analytics/progressStats.test.ts`.
+- **Deploy & Polish:**
+  - Added `vercel.json` for static Vite SPA deployment (`buildCommand: npm run build`, `outputDirectory: dist`, non-file route rewrite to `/index.html`, `COOP: same-origin` + `COEP: require-corp` headers on all routes for multi-threaded Stockfish, and immutable 1-year caching on `/assets/*`).
+  - Removed `PlaceholderPages.tsx/.css`, `DevBoardPage.tsx/.css`, and the temporary `/dev/board` route.
+  - Fixed full-viewport sidebar stretch/stickiness on long pages (`html/body/#root` `min-height: 100%`, `body { overflow-x: clip }`, and sticky `.sidebar__inner` inside stretched `.sidebar`).
+  - Added `public/favicon.ico` alongside `public/favicon.svg` to eliminate `/favicon.ico` 404 requests on app load.
+  - Updated `src/i18n/az.ts` and `src/i18n/en.ts` with complete parity across all Today and Progress strings, and expanded `README.md` with full analysis formulas, classification rules, fair-play note, licences, and screenshot references (`docs/screens/*.png`).
+
+### Known Missing
+- Screenshot image files under `docs/screens/` (`review.png`, `today.png`, `puzzles.png`, `openings.png`, `progress.png`) to be added by the lead.
+
 ## Product Review Polish — Kibitz Rename, General Audience & Free Analysis (2026-11-28)
 
 ### Built
