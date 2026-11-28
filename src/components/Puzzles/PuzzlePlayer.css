@@ -314,3 +314,17 @@
     display: none;
   }
 }
+
+/* Wrong-move refutation (coach explains why, then Retry) */
+.puzzle-refutation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.puzzle-refutation__line {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+}

@@ -44,7 +44,25 @@ import type {
   PuzzleAttemptResult,
   PuzzleProgressRecord,
 } from '../../types/models';
+import { explainWrongMove } from '../../coach/wrongMove';
+import { quickCheckEngine } from '../../engine/stockfish';
 import './PuzzlePlayer.css';
+
+/** Wrong move played out on the board, the punishing reply, and the coach's reason. */
+interface PuzzleRefutation {
+  puzzleId: string;
+  wrongFrom: Square;
+  wrongTo: Square;
+  fenAfterWrong: string;
+  stage: 'thinking' | 'explained' | 'reply';
+  replyUci: string | null;
+  fenAfterReply: string | null;
+  headline: string | null;
+  sentences: string[];
+}
+
+const evaluateQuick = (fen: string, opts: { depth: number; multiPv: number }) =>
+  quickCheckEngine.evaluate(fen, { depth: opts.depth, multiPv: opts.multiPv, threads: 1, useCache: true });
 
 export interface PuzzleOutcome {
   puzzleId: string;
@@ -109,7 +127,11 @@ function PuzzlePlayerInner({
   onNext,
   nextLabel,
 }: PuzzlePlayerProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const [refutationState, setRefutation] = useState<PuzzleRefutation | null>(null);
+  // A new puzzle never inherits the previous puzzle's refutation.
+  const refutation = refutationState?.puzzleId === puzzle.id ? refutationState : null;
+  const refutationReqRef = useRef(0);
   const boardTheme = useAppStore((s) => s.settings.boardTheme);
   const puzzleRating = useAppStore((s) => s.settings.puzzleRating);
   const puzzleRd = useAppStore((s) => s.settings.puzzleRd);
@@ -454,6 +476,47 @@ function PuzzlePlayerInner({
         if (lockedResultRef.current === null) {
           void lockAndPersistOutcome('failed', nextAttempts);
         }
+        // Play the wrong move out: show it, then how the opponent punishes it, and why.
+        const fenBefore = latestStep.fen;
+        const reqId = ++refutationReqRef.current;
+        setRefutation({
+          puzzleId: puzzle.id,
+          wrongFrom: applied.from as Square,
+          wrongTo: applied.to as Square,
+          fenAfterWrong: chess.fen(),
+          stage: 'thinking',
+          replyUci: null,
+          fenAfterReply: null,
+          headline: null,
+          sentences: [],
+        });
+        void explainWrongMove(fenBefore, playedUci, lang, evaluateQuick, { depth: 12 })
+          .then((fb) => {
+            if (refutationReqRef.current !== reqId) return;
+            const base: PuzzleRefutation = {
+              puzzleId: puzzle.id,
+              wrongFrom: applied.from as Square,
+              wrongTo: applied.to as Square,
+              fenAfterWrong: fb.fenAfterWrong,
+              stage: 'explained',
+              replyUci: fb.replyUci,
+              fenAfterReply: fb.fenAfterReply,
+              headline: fb.explanation.headline,
+              sentences: fb.explanation.sentences,
+            };
+            setRefutation(base);
+            if (fb.fenAfterReply) {
+              window.setTimeout(() => {
+                if (refutationReqRef.current !== reqId) return;
+                setRefutation({ ...base, stage: 'reply' });
+                playSound('move');
+              }, 700);
+            }
+          })
+          .catch(() => {
+            if (refutationReqRef.current !== reqId) return;
+            setRefutation((r) => (r ? { ...r, stage: 'explained' } : r));
+          });
         return;
       }
 
@@ -531,10 +594,12 @@ function PuzzlePlayerInner({
     [
       attempts,
       isViewingLatest,
+      lang,
       latestStep.fen,
       lockAndPersistOutcome,
       moveIdx,
       phase,
+      puzzle.id,
       puzzle.moves,
       schedule,
       timeline,
@@ -606,19 +671,45 @@ function PuzzlePlayerInner({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [handleFlip, handleHint, handleShowSolution, isFinished, onNext, phase, timeline.length, viewIndex]);
 
-  const checkSquare = useMemo(() => findCheckedKingSquare(currentStep.fen), [currentStep.fen]);
-  const lastMove =
-    currentStep.from && currentStep.to
+  const retryAfterWrong = useCallback(() => {
+    refutationReqRef.current++;
+    setRefutation(null);
+    setFeedback('none');
+  }, []);
+
+  const boardFen = refutation
+    ? refutation.stage === 'reply' && refutation.fenAfterReply
+      ? refutation.fenAfterReply
+      : refutation.fenAfterWrong
+    : currentStep.fen;
+  const checkSquare = useMemo(() => findCheckedKingSquare(boardFen), [boardFen]);
+  const lastMove = refutation
+    ? refutation.stage === 'reply' && refutation.replyUci
+      ? { from: refutation.replyUci.slice(0, 2) as Square, to: refutation.replyUci.slice(2, 4) as Square }
+      : { from: refutation.wrongFrom, to: refutation.wrongTo }
+    : currentStep.from && currentStep.to
       ? { from: currentStep.from, to: currentStep.to }
       : null;
 
   // Show an accent arrow when viewing a revealed solution move
   const arrows: BoardArrow[] = useMemo(() => {
+    if (refutation) {
+      if (refutation.stage === 'explained' && refutation.replyUci) {
+        return [
+          {
+            from: refutation.replyUci.slice(0, 2) as Square,
+            to: refutation.replyUci.slice(2, 4) as Square,
+            variant: 'played',
+          },
+        ];
+      }
+      return [];
+    }
     if (phase === 'solution' && currentStep.from && currentStep.to && viewIndex > 0) {
       return [{ from: currentStep.from, to: currentStep.to, variant: 'best' }];
     }
     return [];
-  }, [currentStep.from, currentStep.to, phase, viewIndex]);
+  }, [currentStep.from, currentStep.to, phase, refutation, viewIndex]);
 
   // Visible training themes (shown ONLY after solving or showing solution per SPEC §6.4)
   const revealedThemes = useMemo(() => {
@@ -667,10 +758,10 @@ function PuzzlePlayerInner({
       <div className="puzzle-board-col">
         <div className="puzzle-board-frame">
           <Board
-            fen={currentStep.fen}
+            fen={boardFen}
             orientation={orientation}
-            interactive={phase === 'solving' && isViewingLatest}
-            movableColor={phase === 'solving' && isViewingLatest ? solverColor : 'none'}
+            interactive={phase === 'solving' && isViewingLatest && !refutation}
+            movableColor={phase === 'solving' && isViewingLatest && !refutation ? solverColor : 'none'}
             getLegalMoves={getLegalMoves}
             lastMove={lastMove}
             checkSquare={checkSquare}
@@ -748,7 +839,20 @@ function PuzzlePlayerInner({
 
           {/* Status box */}
           <div className={`puzzle-status ${statusTone}`}>
-            <p className="puzzle-status__serif">{statusText}</p>
+            {refutation ? (
+              <div className="puzzle-refutation">
+                <p className="puzzle-status__serif">
+                  {refutation.headline ?? t('openings.drill.thinking')}
+                </p>
+                {refutation.sentences.map((sentence) => (
+                  <p key={sentence} className="puzzle-refutation__line">
+                    {sentence}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="puzzle-status__serif">{statusText}</p>
+            )}
             {ratingDelta !== null && (
               <span
                 className={
@@ -780,7 +884,25 @@ function PuzzlePlayerInner({
 
           {/* Actions */}
           <div className="puzzle-actions">
-            {!isFinished ? (
+            {refutation ? (
+              <>
+                <button type="button" className="btn btn-sm btn-primary" onClick={retryAfterWrong}>
+                  <RotateCcw size={14} strokeWidth={1.75} />
+                  <span>{t('openings.drill.retryMove')}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => {
+                    retryAfterWrong();
+                    handleShowSolution();
+                  }}
+                >
+                  <Eye size={14} strokeWidth={1.5} />
+                  <span>{t('puzzles.btn.showSolution')}</span>
+                </button>
+              </>
+            ) : !isFinished ? (
               <>
                 <button
                   type="button"
