@@ -1,0 +1,690 @@
+{
+  "id": "traps-black",
+  "title": {
+    "az": "Qaralarla Açılış Tələləri",
+    "en": "Opening Traps for Black"
+  },
+  "description": {
+    "az": "Elephant Trap, Lasker Trap, Siberian Trap, Noah's Ark Trap, Fishing Pole, Mortimer, Kieninger, Englund, Stafford, Blackburne Shilling, Cambridge Springs, eləcə də Würzburger, Rubinstein və Tarrasch tələlərindən yayınma.",
+    "en": "Classic Black traps: Elephant, Lasker, Siberian, Noah's Ark, Fishing Pole, Mortimer, Kieninger, Englund, Stafford, Blackburne Shilling, Cambridge Springs, plus avoiding the Würzburger, Rubinstein, and Tarrasch traps."
+  },
+  "side": "b",
+  "level": "beginner",
+  "chapters": [
+    {
+      "id": "queen-pawn-traps",
+      "title": {
+        "az": "Vəzir Piyadası və QGD Tələləri",
+        "en": "Queen's Pawn & QGD Traps"
+      },
+      "lines": [
+        {
+          "id": "traps-b-elephant",
+          "name": {
+            "az": "QGD: Elephant Trap",
+            "en": "QGD: Elephant Trap"
+          },
+          "moves": [
+            "d4",
+            "d5",
+            "c4",
+            "e6",
+            "Nc3",
+            "Nf6",
+            "Bg5",
+            "Nbd7",
+            "cxd5",
+            "exd5",
+            "Nxd5",
+            "Nxd5",
+            "Bxd8",
+            "Bb4+",
+            "Qd2",
+            "Bxd2+",
+            "Kxd2",
+            "Kxd8"
+          ],
+          "isTrap": true,
+          "notes": {
+            "11": {
+              "az": "Ağlar 6.Nxd5? oynayanda Pin-ə görə d5-i vura bilmədiyini düşünür, amma ...Nxd5! vəziri qurban verir.",
+              "en": "White thinks f6 is pinned after 6.Nxd5?, but ...Nxd5! sacrifices the queen for a winning tactic."
+            },
+            "13": {
+              "az": "...Bb4+ Check! Ağlar şahı qorumaq üçün vəziri d2-yə qoymağa məcburdur.",
+              "en": "Give Check with ...Bb4+, forcing White to block with the queen."
+            },
+            "17": {
+              "az": "...Kxd8 ilə fili vurursan — yekunda Qaralar təmiz bir at (fiqur) öndədir!",
+              "en": "Recapture the bishop on d8; Black emerges a full piece ahead!"
+            }
+          }
+        },
+        {
+          "id": "traps-b-cambridge-springs",
+          "name": {
+            "az": "QGD: Cambridge Springs Trap",
+            "en": "QGD: Cambridge Springs Trap"
+          },
+          "moves": [
+            "d4",
+            "d5",
+            "c4",
+            "e6",
+            "Nc3",
+            "Nf6",
+            "Bg5",
+            "Nbd7",
+            "e3",
+            "c6",
+            "Nf3",
+            "Qa5",
+            "Nd2",
+            "Bb4",
+            "Qc2",
+            "O-O",
+            "Bd3",
+            "dxc4",
+            "Bxf6",
+            "cxd3"
+          ],
+          "isTrap": true,
+          "notes": {
+            "11": {
+              "az": "...Qa5! f6-dakı Pin-i açır, c3 atını Pin-ə salır və a5–e1 diaqonalında təhdidlər yaradır.",
+              "en": "Play ...Qa5 to break the f6 pin and counter-pin White's c3 knight."
+            },
+            "13": {
+              "az": "...Bb4 ilə c3-ə təzyiqi artırır və ...Ne4 ideyasını hazırlayırsan.",
+              "en": "Increase pressure on c3 with ...Bb4."
+            },
+            "17": {
+              "az": "9.Bd3?? səhvinə qarşı ...dxc4! g5 filini və d3 filini eyni anda hədəfə alır (...Qxg5 təhdidi).",
+              "en": "Punish 9.Bd3?? with ...dxc4!, threatening both ...Qxg5 and capturing on d3."
+            },
+            "19": {
+              "az": "...cxd3! Ağ vəzirə hücum edərək bir fiqur artıq qalırsan.",
+              "en": "Capture the d3 bishop while attacking the queen—Black wins a clean minor piece!"
+            }
+          }
+        },
+        {
+          "id": "traps-b-lasker",
+          "name": {
+            "az": "Albin Countergambit: Lasker Trap",
+            "en": "Albin Countergambit: Lasker Trap"
+          },
+          "moves": [
+            "d4",
+            "d5",
+            "c4",
+            "e5",
+            "dxe5",
+            "d4",
+            "e3",
+            "Bb4+",
+            "Bd2",
+            "dxe3",
+            "Bxb4",
+            "exf2+",
+            "Ke2",
+            "fxg1=N+",
+            "Rxg1",
+            "Bg4+"
+          ],
+          "isTrap": true,
+          "isGambit": true,
+          "notes": {
+            "7": {
+              "az": "4.e3?!-ə qarşı ...Bb4+ Check ilə Ağları tələyə çəkirsən.",
+              "en": "Meet 4.e3?! with ...Bb4+ Check to set up the famous Lasker Trap."
+            },
+            "9": {
+              "az": "...dxe3! b4 filini qurban verib f2 piyadasını vurmağa hazırlaşırsan.",
+              "en": "Leave the b4 bishop hanging and take on e3 to strike f2."
+            },
+            "13": {
+              "az": "...fxg1=N+! Mütləq at çıxar və Check ver — vəzir çıxsan Qxd8+ təhlükəsi olar!",
+              "en": "Underpromote to a knight with ...fxg1=N+! Promoting to a queen allows Qxd8+."
+            },
+            "15": {
+              "az": "...Bg4+ Skewer ilə d1 vəzirini udursan!",
+              "en": "Skewer king and queen with ...Bg4+ to win White's queen."
+            }
+          }
+        },
+        {
+          "id": "traps-b-kieninger",
+          "name": {
+            "az": "Budapest Gambit: Kieninger Trap",
+            "en": "Budapest Gambit: Kieninger Trap"
+          },
+          "moves": [
+            "d4",
+            "Nf6",
+            "c4",
+            "e5",
+            "dxe5",
+            "Ng4",
+            "Bf4",
+            "Nc6",
+            "Nf3",
+            "Bb4+",
+            "Nbd2",
+            "Qe7",
+            "a3",
+            "Ngxe5",
+            "axb4",
+            "Nd3#"
+          ],
+          "isTrap": true,
+          "isGambit": true,
+          "notes": {
+            "11": {
+              "az": "...Qe7 ilə e5 piyadasına hücum edirsən; Ağlar 7.a3 ilə b4 filini qovmaq istəyəcək.",
+              "en": "Attack e5 with ...Qe7, inviting White to chase the b4 bishop with 7.a3."
+            },
+            "13": {
+              "az": "...Ngxe5! b4 filini qorumağa ehtiyac yoxdur — e2 piyadası Pin-dədir!",
+              "en": "Take on e5 and leave the b4 bishop en prise—White's e2 pawn is pinned!"
+            },
+            "15": {
+              "az": "8.axb4?? səhvindən sonra ...Nd3# Smothered Mate! e2 piyadası vəzir tərəfindən Pin olunub.",
+              "en": "Punish 8.axb4?? with ...Nd3# Smothered Mate! White's e2 pawn is pinned by the e7 queen."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "open-game-traps",
+      "title": {
+        "az": "Ruy Lopez və Sicilian Tələləri",
+        "en": "Ruy Lopez & Sicilian Traps"
+      },
+      "lines": [
+        {
+          "id": "traps-b-noahs-ark",
+          "name": {
+            "az": "Ruy Lopez: Noah's Ark Trap",
+            "en": "Ruy Lopez: Noah's Ark Trap"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "a6",
+            "Ba4",
+            "d6",
+            "d4",
+            "b5",
+            "Bb3",
+            "Nxd4",
+            "Nxd4",
+            "exd4",
+            "Qxd4",
+            "c5",
+            "Qd5",
+            "Be6",
+            "Qc6+",
+            "Bd7",
+            "Qd5",
+            "c4"
+          ],
+          "isTrap": true,
+          "notes": {
+            "15": {
+              "az": "8.Qxd4?? səhvindən sonra ...c5! Vəzirə hücum edib ...c4 irəliləyişini hazırlayırsan.",
+              "en": "Punish 8.Qxd4?? with ...c5, attacking the queen and preparing ...c4 to trap the b3 bishop."
+            },
+            "17": {
+              "az": "...Be6 ilə vəzirə yenə hücum edib c4-ü qoruyursan.",
+              "en": "Hit the queen again with ...Be6 while supporting ...c4."
+            },
+            "19": {
+              "az": "...Bd7! Vəzir geri qaçanda ...c4 oynayıb Ağların b3 filini tam tələyə salırsan.",
+              "en": "Block with ...Bd7; next move ...c4 traps the b3 bishop completely!"
+            },
+            "21": {
+              "az": "...c4! b3-dəki fil tələyə düşdü: geri çəkiləcək xana yoxdur və Ağ bir fiqur itirir. Bu tələ adını Nuhun gəmisindən alır, çünki çox qədimdir.",
+              "en": "...c4! The bishop on b3 is trapped with no retreat square, and White loses a piece. The trap is named after Noah's Ark because it is so old."
+            }
+          }
+        },
+        {
+          "id": "traps-b-fishing-pole",
+          "name": {
+            "az": "Ruy Lopez: Fishing Pole Trap",
+            "en": "Ruy Lopez: Fishing Pole Trap"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "Nf6",
+            "O-O",
+            "Ng4",
+            "h3",
+            "h5",
+            "hxg4",
+            "hxg4",
+            "Ne1",
+            "Qh4",
+            "f3",
+            "g3"
+          ],
+          "isTrap": true,
+          "dubious": true,
+          "notes": {
+            "7": {
+              "az": "Riskli tələ: ...Ng4 güclü rəqibə qarşı 5.d4 və ya 5.c3 ilə zəif qalır, amma 5.h3?? oynansa tələ işləyir.",
+              "en": "Risky trap: a strong opponent plays 5.d4 or 5.c3 instead of 5.h3; only works if White tries to kick the knight."
+            },
+            "9": {
+              "az": "...h5! Atı qorumaq əvəzinə h-xəttini açmaq üçün feda edirsən.",
+              "en": "Leave the knight as bait with ...h5—if White takes it, the h-file flies open."
+            },
+            "13": {
+              "az": "...Qh4! h2-də Mate təhdid edirsən; f3 ilə qaçış yolu açmağa çalışsa da gecdir.",
+              "en": "Bring the queen to h4, threatening an unstoppable Mate on the h-file."
+            },
+            "15": {
+              "az": "...g3! f2 xanasını tutur və növbəti gedişdə ...Qh2# / ...Qh1# Mate qaçılmazdır!",
+              "en": "Push ...g3 to seal the king in—Mate on h2 or h1 is unstoppable next move."
+            }
+          }
+        },
+        {
+          "id": "traps-b-mortimer",
+          "name": {
+            "az": "Ruy Lopez: Mortimer Trap",
+            "en": "Ruy Lopez: Mortimer Trap"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "Nf6",
+            "d3",
+            "Ne7",
+            "Nxe5",
+            "c6",
+            "Ba4",
+            "Qa5+",
+            "Nc3",
+            "Qxe5"
+          ],
+          "isTrap": true,
+          "notes": {
+            "7": {
+              "az": "4.d3-ə qarşı ...Ne7 ilə e5 piyadasını açıq qoyurmuş kimi göstərib tələ qurursan.",
+              "en": "Play the sneaky 4...Ne7, offering the e5 pawn as poisoned bait."
+            },
+            "9": {
+              "az": "5.Nxe5?? vurduqda ...c6 ilə fili qovub vəzir üçün a5–e5 xəttini açırsan.",
+              "en": "After 5.Nxe5??, play ...c6 to kick the bishop and clear the a5–e5 diagonal."
+            },
+            "11": {
+              "az": "...Qa5+ Check + e5 atına Fork! Şahı qoruyanda atı pulsuz alırsan.",
+              "en": "Deliver Check on a5, forking the White king and the stranded e5 knight."
+            },
+            "13": {
+              "az": "...Qxe5 ilə təmiz bir fiqur qazanırsan!",
+              "en": "Capture the knight on e5 to emerge a full piece ahead!"
+            }
+          }
+        },
+        {
+          "id": "traps-b-siberian",
+          "name": {
+            "az": "Smith-Morra Gambit: Siberian Trap",
+            "en": "Smith-Morra Gambit: Siberian Trap"
+          },
+          "moves": [
+            "e4",
+            "c5",
+            "d4",
+            "cxd4",
+            "c3",
+            "dxc3",
+            "Nxc3",
+            "Nc6",
+            "Nf3",
+            "e6",
+            "Bc4",
+            "Qc7",
+            "O-O",
+            "Nf6",
+            "Qe2",
+            "Ng4",
+            "h3",
+            "Nd4",
+            "Nxd4",
+            "Qh2#"
+          ],
+          "isTrap": true,
+          "notes": {
+            "15": {
+              "az": "...Ng4! h2 xanasına təhdid yaradır və Ağları 9.h3?? oynamağa təhrik edir.",
+              "en": "Jump to g4, provoking White into playing the fatal mistake 9.h3??."
+            },
+            "17": {
+              "az": "9.h3??-ə qarşı ...Nd4!! Həm vəzirə hücum edir, həm də f3 atını yayındırır.",
+              "en": "Strike with 9...Nd4!! Attacking the queen and deflecting the f3 defender of h2."
+            },
+            "19": {
+              "az": "10.Nxd4?? vurulduqda ...Qh2# Mate! f3 atı artıq h2-ni qorumur.",
+              "en": "Since the f3 knight left its post, 10...Qh2# is instant Mate!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gambit-traps",
+      "title": {
+        "az": "Riskli Gambit Tələləri (Dubious)",
+        "en": "Risky Gambit Traps (Dubious)"
+      },
+      "lines": [
+        {
+          "id": "traps-b-englund",
+          "name": {
+            "az": "Englund Gambit: Qb4+ Mate Trap",
+            "en": "Englund Gambit: Qb4+ Mate Trap"
+          },
+          "moves": [
+            "d4",
+            "e5",
+            "dxe5",
+            "Nc6",
+            "Nf3",
+            "Qe7",
+            "Bf4",
+            "Qb4+",
+            "Bd2",
+            "Qxb2",
+            "Bc3",
+            "Bb4",
+            "Qd2",
+            "Bxc3",
+            "Qxc3",
+            "Qc1#"
+          ],
+          "isTrap": true,
+          "isGambit": true,
+          "dubious": true,
+          "notes": {
+            "1": {
+              "az": "Riskli tələ: güclü rəqib 6.Nc3! (6.Bc3?? əvəzinə) ilə bunu tam təkzib edir.",
+              "en": "Risky trap: a strong opponent refutes this easily with 6.Nc3! instead of 6.Bc3??."
+            },
+            "7": {
+              "az": "...Qb4+ Check ilə b2-yə və f4 filinə eyni anda hücum edirsən.",
+              "en": "Fork the f4 bishop and b2 pawn with ...Qb4+ Check."
+            },
+            "11": {
+              "az": "6.Bc3??-ə qarşı ...Bb4! Fili Pin edirsən.",
+              "en": "Pin the c3 bishop to White's king and rook with ...Bb4."
+            },
+            "15": {
+              "az": "...Qc1# Mate!",
+              "en": "Deliver Checkmate with ...Qc1#!"
+            }
+          }
+        },
+        {
+          "id": "traps-b-stafford-bg5",
+          "name": {
+            "az": "Stafford Gambit: 6.Bg5 Nxe4! Mate",
+            "en": "Stafford Gambit: 6.Bg5 Nxe4! Mate"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nf6",
+            "Nxe5",
+            "Nc6",
+            "Nxc6",
+            "dxc6",
+            "d3",
+            "Bc5",
+            "Bg5",
+            "Nxe4",
+            "Bxd8",
+            "Bxf2+",
+            "Ke2",
+            "Bg4#"
+          ],
+          "isTrap": true,
+          "isGambit": true,
+          "dubious": true,
+          "notes": {
+            "5": {
+              "az": "Riskli tələ: güclü rəqib 5.d3 Bc5 6.Be2 (və ya 5.f3) ilə tələni bağlayıb bir piyada öndə qalır.",
+              "en": "Risky trap: a strong opponent plays 6.Be2 or 5.f3 and stays comfortably a pawn up."
+            },
+            "11": {
+              "az": "6.Bg5? səhvinə qarşı ...Nxe4! Vəziri feda edib Mate hücumuna başlayırsan.",
+              "en": "Punish 6.Bg5? with ...Nxe4!, sacrificing your queen for a forced Mate."
+            },
+            "15": {
+              "az": "...Bg4# Mate! İki fil ağ şahı tam mühasirəyə alır.",
+              "en": "Finish with ...Bg4# Checkmate!"
+            }
+          }
+        },
+        {
+          "id": "traps-b-stafford-bc4",
+          "name": {
+            "az": "Stafford Gambit: 5.Nc3 Bc5 6.Bc4 Ng4",
+            "en": "Stafford Gambit: 5.Nc3 Bc5 6.Bc4 Ng4"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nf6",
+            "Nxe5",
+            "Nc6",
+            "Nxc6",
+            "dxc6",
+            "Nc3",
+            "Bc5",
+            "Bc4",
+            "Ng4",
+            "O-O",
+            "Qh4",
+            "h3",
+            "Nxf2"
+          ],
+          "isTrap": true,
+          "isGambit": true,
+          "dubious": true,
+          "notes": {
+            "9": {
+              "az": "Ağlar 5.Nc3?! və 6.Bc4?! oynadıqda f2 xanası müdafiəsiz qalır.",
+              "en": "When White develops 5.Nc3?! and 6.Bc4?! instead of 5.d3, f2 becomes vulnerable."
+            },
+            "11": {
+              "az": "...Ng4! f2-yə ikili hücum yaradır (güclü rəqib 6.h3 və ya 5.d3 oynayar).",
+              "en": "Attack f2 twice with ...Ng4 (strong opponents prevent this with 5.d3 or 6.h3)."
+            },
+            "13": {
+              "az": "...Qh4! h2 və f2 xanalarına Mate təhdidi gətirirsən.",
+              "en": "Bring the queen to h4, threatening both f2 and h2."
+            },
+            "15": {
+              "az": "...Nxf2! Ağ vəziri və topu eyni anda vurub həlledici üstünlük qazanırsan.",
+              "en": "Smash through on f2, winning heavy material and tearing open White's king."
+            }
+          }
+        },
+        {
+          "id": "traps-b-blackburne-shilling",
+          "name": {
+            "az": "Blackburne Shilling Trap",
+            "en": "Blackburne Shilling Trap"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bc4",
+            "Nd4",
+            "Nxe5",
+            "Qg5",
+            "Nxf7",
+            "Qxg2",
+            "Rf1",
+            "Qxe4+",
+            "Be2",
+            "Nf3#"
+          ],
+          "isTrap": true,
+          "isGambit": true,
+          "dubious": true,
+          "notes": {
+            "5": {
+              "az": "Riskli tələ: güclü rəqib 4.Nxd4! exd4 5.O-O ilə dərhal üstünlük qazanır.",
+              "en": "Risky trap: a strong opponent refutes 3...Nd4?! with 4.Nxd4! exd4 5.O-O."
+            },
+            "7": {
+              "az": "4.Nxe5??-ə qarşı ...Qg5! g2 və e5 xanalarını hədəfləyirsən.",
+              "en": "Counterattack g2 and e5 simultaneously with ...Qg5!"
+            },
+            "13": {
+              "az": "...Nf3# Smothered Mate!",
+              "en": "Deliver Smothered Mate with ...Nf3#!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "traps-to-avoid",
+      "title": {
+        "az": "Qaralara Qarşı Məşhur Tələlərdən Yayınma",
+        "en": "Avoiding Famous Traps Against Black"
+      },
+      "lines": [
+        {
+          "id": "traps-b-wurzburger-avoid",
+          "name": {
+            "az": "Vienna Gambit: Avoiding the Würzburger Trap",
+            "en": "Vienna Gambit: Avoiding the Würzburger Trap"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nc3",
+            "Nf6",
+            "f4",
+            "d5",
+            "fxe5",
+            "Nxe4",
+            "d3",
+            "Nxc3",
+            "bxc3",
+            "d4",
+            "Nf3",
+            "Nc6"
+          ],
+          "isTrap": true,
+          "notes": {
+            "7": {
+              "az": "Vienna Gambit-ə qarşı 3...d5 4.fxe5 Nxe4 əsas nəzəriyyədir.",
+              "en": "Meet the Vienna Gambit with the classical counterstrike 3...d5 4.fxe5 Nxe4."
+            },
+            "9": {
+              "az": "Würzburger Trap təhlükəsi: 5...Qh4+?! 6.g3 Nxg3 7.Nf3 Qh5 8.Nxd5! Ağlara təhlükəli hücum verir. Əvəzinə sadəcə 5...Nxc3 oyna!",
+              "en": "Avoid the Würzburger Trap (5...Qh4+?! 6.g3 Nxg3 7.Nf3 Qh5 8.Nxd5!). Simply trade on c3 instead."
+            },
+            "11": {
+              "az": "...d4! Ağların mərkəzini parçalayır və c3 piyadasını hədəfə alırsan.",
+              "en": "Push ...d4 to shatter White's pawn structure and gain central space."
+            }
+          }
+        },
+        {
+          "id": "traps-b-rubinstein-avoid",
+          "name": {
+            "az": "QGD: Avoiding the Rubinstein Trap",
+            "en": "QGD: Avoiding the Rubinstein Trap"
+          },
+          "startFen": "r1bq1rk1/1p1nbppp/p1p1pn2/3p2B1/2PP4/2N1PN2/PPQ2PPP/2R1KB1R w K - 0 9",
+          "moves": [
+            "cxd5",
+            "exd5",
+            "Bd3",
+            "Re8",
+            "O-O",
+            "Nf8",
+            "Bf4",
+            "Bd6"
+          ],
+          "isTrap": true,
+          "notes": {
+            "1": {
+              "az": "...exd5 vurub c8 filinin yolunu açırsan; indi e7 filini və şah cinahını möhkəmləndirmək lazımdır.",
+              "en": "Recapture ...exd5 to open the c8 bishop's diagonal."
+            },
+            "5": {
+              "az": "Rubinstein Trap-dən yayın: 11...Nh5? və ya 12...f5? əvəzinə ...Nf8! oyna (əks halda 13.Nxd5! cxd5?? 14.Bc7! vəzirini tələyə salır).",
+              "en": "Sidestep the Rubinstein Trap (12...Nh5? 13.Nxd5! cxd5?? 14.Bc7! trapping the queen) by playing ...Nf8!."
+            },
+            "7": {
+              "az": "...Bd6 ilə Ağların f4 filini dəyişib tam təhlükəsiz və bərabər mövqe alırsan.",
+              "en": "Challenge White's active bishop with ...Bd6 for a rock-solid position."
+            }
+          }
+        },
+        {
+          "id": "traps-b-tarrasch-avoid",
+          "name": {
+            "az": "Ruy Lopez Open: Avoiding the Tarrasch Trap",
+            "en": "Ruy Lopez Open: Avoiding the Tarrasch Trap"
+          },
+          "startFen": "r2qkb1r/2p2ppp/p1n1b3/1p1pP3/4n3/1B3N2/PPP2PPP/RNBQ1RK1 w kq - 1 9",
+          "moves": [
+            "c3",
+            "Bc5",
+            "Qe2",
+            "O-O",
+            "Be3",
+            "Bxe3",
+            "Qxe3",
+            "Qd7"
+          ],
+          "isTrap": true,
+          "notes": {
+            "1": {
+              "az": "Tarrasch Trap-dən yayın: 9...Be7 10.Re1 O-O 11.Nd4 Qd7?? xətti 12.Nxe6 fxe6 13.Rxe4! ilə fiqur itirir. 9...Bc5! ilə dərhal f2-yə təzyiq et.",
+              "en": "Sidestep the Tarrasch Trap (9...Be7 10.Re1 O-O 11.Nd4 Qd7?? 12.Nxe6 fxe6 13.Rxe4!). Play 9...Bc5! to target f2 instead."
+            },
+            "3": {
+              "az": "Təhlükəsiz Castling edirsən; artıq e4 atı və c5 fili mərkəzdə çox aktivdir.",
+              "en": "Castle safely with active pieces and zero Pin worries."
+            },
+            "5": {
+              "az": "...Bxe3 vurub Ağların əsas hücum filini dəyişirsən.",
+              "en": "Trade off White's strong dark-squared bishop on e3."
+            },
+            "7": {
+              "az": "...Qd7 ilə topları birləşdirir və rahat, bərabər oyun alırsan.",
+              "en": "Connect your rooks with ...Qd7 for a comfortable, balanced middlegame."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

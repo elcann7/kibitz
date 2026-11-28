@@ -9,6 +9,7 @@
     "en": "1.d4 d5 2.c4 e6 basic QGD setup, Exchange Variation, and solid plans vs the London System and Colle System."
   },
   "side": "b",
+  "level": "beginner",
   "chapters": [
     {
       "id": "qgd-setup",

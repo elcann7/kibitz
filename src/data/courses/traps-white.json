@@ -1,0 +1,362 @@
+{
+  "id": "traps-white",
+  "title": {
+    "az": "Ağlarla Açılış Tələləri",
+    "en": "Opening Traps for White"
+  },
+  "description": {
+    "az": "Scholar's Mate (və rəqib düzgün müdafiə etdikdə nə etməli), Legal's Mate, Fried Liver Attack, Caro-Kann Smothered Mate, Halosar Trap, Magnus Smith Trap, Monticelli Trap, Tennison/ICBM və daha çox.",
+    "en": "Classic White opening traps: Scholar's Mate (and how to play when Black defends), Legal's Mate, Fried Liver, Caro-Kann Smothered Mate, Halosar, Magnus Smith, Monticelli, Tennison/ICBM, and more."
+  },
+  "side": "w",
+  "level": "beginner",
+  "chapters": [
+    {
+      "id": "early-checkmates",
+      "title": {
+        "az": "Erkən Mate Tələləri",
+        "en": "Early Checkmate Traps"
+      },
+      "lines": [
+        {
+          "id": "traps-w-scholars-mate",
+          "name": {
+            "az": "Scholar's Mate (4.Qxf7#)",
+            "en": "Scholar's Mate (4.Qxf7#)"
+          },
+          "moves": ["e4", "e5", "Bc4", "Nc6", "Qh5", "Nf6", "Qxf7#"],
+          "isTrap": true,
+          "notes": {
+            "2": {
+              "az": "Fili c4-ə çıxararaq zəif f7 xanasına nişan alırsan.",
+              "en": "Aim the bishop directly at Black's vulnerable f7 pawn."
+            },
+            "4": {
+              "az": "Qh5 həm e5-ə, həm də f7-də Mate-ə təhdid yaradır.",
+              "en": "Threaten both e5 and Mate on f7 with Qh5."
+            },
+            "6": {
+              "az": "Qaralar f7-ni görməyib 3...Nf6?? oynadıqda Qxf7# Mate ilə oyunu bitirirsən!",
+              "en": "Black missed the Mate threat with 3...Nf6??—play Qxf7# for instant Mate!"
+            }
+          }
+        },
+        {
+          "id": "traps-w-scholars-defence",
+          "name": {
+            "az": "Wayward Queen: When Black Defends Correctly",
+            "en": "Wayward Queen: When Black Defends Correctly"
+          },
+          "moves": ["e4", "e5", "Bc4", "Nc6", "Qh5", "g6", "Qf3", "Nf6", "Ne2", "Bg7", "d3", "O-O", "Nbc3", "d6"],
+          "isTrap": true,
+          "notes": {
+            "6": {
+              "az": "Qaralar 3...g6 ilə Mate-i bağladıqda panikaya düşmə — Qf3 ilə f7 təzyiqini saxlayırsan.",
+              "en": "When Black blocks with 3...g6, drop back to Qf3 to keep eye on f7."
+            },
+            "8": {
+              "az": "Vəzir f3-ü tutduğu üçün atı e2-dən inkişaf etdirib d4 və ya Castling hazırlayırsan.",
+              "en": "Since the queen sits on f3, develop the knight cleanly via e2."
+            },
+            "10": {
+              "az": "d3 ilə e4-ü qoruyur və c1 filinin yolunu açırsan; oyun bərabər davam edir.",
+              "en": "Defend e4 with d3 and open the diagonal for the c1 bishop."
+            },
+            "12": {
+              "az": "Nbc3 ilə inkişafı tamamlayır və gələcəkdə Bg5 Pin-i planlayırsan.",
+              "en": "Develop Nbc3, preparing Bg5 or h3/Be3 for a normal middlegame."
+            }
+          }
+        },
+        {
+          "id": "traps-w-legals-mate",
+          "name": {
+            "az": "Legal's Mate",
+            "en": "Legal's Mate"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "d6", "Nc3", "Bg4", "h3", "Bh5", "Nxe5", "Bxd1", "Bxf7+", "Ke7", "Nd5#"],
+          "isTrap": true,
+          "notes": {
+            "8": {
+              "az": "h3 ilə filə sual verirsən; Qaralar 5...Bh5 çəkiləndə taktiki fürsət yaranır.",
+              "en": "Question the pinning bishop; retreating 5...Bh5 walks into a classic tactic."
+            },
+            "10": {
+              "az": "Nxe5! Vəziri feda edirsən — rəqib vəziri vursa, 2 gedişə Mate olacaq.",
+              "en": "Capture e5 and offer the queen—taking it allows a forced two-move Mate!"
+            },
+            "12": {
+              "az": "Bxf7+ Check! Qara şahın yeganə gedişi e7-dir.",
+              "en": "Bxf7+ forces the Black king onto its only square, e7."
+            },
+            "14": {
+              "az": "Nd5# Mate! İki at və fil mərkəzdəki şaha qarşı mükəmməl Mate qurur.",
+              "en": "Nd5# is Mate! The knights and bishop seal every escape square."
+            }
+          }
+        },
+        {
+          "id": "traps-w-caro-smothered",
+          "name": {
+            "az": "Caro-Kann: Smothered Mate (6.Nd6#)",
+            "en": "Caro-Kann: Smothered Mate (6.Nd6#)"
+          },
+          "moves": ["e4", "c6", "d4", "d5", "Nc3", "dxe4", "Nxe4", "Nd7", "Qe2", "Ngf6", "Nd6#"],
+          "isTrap": true,
+          "notes": {
+            "6": {
+              "az": "d5 piyadasını mərkəzi atla vurursan; Qaralar ...Nd7 ilə 4...Nd7 variantına keçir.",
+              "en": "Recapture in the centre with the knight as Black plays the 4...Nd7 variation."
+            },
+            "8": {
+              "az": "4...Nd7-dən sonra Qe2 ilə e6 xanasını Pin altında saxlayır və gizli tələ qurursan.",
+              "en": "After 4...Nd7, play Qe2 to set up a lethal Pin down the e-file."
+            },
+            "10": {
+              "az": "Qaralar 5...Ngf6?? ilə fərqinə varmadan şahının qaçışını bağlayanda Nd6# Smothered Mate vurursan!",
+              "en": "Black's careless 5...Ngf6?? walks into 6.Nd6# Smothered Mate—e7 is pinned by the queen!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "open-game-traps",
+      "title": {
+        "az": "Açıq Oyun Tələləri",
+        "en": "Open Game Traps"
+      },
+      "lines": [
+        {
+          "id": "traps-w-fried-liver",
+          "name": {
+            "az": "Italian Game: Fried Liver Attack",
+            "en": "Italian Game: Fried Liver Attack"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nc6", "Bc4", "Nf6", "Ng5", "d5", "exd5", "Nxd5", "Nxf7", "Kxf7", "Qf3+", "Ke6", "Nc3", "Nce7", "d4"],
+          "isTrap": true,
+          "notes": {
+            "6": {
+              "az": "Ng5 ilə c4 filini dəstəkləyib zəif f7 piyadasına ikili hücum edirsən.",
+              "en": "Team up Ng5 with the c4 bishop to attack f7 twice."
+            },
+            "10": {
+              "az": "5...Nxd5?! səhvindən sonra Nxf7 feda gedişi qara şahı açıq mərkəzə çəkir.",
+              "en": "Punish 5...Nxd5?! with Nxf7, dragging the Black king into the open."
+            },
+            "12": {
+              "az": "Qf3+ Check ilə eyni anda d5-dəki bağlanmış ata (Pin) təzyiq edirsən.",
+              "en": "Check on f3 and pin the d5 knight directly to the king."
+            },
+            "16": {
+              "az": "d4 ilə mərkəzi açır və bütün fiqurları açıq qara şaha qarşı hücuma qoşursan.",
+              "en": "Break open the centre with d4 to unleash every piece against the exposed king."
+            }
+          }
+        },
+        {
+          "id": "traps-w-petroff-queen",
+          "name": {
+            "az": "Petroff Defence: Queen Trap (5.Nc6+)",
+            "en": "Petroff Defence: Queen Trap (5.Nc6+)"
+          },
+          "moves": ["e4", "e5", "Nf3", "Nf6", "Nxe5", "Nxe4", "Qe2", "Nf6", "Nc6+", "Qe7", "Nxe7"],
+          "isTrap": true,
+          "notes": {
+            "6": {
+              "az": "3...Nxe4?! səhvinə qarşı Qe2 ilə atı e-xəttində Pin-ə salırsan.",
+              "en": "After Black's copycat 3...Nxe4?!, play Qe2 to pin the knight along the e-file."
+            },
+            "8": {
+              "az": "Qaralar 4...Nf6?? çəkiləndə 5.Nc6+ Discovered Check ilə vəziri tələyə salırsan!",
+              "en": "When Black retreats 4...Nf6??, unleash 5.Nc6+ Discovered Check to win the queen!"
+            },
+            "10": {
+              "az": "Nxe7 ilə qara vəziri pulsuz götürüb oyunu asanlıqla qazanırsan.",
+              "en": "Capture the trapped queen on e7 for a decisive material advantage."
+            }
+          }
+        },
+        {
+          "id": "traps-w-damiano",
+          "name": {
+            "az": "Damiano Defence Trap (3.Nxe5)",
+            "en": "Damiano Defence Trap (3.Nxe5)"
+          },
+          "moves": ["e4", "e5", "Nf3", "f6", "Nxe5", "fxe5", "Qh5+", "g6", "Qxe5+", "Qe7", "Qxh8"],
+          "isTrap": true,
+          "notes": {
+            "4": {
+              "az": "2...f6?! f7–e8 diaqonalını zəiflədir; 3.Nxe5! feda gedişi bunu dərhal cəzalandırır.",
+              "en": "2...f6?! fatally weakens the kingside; sacrifice immediately with 3.Nxe5!"
+            },
+            "6": {
+              "az": "Qaralar atı vurduqda Qh5+ Check verirsən; ...Ke7 oynansa belə Qxe5+ dağıdıcıdır.",
+              "en": "After 3...fxe5, strike with Qh5+ Check into the weakened e8–h5 diagonal."
+            },
+            "8": {
+              "az": "4...g6-dan sonra Qxe5+ Check + h8 topuna Fork vurursan!",
+              "en": "Fork the Black king and the h8 rook with Qxe5+!"
+            },
+            "10": {
+              "az": "Qxh8 ilə topu udursan — Ağlar tam qazanılmış vəziyyətdədir.",
+              "en": "Snap off the rook on h8—White is completely winning."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "gambit-flank-traps",
+      "title": {
+        "az": "Gambit və Yarı-Açıq Tələlər",
+        "en": "Gambit & Semi-Open Traps"
+      },
+      "lines": [
+        {
+          "id": "traps-w-halosar",
+          "name": {
+            "az": "Blackmar-Diemer Gambit: Halosar Trap",
+            "en": "Blackmar-Diemer Gambit: Halosar Trap"
+          },
+          "moves": ["d4", "d5", "e4", "dxe4", "Nc3", "Nf6", "f3", "exf3", "Qxf3", "Qxd4", "Be3", "Qb4", "O-O-O", "Bg4", "Nb5", "Bxf3", "Nxc7#"],
+          "isTrap": true,
+          "isGambit": true,
+          "notes": {
+            "8": {
+              "az": "Ryder Gambit: 5.Qxf3 ilə d4 piyadasını buraxıb sürətli inkişaf və açıq xətlər qazanırsan.",
+              "en": "Sacrifice the d4 pawn with 5.Qxf3 to open lines and accelerate development."
+            },
+            "12": {
+              "az": "Uzun Castling (O-O-O) ilə topu d1 xəttinə gətirir və vəziri qoruyursan.",
+              "en": "Castle queenside to put your rook on the open d-file and invite ...Bg4."
+            },
+            "14": {
+              "az": "7...Bg4? səhvinə qarşı 8.Nb5!! Vəziri feda edib c7-də Mate təhdid edirsən!",
+              "en": "Ignore the pinned queen with 8.Nb5!! Threatening Nxc7# even if Black takes on f3."
+            },
+            "16": {
+              "az": "Qaralar 8...Bxf3?? vurduqda 9.Nxc7# Mate ilə oyunu bitirirsən!",
+              "en": "Black fell for the queen bait—deliver 9.Nxc7# Checkmate!"
+            }
+          }
+        },
+        {
+          "id": "traps-w-magnus-smith",
+          "name": {
+            "az": "Sicilian Defence: Magnus Smith Trap",
+            "en": "Sicilian Defence: Magnus Smith Trap"
+          },
+          "moves": ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "Nc6", "Bc4", "g6", "Nxc6", "bxc6", "e5", "dxe5", "Bxf7+", "Kxf7", "Qxd8"],
+          "isTrap": true,
+          "notes": {
+            "12": {
+              "az": "6...g6?! səhvindən sonra 7.Nxc6! ilə mərkəzi dəyişdirib e5 irəliləyişinə hazırlaşırsan.",
+              "en": "After 6...g6?!, trade on c6 to remove a defender of d5 and e5."
+            },
+            "14": {
+              "az": "e5! f6 atına hücum edib tələni qurursan — ...dxe5?? oynamamalıdır.",
+              "en": "Push e5! Black cannot safely capture with the d-pawn."
+            },
+            "16": {
+              "az": "8...dxe5?? səhvindən sonra Bxf7+! Şahı vəzirin müdafiəsindən yayındırırsan.",
+              "en": "Punish 8...dxe5?? with Bxf7+!, deflecting the king away from the d8 queen."
+            },
+            "18": {
+              "az": "Qxd8 ilə qara vəziri pulsuz götürürsən!",
+              "en": "Win the undefended Black queen on d8!"
+            }
+          }
+        },
+        {
+          "id": "traps-w-tennison-icbm",
+          "name": {
+            "az": "Tennison Gambit: ICBM Trap",
+            "en": "Tennison Gambit: ICBM Trap"
+          },
+          "moves": ["Nf3", "d5", "e4", "dxe4", "Ng5", "Nf6", "d3", "exd3", "Bxd3", "h6", "Nxf7", "Kxf7", "Bg6+", "Kxg6", "Qxd8"],
+          "isTrap": true,
+          "isGambit": true,
+          "dubious": true,
+          "notes": {
+            "2": {
+              "az": "Tennison Gambit (2.e4?!): Riskli Gambit-dir — güclü rəqib 2...dxe4 3.Ng5 Nf6 4.d3 exd3 5.Bxd3 Nc6 ilə sağlam oynayır.",
+              "en": "Risky Gambit: a strong opponent meets this cleanly with 5...Nc6 (instead of 5...h6??) and keeps a solid extra pawn."
+            },
+            "8": {
+              "az": "Bxd3 ilə fili açıq diaqonala çıxarırsan; h6?? oynansa tələ hazırdır.",
+              "en": "Develop the bishop to d3, eyeing g6 and setting up the ICBM trick."
+            },
+            "10": {
+              "az": "5...h6?? səhvinə qarşı Nxf7! Şahı f7-yə çəkirsən.",
+              "en": "Punish 5...h6?? with Nxf7!, forcing the Black king to capture."
+            },
+            "12": {
+              "az": "Bg6+ Discovered Attack! Şah fili vuranda d8 vəziri müdafiəsiz qalır.",
+              "en": "Bg6+ Check pulls the king away from defending the queen on d8."
+            },
+            "14": {
+              "az": "Qxd8 ilə qara vəziri udursan!",
+              "en": "Capture the undefended Black queen on d8!"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "queen-pawn-traps",
+      "title": {
+        "az": "Vəzir Piyadası Tələləri",
+        "en": "Queen's Pawn Traps"
+      },
+      "lines": [
+        {
+          "id": "traps-w-monticelli",
+          "name": {
+            "az": "Bogo-Indian Defence: Monticelli Trap",
+            "en": "Bogo-Indian Defence: Monticelli Trap"
+          },
+          "moves": ["d4", "Nf6", "c4", "e6", "Nf3", "Bb4+", "Bd2", "Bxd2+", "Qxd2", "b6", "g3", "Bb7", "Bg2", "O-O", "Nc3", "Ne4", "Qc2", "Nxc3", "Ng5"],
+          "isTrap": true,
+          "notes": {
+            "14": {
+              "az": "Nc3 ilə mərkəzə nəzarət edir və g2 filinin uzun diaqonalını açmağa hazırlaşırsan.",
+              "en": "Develop Nc3, inviting Black's ...Ne4 trade."
+            },
+            "16": {
+              "az": "Qc2 ilə e4 atına hücum edib 9...Nxc3?? səhvini təhrik edirsən.",
+              "en": "Hit the e4 knight with Qc2—Black's natural 9...Nxc3?? walks right into the trap."
+            },
+            "18": {
+              "az": "10.Ng5!! Eyni anda Qxh7# Mate və Bxb7 (a8 topunu udmaq) təhdid edirsən — Qaralar ya Mate olur, ya da top/fiqur itirir!",
+              "en": "10.Ng5!! threatens both Qxh7# Mate and Bxb7 winning the rook—Black loses heavy material!"
+            }
+          }
+        },
+        {
+          "id": "traps-w-qga-b5",
+          "name": {
+            "az": "Queen's Gambit Accepted: 3...b5? Trap",
+            "en": "Queen's Gambit Accepted: 3...b5? Trap"
+          },
+          "moves": ["d4", "d5", "c4", "dxc4", "e3", "b5", "a4", "c6", "axb5", "cxb5", "Qf3"],
+          "isTrap": true,
+          "notes": {
+            "6": {
+              "az": "Qaralar 3...b5? ilə piyadanı qorumağa çalışanda a4 ilə dərhal b5-ə hücum et!",
+              "en": "When Black tries to cling to the c4 pawn with 3...b5?, immediately undermine it with a4."
+            },
+            "8": {
+              "az": "axb5 vurub b8–a8 diaqonalının zəifləməsini gözləyirsən.",
+              "en": "Trade on b5; Black's natural recapture 5...cxb5?? opens the long diagonal."
+            },
+            "10": {
+              "az": "Qf3! a8 topuna hücum edirsən; Qaralar topu xilas etmək üçün ən azı b8 atını verməyə məcburdur.",
+              "en": "Qf3 skewers down the long diagonal at the trapped a8 rook, winning a full piece!"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

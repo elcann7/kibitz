@@ -9,6 +9,7 @@
     "en": "Control the centre, develop pieces, castle early, keep piece discipline, and learn the classic traps."
   },
   "side": "w",
+  "level": "beginner",
   "chapters": [
     {
       "id": "control-centre",

@@ -1,0 +1,339 @@
+{
+  "id": "caro-kann-black",
+  "title": {
+    "az": "Qaralarla Caro-Kann Defence",
+    "en": "Caro-Kann Defence for Black"
+  },
+  "description": {
+    "az": "Advance (3.e5 Bf5), Classical (4...Bf5), Exchange, Panov-Botvinnik, Two Knights, Fantasy (3.f3) və kəskin Alien Gambit (3...b5).",
+    "en": "Caro-Kann repertoire for Black: Advance (3.e5 Bf5), Classical (4...Bf5), Exchange, Panov-Botvinnik, Two Knights, Fantasy (3.f3), and the sharp Alien Gambit (3...b5)."
+  },
+  "side": "b",
+  "level": "intermediate",
+  "chapters": [
+    {
+      "id": "advance",
+      "title": {
+        "az": "Advance Variation (3.e5 Bf5)",
+        "en": "Advance Variation (3.e5 Bf5)"
+      },
+      "lines": [
+        {
+          "id": "caro-advance-be2-c5",
+          "name": {
+            "az": "Advance Variation: 4.Nf3 e6 & ...c5",
+            "en": "Advance Variation: 4.Nf3 e6 & ...c5"
+          },
+          "moves": ["e4", "c6", "d4", "d5", "e5", "Bf5", "Nf3", "e6", "Be2", "c5", "Be3", "cxd4", "Nxd4", "Ne7"],
+          "notes": {
+            "5": {
+              "az": "3...Bf5 ilə c8 filini ...e6 oynamazdan əvvəl xaricə çıxarırsan — bu Caro-Kann Defence-in əsas ideyasıdır.",
+              "en": "Develop the light-squared bishop to f5 before locking it in with ...e6."
+            },
+            "7": {
+              "az": "İndi ...e6 ilə möhkəm piyada zənciri qurur və f8 filinin yolunu açırsan.",
+              "en": "Solidify d5 with ...e6 and open the diagonal for your dark-squared bishop."
+            },
+            "9": {
+              "az": "...c5 zərbəsi ilə d4 piyadasına hücum edib Ağların mərkəzini parçalayırsan.",
+              "en": "Strike at the base of White's pawn chain immediately with ...c5."
+            },
+            "13": {
+              "az": "...Ne7 gedişi atı f5/c6 xanalarına hazırlayır və ...Nbc6 ilə d4-ə təzyiq edir.",
+              "en": "Develop the knight to e7 so you can follow up with ...Nbc6 or ...Nf5."
+            }
+          }
+        },
+        {
+          "id": "caro-advance-short-nc6",
+          "name": {
+            "az": "Advance Variation: Short System vs ...c5 & ...Nc6",
+            "en": "Advance Variation: Short System vs ...c5 & ...Nc6"
+          },
+          "moves": ["e4", "c6", "d4", "d5", "e5", "Bf5", "Nf3", "e6", "Be2", "c5", "O-O", "Nc6", "c3", "cxd4", "cxd4", "Nge7"],
+          "notes": {
+            "5": {
+              "az": "Fili f5-ə çıxararaq Ağların d3/c2 diaqonalına nəzarət edirsən.",
+              "en": "Place the bishop actively on f5 outside the pawn chain."
+            },
+            "9": {
+              "az": "Castling-dən qabaq ...c5 oynamaq d4-ə qarşı dərhal təzyiq yaradır.",
+              "en": "Challenge White's d4 pawn immediately with ...c5."
+            },
+            "13": {
+              "az": "...cxd4 ilə mərkəzi açıb c6 atı və f5 fili üçün aktiv xətlər yaradırsan.",
+              "en": "Exchange on d4 to open the c-file and clarify the centre."
+            },
+            "15": {
+              "az": "...Nge7 ilə atı f5/c6 xanalarına keçirib Ağların d4 piyadasına təzyiq edirsən.",
+              "en": "Develop ...Nge7 so the knight can jump to f5 or c6 to pressure d4."
+            }
+          }
+        },
+        {
+          "id": "caro-advance-tal",
+          "name": {
+            "az": "Advance Variation: Tal Variation (4.h4)",
+            "en": "Advance Variation: Tal Variation (4.h4)"
+          },
+          "moves": ["e4", "c6", "d4", "d5", "e5", "Bf5", "h4", "h5", "Bg5", "Qb6", "Bd3", "Bxd3", "Qxd3", "e6"],
+          "notes": {
+            "7": {
+              "az": "4.h4 g4 ilə f5 filini tutmağı təhdid edir; ...h5 bunu kökündən dayandırır.",
+              "en": "White threatens g4 to trap the f5 bishop; ...h5 stops it cold."
+            },
+            "9": {
+              "az": "...Qb6 ilə b2 piyadasına hücum edib Ağları vəzir cinahını müdafiə etməyə məcbur edirsən.",
+              "en": "Counterattack b2 immediately with ...Qb6, forcing White on the defensive."
+            },
+            "11": {
+              "az": "Qaralar b2-ni tələsik vurmaqdansa ...Bxd3 ilə Ağların aktiv ağ xanalı filini dəyişir.",
+              "en": "Trade off White's dangerous light-squared bishop rather than getting greedy on b2."
+            },
+            "13": {
+              "az": "...e6 ilə mövqeni bərkidib ...c5 irəliləyişinə hazırlaşırsan.",
+              "en": "Solidify with ...e6 and prepare the thematic ...c5 break."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "classical",
+      "title": {
+        "az": "Classical Variation (4...Bf5)",
+        "en": "Classical Variation (4...Bf5)"
+      },
+      "lines": [
+        {
+          "id": "caro-classical-main",
+          "name": {
+            "az": "Classical Variation: 4...Bf5 Main Line",
+            "en": "Classical Variation: 4...Bf5 Main Line"
+          },
+          "moves": ["e4", "c6", "d4", "d5", "Nc3", "dxe4", "Nxe4", "Bf5", "Ng3", "Bg6", "h4", "h6", "Nf3", "Nd7", "h5", "Bh7"],
+          "notes": {
+            "7": {
+              "az": "4...Bf5 ilə e4 atını Tempo ilə vurub fili təhlükəsiz diaqonala çıxarırsan.",
+              "en": "Develop the bishop to f5 with Tempo against the centralised e4 knight."
+            },
+            "11": {
+              "az": "h5 təhlükəsinə qarşı ...h6 oynayır və filə h7-də gizlənmə xanasını açırsan.",
+              "en": "Play ...h6 to give the bishop a safe retreat square on h7."
+            },
+            "13": {
+              "az": "7...Nd7! 7...Nf6?? oynama, yoxsa 8.Ne5! fili tələyə salır və ya strukturu dağıdır.",
+              "en": "Play 7...Nd7 first—7...Nf6?! runs into 8.Ne5 with awkward threats against g6."
+            },
+            "15": {
+              "az": "Fili h7-yə çəkirsən; burada o, uzun diaqonalda Ağların şah cinahına təzyiq edəcək.",
+              "en": "Tuck the bishop away on h7, where it controls key central light squares."
+            }
+          }
+        },
+        {
+          "id": "caro-classical-bd3",
+          "name": {
+            "az": "Classical Variation: 9.Bd3 Bxd3 & ...e6",
+            "en": "Classical Variation: 9.Bd3 Bxd3 & ...e6"
+          },
+          "moves": ["e4", "c6", "d4", "d5", "Nc3", "dxe4", "Nxe4", "Bf5", "Ng3", "Bg6", "h4", "h6", "Nf3", "Nd7", "h5", "Bh7", "Bd3", "Bxd3", "Qxd3", "e6"],
+          "notes": {
+            "13": {
+              "az": "...Nd7 həm f6 xanasına nəzarət edir, həm də e5 və f6 üçün yer saxlayır.",
+              "en": "Develop ...Nd7 first to control e5 and keep the bishop safe."
+            },
+            "17": {
+              "az": "9.Bd3-ə qarşı ...Bxd3 ilə filləri dəyişib mövqedəki sıxlığı azaldırsan.",
+              "en": "Trade bishops on d3 immediately to simplify and ease your space."
+            },
+            "19": {
+              "az": "...e6 ilə mərkəzi bağlayır və ...Ngf6, ...Be7, ...O-O planına keçirsən.",
+              "en": "Play ...e6 to prepare ...Ngf6, ...Be7, and safe kingside Castling."
+            }
+          }
+        },
+        {
+          "id": "caro-classical-n1e2",
+          "name": {
+            "az": "Classical Variation: vs 6.Bc4 & N1e2",
+            "en": "Classical Variation: vs 6.Bc4 & N1e2"
+          },
+          "moves": ["e4", "c6", "d4", "d5", "Nc3", "dxe4", "Nxe4", "Bf5", "Ng3", "Bg6", "Bc4", "e6", "N1e2", "Nf6", "Nf4", "Bd6"],
+          "notes": {
+            "9": {
+              "az": "6.Bc4 f7-yə baxdığı üçün ...Bg6 sonrası dərhal ...e6 ilə diaqonalı bağlayırsan.",
+              "en": "Block the c4 bishop's diagonal cleanly with ...e6."
+            },
+            "13": {
+              "az": "Ağlar h4 oynamadıqda ...Nf6 ilə mərkəzi inkişafı rahat davam etdirirsən.",
+              "en": "Since White skipped h4, develop ...Nf6 freely toward the centre."
+            },
+            "15": {
+              "az": "...Bd6 ilə g3/f4 fiqurlarına qarşı dayanır və Castling-ə hazırlaşırsan.",
+              "en": "Place the bishop actively on d6 to contest the f4 knight and prepare Castling."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "exchange-panov",
+      "title": {
+        "az": "Exchange & Panov-Botvinnik Attack",
+        "en": "Exchange & Panov-Botvinnik Attack"
+      },
+      "lines": [
+        {
+          "id": "caro-exchange-main",
+          "name": {
+            "az": "Exchange Variation: 4.Bd3 Nc6 Setup",
+            "en": "Exchange Variation: 4.Bd3 Nc6 Setup"
+          },
+          "moves": ["e4", "c6", "d4", "d5", "exd5", "cxd5", "Bd3", "Nc6", "c3", "Nf6", "Bf4", "Bg4", "Qb3", "Qd7", "Nd2", "e6"],
+          "notes": {
+            "5": {
+              "az": "...cxd5 ilə vuraraq c-xəttini açır və gələcəkdə ...b5–b4 hücumunu hazırlayırsan.",
+              "en": "Recapture with the c-pawn to open the c-file and prepare queenside counterplay."
+            },
+            "7": {
+              "az": "...Nc6 ilə d4 piyadasına basqı edir və ...Bg4 ideyasını dəstəkləyirsən.",
+              "en": "Pressure d4 right away with ...Nc6."
+            },
+            "11": {
+              "az": "...Bg4! f3 atı gəlməmişdən əvvəl fili aktiv xanaya çıxarırsan.",
+              "en": "Develop the bishop actively to g4 before White controls that square."
+            },
+            "15": {
+              "az": "...e6 ilə möhkəm struktur qurur və ...Bd6 ilə f4 filini dəyişməyə hazırlaşırsan.",
+              "en": "Solidify with ...e6 and prepare ...Bd6 to challenge White's active f4 bishop."
+            }
+          }
+        },
+        {
+          "id": "caro-panov-botvinnik",
+          "name": {
+            "az": "Panov-Botvinnik Attack: 4.c4 Nf6",
+            "en": "Panov-Botvinnik Attack: 4.c4 Nf6"
+          },
+          "moves": ["e4", "c6", "d4", "d5", "exd5", "cxd5", "c4", "Nf6", "Nc3", "e6", "Nf3", "Bb4", "cxd5", "Nxd5", "Bd2", "Nc6"],
+          "notes": {
+            "7": {
+              "az": "Panov-Botvinnik Attack-a qarşı ...Nf6 ilə d5 xanasını möhkəm qoruyursan.",
+              "en": "Defend d5 immediately with ...Nf6 against the Panov-Botvinnik Attack."
+            },
+            "11": {
+              "az": "...Bb4 ilə c3 atını Pin-ə salır və ...Nxd5 / ...O-O üçün hazırlıq görürsən.",
+              "en": "Pin the c3 knight with ...Bb4 to weaken White's hold on d5."
+            },
+            "13": {
+              "az": "...Nxd5 ilə vuraraq d5 blokadasını qurursan; ...exd5 c8 filini bağlayardı.",
+              "en": "Recapture with the knight to blockade the isolated d4 pawn."
+            },
+            "15": {
+              "az": "...Nc6 ilə inkişafı tamamlayır və d4-dəki təcrid olunmuş piyadaya təzyiq edirsən.",
+              "en": "Develop ...Nc6 to pile pressure onto White's isolated d4 pawn."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "two-knights-fantasy",
+      "title": {
+        "az": "Two Knights & Fantasy Variation",
+        "en": "Two Knights & Fantasy Variation"
+      },
+      "lines": [
+        {
+          "id": "caro-two-knights",
+          "name": {
+            "az": "Two Knights Attack: 3...Bg4",
+            "en": "Two Knights Attack: 3...Bg4"
+          },
+          "moves": ["e4", "c6", "Nc3", "d5", "Nf3", "Bg4", "h3", "Bxf3", "Qxf3", "e6", "d4", "Nf6", "e5", "Nfd7", "Ne2", "c5"],
+          "notes": {
+            "5": {
+              "az": "Two Knights Attack-a qarşı ...Bg4 ilə f3 atını Pin edirsən.",
+              "en": "Pin the f3 knight immediately with ...Bg4."
+            },
+            "7": {
+              "az": "h3-dən sonra ...Bh5 deyil, ...Bxf3 ilə atı dəyiş — bu ağ xanalı quruluşu açır.",
+              "en": "Trade on f3 instead of retreating; you will put your pawns on light squares."
+            },
+            "13": {
+              "az": "e5-dən sonra ...Nfd7 çəkilib c5 zərbəsinə hazırlaşırsan.",
+              "en": "Retreat ...Nfd7 after e5 to prepare the thematic ...c5 counterbreak."
+            },
+            "15": {
+              "az": "...c5! Ağların mərkəzini parçalayır və qara vəzir cinahında əks-oyun yaradırsan.",
+              "en": "Strike at White's centre with ...c5 for immediate counterplay."
+            }
+          }
+        },
+        {
+          "id": "caro-fantasy-e5",
+          "name": {
+            "az": "Fantasy Variation (3.f3): 3...dxe4 4.fxe4 e5",
+            "en": "Fantasy Variation (3.f3): 3...dxe4 4.fxe4 e5"
+          },
+          "moves": ["e4", "c6", "d4", "d5", "f3", "dxe4", "fxe4", "e5", "Nf3", "Bg4", "Bc4", "Nd7", "c3", "Bd6"],
+          "notes": {
+            "5": {
+              "az": "3.f3 şahın diaqonalını zəiflədir; dərhal ...dxe4 vurub ...e5 zərbəsinə hazırlaşırsan.",
+              "en": "White's 3.f3 weakens the e1–h4 diagonal; capture on e4 to set up ...e5."
+            },
+            "7": {
+              "az": "...e5! Mərkəzdə əks-zərbə endirir və ...Qh4+ təhdidini yaradırsan.",
+              "en": "Strike the centre with ...e5 immediately while White's kingside is weakened."
+            },
+            "9": {
+              "az": "...Bg4 ilə f3 atını Pin edib Ağların d4 mərkəzinə təzyiqi artırırsan.",
+              "en": "Pin the f3 knight with ...Bg4 to pressure d4 and e4."
+            },
+            "13": {
+              "az": "...Bd6! 7...Ngf6?? oynamadan əvvəl e5-i qoru — yoxsa Qb3! f7 və b7-yə Fork vurur.",
+              "en": "Play ...Bd6 to reinforce e5! Developing ...Ngf6?? allows Qb3! hitting both f7 and b7."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "alien-gambit",
+      "title": {
+        "az": "Alien Gambit (3...b5)",
+        "en": "Alien Gambit (3...b5)"
+      },
+      "lines": [
+        {
+          "id": "caro-alien-gambit-b5",
+          "name": {
+            "az": "Caro-Kann: Alien Gambit (3...b5)",
+            "en": "Caro-Kann: Alien Gambit (3...b5)"
+          },
+          "moves": ["e4", "c6", "d4", "d5", "Nc3", "b5", "exd5", "b4", "Ne4", "cxd5", "Ng3", "e6"],
+          "isGambit": true,
+          "notes": {
+            "5": {
+              "az": "3...b5 Gambit ideyası: rəqibi standart Caro-Kann nəzəriyyəsindən çıxarıb c3 atına hücum edirsən.",
+              "en": "Surprise White with 3...b5, challenging the c3 knight and fighting for queenside space."
+            },
+            "7": {
+              "az": "...b4 ilə c3 atını Tempo ilə qovub sonra d5 piyadasını geri alırsan.",
+              "en": "Kick the c3 knight away with Tempo before recapturing on d5."
+            },
+            "9": {
+              "az": "...cxd5 ilə mərkəzi bərpa edirsən; artıq c-xətti açıqdır və vəzir cinahında məkan qazanmısan.",
+              "en": "Recapture on d5 to restore material equality with an open c-file."
+            },
+            "11": {
+              "az": "...e6 ilə mərkəzi möhkəmləndirir və ...Bd6 / ...Ba6 ilə aktiv oyuna keçirsən.",
+              "en": "Solidify the centre with ...e6 and prepare ...Bd6 or ...Ba6."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@
     "en": "Giuoco Piano (c3+d4 plan), Giuoco Pianissimo (d3), Two Knights 4.Ng5 lines including Fried Liver, and punishing Black's mistakes."
   },
   "side": "w",
+  "level": "beginner",
   "chapters": [
     {
       "id": "giuoco-piano",

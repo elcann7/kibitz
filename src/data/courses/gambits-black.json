@@ -1,0 +1,541 @@
+{
+  "id": "gambits-black",
+  "title": {
+    "az": "Qaralarla Gambitlər və Riskli Tələlər",
+    "en": "Gambits & Risky Traps for Black"
+  },
+  "description": {
+    "az": "Budapest Gambit, Albin Countergambit (Lasker Trap), Benko Gambit, Schliemann Gambit və riskli Englund, Stafford, Latvian, Elephant, Blackburne Shilling tələ-gambitləri.",
+    "en": "Black gambits: Budapest, Albin Countergambit (with Lasker Trap), Benko, Schliemann/Jaenisch, plus risky trap-gambits (Englund, Stafford, Latvian, Elephant, Blackburne Shilling)."
+  },
+  "side": "b",
+  "level": "intermediate",
+  "chapters": [
+    {
+      "id": "budapest-gambit",
+      "title": {
+        "az": "Budapest Gambit",
+        "en": "Budapest Gambit"
+      },
+      "lines": [
+        {
+          "id": "gambit-b-budapest-main",
+          "name": {
+            "az": "Budapest Gambit: 4.Bf4 Main Line",
+            "en": "Budapest Gambit: 4.Bf4 Main Line"
+          },
+          "moves": [
+            "d4",
+            "Nf6",
+            "c4",
+            "e5",
+            "dxe5",
+            "Ng4",
+            "Bf4",
+            "Nc6",
+            "Nf3",
+            "Bb4+",
+            "Nbd2",
+            "Qe7",
+            "a3",
+            "Ngxe5",
+            "Nxe5",
+            "Nxe5"
+          ],
+          "isGambit": true,
+          "notes": {
+            "3": {
+              "az": "Budapest Gambit: 2...e5 ilə d4–c4 mərkəzinə dərhal zərbə endirirsən.",
+              "en": "Challenge White's queenside pawn duo immediately with the Budapest Gambit 2...e5."
+            },
+            "5": {
+              "az": "...Ng4 ilə e5 piyadasına hücum edib aktiv fiqur oyunu qazanırsan.",
+              "en": "Jump to g4 to attack e5 and activate your pieces rapidly."
+            },
+            "9": {
+              "az": "...Bb4+ Check ilə inkişaf edir və e5 piyadasına təzyiq üçün ...Qe7 hazırlayırsan.",
+              "en": "Deliver Check on b4 to gain Tempo before targeting e5 with ...Qe7."
+            },
+            "15": {
+              "az": "Piyadanı geri alırsan və atın d3-ə hopması (Kieninger Trap ideyası) sayəsində e2/c4 xanalarına təzyiq edirsən.",
+              "en": "Win back the e5 pawn cleanly while keeping tactical pressure on White's queenside."
+            }
+          }
+        },
+        {
+          "id": "gambit-b-budapest-adler",
+          "name": {
+            "az": "Budapest Gambit: Adler Variation (4.Nf3)",
+            "en": "Budapest Gambit: Adler Variation (4.Nf3)"
+          },
+          "moves": [
+            "d4",
+            "Nf6",
+            "c4",
+            "e5",
+            "dxe5",
+            "Ng4",
+            "Nf3",
+            "Bc5",
+            "e3",
+            "Nc6",
+            "Be2",
+            "Ngxe5",
+            "Nxe5",
+            "Nxe5"
+          ],
+          "isGambit": true,
+          "notes": {
+            "5": {
+              "az": "...Ng4 ilə e5-i geri almağa və f2 xanasını hədəfləməyə hazırlaşırsan.",
+              "en": "Attack e5 with ...Ng4 and aim at the weakened kingside."
+            },
+            "7": {
+              "az": "4.Nf3-ə qarşı ...Bc5 ilə f2 piyadasına hücum edib Ağları e3 oynamağa məcbur edirsən.",
+              "en": "Target f2 immediately with ...Bc5, forcing White into the passive e3."
+            },
+            "11": {
+              "az": "e3 c1 filini bağladıqdan sonra ...Ngxe5 ilə piyadanı rahat geri alırsan.",
+              "en": "Recapture the e5 pawn now that White's dark-squared bishop is shut in."
+            },
+            "13": {
+              "az": "Atı mərkəzi e5 xanasına yerləşdirirsən; oyun tam bərabər və dinamikdir.",
+              "en": "Centralise the knight on e5 with comfortable, active piece play."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "albin-countergambit",
+      "title": {
+        "az": "Albin Countergambit",
+        "en": "Albin Countergambit"
+      },
+      "lines": [
+        {
+          "id": "gambit-b-albin-main",
+          "name": {
+            "az": "Albin Countergambit: 3...d4 Main Line",
+            "en": "Albin Countergambit: 3...d4 Main Line"
+          },
+          "moves": [
+            "d4",
+            "d5",
+            "c4",
+            "e5",
+            "dxe5",
+            "d4",
+            "Nf3",
+            "Nc6",
+            "g3",
+            "Be6",
+            "Nbd2",
+            "Qd7"
+          ],
+          "isGambit": true,
+          "notes": {
+            "3": {
+              "az": "Albin Countergambit: 2...e5 ilə sakit Queen's Gambit Declined oyununu kəskin hücuma çevirirsən.",
+              "en": "Turn the Queen's Gambit into a sharp tactical battle immediately with 2...e5."
+            },
+            "5": {
+              "az": "...d4! Ağların c3 atını yerindən məhrum edir və mərkəzdə məkan tutur.",
+              "en": "Push ...d4 to take away c3 from White's knight and cramp White's queenside."
+            },
+            "9": {
+              "az": "...Be6 ilə c4 piyadasına təzyiq edir və ...Qd7 + ...O-O-O planlayırsan.",
+              "en": "Develop ...Be6, pressuring c4 and clearing the way for queenside Castling."
+            }
+          }
+        },
+        {
+          "id": "gambit-b-albin-lasker-trap",
+          "name": {
+            "az": "Albin Countergambit: Lasker Trap",
+            "en": "Albin Countergambit: Lasker Trap"
+          },
+          "moves": [
+            "d4",
+            "d5",
+            "c4",
+            "e5",
+            "dxe5",
+            "d4",
+            "e3",
+            "Bb4+",
+            "Bd2",
+            "dxe3",
+            "Bxb4",
+            "exf2+",
+            "Ke2",
+            "fxg1=N+",
+            "Rxg1",
+            "Bg4+"
+          ],
+          "isGambit": true,
+          "isTrap": true,
+          "notes": {
+            "7": {
+              "az": "Ağlar 4.e3?! ilə d4 piyadasına hücum edəndə ...Bb4+ Check ilə tələyə dəvət edirsən.",
+              "en": "Meet 4.e3?! with ...Bb4+ Check, setting up the famous Lasker Trap."
+            },
+            "9": {
+              "az": "...dxe3! b4-dəki fili qoruyurmuş kimi görünürsən, amma əsas məqsəd f2-yə zərbədir.",
+              "en": "Ignore the b4 bishop and take on e3, aiming directly at f2."
+            },
+            "13": {
+              "az": "6.Bxb4?? səhvindən sonra 7...fxg1=N+! Vəzir deyil, at çıxararaq Check verirsən — yoxsa White Qxd8+ ilə xilas olar!",
+              "en": "Underpromote to a knight with 7...fxg1=N+! Promoting to a queen would allow Qxd8+."
+            },
+            "15": {
+              "az": "...Bg4+ Skewer! Ağ vəziri d1-də qazanır və oyunu dərhal həll edirsən.",
+              "en": "Skewer the White king and queen with ...Bg4+, winning the queen cleanly."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "benko-gambit",
+      "title": {
+        "az": "Benko Gambit",
+        "en": "Benko Gambit"
+      },
+      "lines": [
+        {
+          "id": "gambit-b-benko-accepted",
+          "name": {
+            "az": "Benko Gambit Accepted: 4...a6 5.bxa6 Bxa6",
+            "en": "Benko Gambit Accepted: 4...a6 5.bxa6 Bxa6"
+          },
+          "moves": [
+            "d4",
+            "Nf6",
+            "c4",
+            "c5",
+            "d5",
+            "b5",
+            "cxb5",
+            "a6",
+            "bxa6",
+            "Bxa6",
+            "Nc3",
+            "d6",
+            "e4",
+            "Bxf1",
+            "Kxf1",
+            "g6"
+          ],
+          "isGambit": true,
+          "notes": {
+            "5": {
+              "az": "Benko Gambit: 3...b5 ilə b-piyadasını feda edib açıq a və b xətlərini ələ almağa hazırlaşırsan.",
+              "en": "Offer the b-pawn with 3...b5 to open the a- and b-files for long-term pressure."
+            },
+            "7": {
+              "az": "...a6 ilə Ağların b5 piyadasını vurmağa və a6 xanasına fili gətirməyə dəvət edirsən.",
+              "en": "Undermine b5 with ...a6 so your light-squared bishop takes over the a6–f1 diagonal."
+            },
+            "13": {
+              "az": "...Bxf1 ilə Ağların f1-dəki filini vurub Castling hüququnu əlindən alırsan.",
+              "en": "Trade off on f1 to strip White of Castling rights."
+            },
+            "15": {
+              "az": "...g6 ilə ...Bg7 fianchetto edirsən; bir piyada geridə olsan da, a və b xətlərində güclü kompensasiyan var.",
+              "en": "Fianchetto on g7; your rooks on a8 and b8 give lasting queenside compensation."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "schliemann-jaenisch",
+      "title": {
+        "az": "Schliemann / Jaenisch Gambit (vs Ruy Lopez)",
+        "en": "Schliemann / Jaenisch Gambit (vs Ruy Lopez)"
+      },
+      "lines": [
+        {
+          "id": "gambit-b-schliemann-d3",
+          "name": {
+            "az": "Schliemann Gambit: vs 4.d3",
+            "en": "Schliemann Gambit: vs 4.d3"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bb5",
+            "f5",
+            "d3",
+            "fxe4",
+            "dxe4",
+            "Nf6",
+            "O-O",
+            "Bc5",
+            "Nc3",
+            "d6"
+          ],
+          "isGambit": true,
+          "notes": {
+            "5": {
+              "az": "Schliemann Gambit: Ruy Lopez-ə qarşı 3...f5 ilə f-xəttini açır və mərkəzə hücum edirsən.",
+              "en": "Counterattack White's e4 pawn immediately with the sharp Schliemann Gambit 3...f5."
+            },
+            "7": {
+              "az": "4.d3-ə qarşı ...fxe4 vuraraq f-xəttini topun üçün açırsan.",
+              "en": "Capture on e4 to open the f-file for your rook after Castling."
+            },
+            "11": {
+              "az": "...Bc5 ilə f2 xanasına nişan alır və qısa Castling-ə hazırlaşırsan.",
+              "en": "Develop the bishop actively to c5, aiming at f2."
+            },
+            "13": {
+              "az": "...d6 ilə e5-i bərkidir və f-xətti üzərindən şah cinahında rahat oyun alırsan.",
+              "en": "Solidify e5 with ...d6 and prepare kingside Castling with an active game."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "risky-trap-gambits",
+      "title": {
+        "az": "Riskli Tələ-Gambitlər (Dubious)",
+        "en": "Risky Trap-Gambits (Dubious)"
+      },
+      "lines": [
+        {
+          "id": "gambit-b-englund",
+          "name": {
+            "az": "Englund Gambit (1...e5?!): Qb4+ Mate Trap",
+            "en": "Englund Gambit (1...e5?!): Qb4+ Mate Trap"
+          },
+          "moves": [
+            "d4",
+            "e5",
+            "dxe5",
+            "Nc6",
+            "Nf3",
+            "Qe7",
+            "Bf4",
+            "Qb4+",
+            "Bd2",
+            "Qxb2",
+            "Bc3",
+            "Bb4",
+            "Qd2",
+            "Bxc3",
+            "Qxc3",
+            "Qc1#"
+          ],
+          "isGambit": true,
+          "isTrap": true,
+          "dubious": true,
+          "notes": {
+            "1": {
+              "az": "Riskli Gambit: güclü rəqib 6.Nc3! (6.Bc3?? əvəzinə) oynayaraq b4/d5 xanalarını tutur və tam üstünlük qazanır.",
+              "en": "Risky Gambit: a strong opponent refutes this with 6.Nc3! (instead of 6.Bc3??), defending a1 and chasing your queen."
+            },
+            "7": {
+              "az": "...Qb4+ Check ilə b2 piyadasına və f4 filinə eyni anda Fork tələsi qurursan.",
+              "en": "Give Check on b4 to target both b2 and the f4 bishop at once."
+            },
+            "11": {
+              "az": "6.Bc3?? səhvinə qarşı ...Bb4! Fil və vəziri Pin edib a1 topunu hədəfləyirsən.",
+              "en": "Punish 6.Bc3?? with ...Bb4!, pinning the bishop against White's king and rook."
+            },
+            "15": {
+              "az": "...Qc1# Mate! Güclü rəqiblər 6.Nc3! və ya 4.Nc3 ilə bunu tam təkzib edir.",
+              "en": "Qc1# is Mate! Remember that strong players refute this easily with 6.Nc3! or 4.Nc3."
+            }
+          }
+        },
+        {
+          "id": "gambit-b-stafford",
+          "name": {
+            "az": "Stafford Gambit (3...Nc6?!): Legal-Style Mate",
+            "en": "Stafford Gambit (3...Nc6?!): Legal-Style Mate"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nf6",
+            "Nxe5",
+            "Nc6",
+            "Nxc6",
+            "dxc6",
+            "d3",
+            "Bc5",
+            "Bg5",
+            "Nxe4",
+            "Bxd8",
+            "Bxf2+",
+            "Ke2",
+            "Bg4#"
+          ],
+          "isGambit": true,
+          "isTrap": true,
+          "dubious": true,
+          "notes": {
+            "5": {
+              "az": "Riskli Gambit: güclü rəqib 5.d3 Bc5 6.Be2 (və ya 5.f3) oynayaraq bütün tələləri bağlayır və bir piyada öndə qalır.",
+              "en": "Risky Gambit: a strong opponent refutes it with 5.d3 Bc5 6.Be2 (or 5.f3), shutting down every trick a pawn up."
+            },
+            "11": {
+              "az": "6.Bg5? səhvinə qarşı ...Nxe4! Vəziri feda edib f2-də Mate hücumuna keçirsən.",
+              "en": "Punish 6.Bg5? with ...Nxe4!, sacrificing the queen for a forced mating attack."
+            },
+            "13": {
+              "az": "...Bxf2+ Check ilə ağ şahı yeganə xana olan e2-yə məcbur edirsən.",
+              "en": "Check with ...Bxf2+ to force the White king onto e2."
+            },
+            "15": {
+              "az": "...Bg4# Mate! İki fil və at qara xanalarda mükəmməl əməkdaşlıq edir.",
+              "en": "Bg4# is Mate! Both bishops work together to finish off the exposed king."
+            }
+          }
+        },
+        {
+          "id": "gambit-b-latvian",
+          "name": {
+            "az": "Latvian Gambit (2...f5?!): 3.Bc4 Trap",
+            "en": "Latvian Gambit (2...f5?!): 3.Bc4 Trap"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "f5",
+            "Bc4",
+            "fxe4",
+            "Nxe5",
+            "Qg5",
+            "Nf7",
+            "Qxg2",
+            "Qh5",
+            "Qxh1+",
+            "Bf1",
+            "Nf6"
+          ],
+          "isGambit": true,
+          "isTrap": true,
+          "dubious": true,
+          "notes": {
+            "3": {
+              "az": "Riskli Gambit: güclü rəqib 3.Nxe5 Qf6 4.d4 d6 5.Nc4 oynayaraq inkişaf və təhlükəsiz şahla üstünlük alır.",
+              "en": "Risky Gambit: a strong opponent refutes 2...f5?! with 3.Nxe5 Qf6 4.d4 d6 5.Nc4, keeping a clear advantage."
+            },
+            "7": {
+              "az": "...Qg5 ilə g2 piyadasına və e5 atına eyni anda hücum edib Ağları tələyə çəkirsən.",
+              "en": "Counterattack both g2 and the e5 knight simultaneously with ...Qg5."
+            },
+            "11": {
+              "az": "6.Qh5?? səhvinə qarşı ...Qxh1+! h1 topunu Check ilə udub f1-i bağlamağa məcbur edirsən.",
+              "en": "Punish 6.Qh5?? with ...Qxh1+! Winning the h1 rook with Check."
+            },
+            "13": {
+              "az": "...Nf6! Vəzirə hücum edir və Nd6+ təhlükəsini bağlayır — Qaralar bütöv top öndədir!",
+              "en": "Develop ...Nf6! Attacking the queen and stopping Nd6+—Black is up a full rook."
+            }
+          }
+        },
+        {
+          "id": "gambit-b-elephant",
+          "name": {
+            "az": "Elephant Gambit (2...d5?!): ...Bxe5 Unpin Trap",
+            "en": "Elephant Gambit (2...d5?!): ...Bxe5 Unpin Trap"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "d5",
+            "Nxe5",
+            "Bd6",
+            "d4",
+            "dxe4",
+            "Nc3",
+            "Nf6",
+            "Bg5",
+            "O-O",
+            "Nxe4",
+            "Bxe5",
+            "dxe5",
+            "Qxd1+",
+            "Rxd1",
+            "Nxe4"
+          ],
+          "isGambit": true,
+          "isTrap": true,
+          "dubious": true,
+          "notes": {
+            "3": {
+              "az": "Riskli Gambit: güclü rəqib 3.exd5 e4 4.Qe2 Nf6 5.Nc3 (və ya 5.d3) oynayaraq sağlam bir piyada üstünlüyü saxlayır.",
+              "en": "Risky Gambit: a strong opponent refutes 2...d5?! with 3.exd5 e4 4.Qe2 Nf6 5.Nc3, holding a clean extra pawn."
+            },
+            "11": {
+              "az": "6.Bg5 Pin-indən qorxma! ...O-O ilə sakitcə Castling edib 7.Nxe4?? səhvinə tələ qurursan.",
+              "en": "Castle calmly into the pin; White's natural 7.Nxe4?? falls straight into a tactical trap."
+            },
+            "13": {
+              "az": "...Bxe5! Ağlar f6-dakı Pin-ə güvənirdi, amma sən əvvəlcə e5 atını vurursan.",
+              "en": "Capture on e5 first! White thought the f6 knight was pinned, but there is a surprise."
+            },
+            "17": {
+              "az": "Vəzirləri dəyişdikdən sonra ...Nxe4 ilə təmiz bir fiqur (at) qazanırsan!",
+              "en": "After trading queens on d1, pick up the free knight on e4 to stay a full piece up."
+            }
+          }
+        },
+        {
+          "id": "gambit-b-blackburne-shilling",
+          "name": {
+            "az": "Blackburne Shilling Gambit (3...Nd4?!): Smothered Mate",
+            "en": "Blackburne Shilling Gambit (3...Nd4?!): Smothered Mate"
+          },
+          "moves": [
+            "e4",
+            "e5",
+            "Nf3",
+            "Nc6",
+            "Bc4",
+            "Nd4",
+            "Nxe5",
+            "Qg5",
+            "Nxf7",
+            "Qxg2",
+            "Rf1",
+            "Qxe4+",
+            "Be2",
+            "Nf3#"
+          ],
+          "isGambit": true,
+          "isTrap": true,
+          "dubious": true,
+          "notes": {
+            "5": {
+              "az": "Riskli Gambit: güclü rəqib 4.Nxd4! exd4 5.O-O (və ya 5.c3) oynayıb vaxt itkini dərhal cəzalandırır.",
+              "en": "Risky Gambit: a strong opponent refutes 3...Nd4?! simply with 4.Nxd4! exd4 5.O-O, gaining a big lead."
+            },
+            "7": {
+              "az": "4.Nxe5?? acgöz gedişinə qarşı ...Qg5! Həm atı, həm də zəifləmiş g2 piyadasını vurursan.",
+              "en": "Punish 4.Nxe5?? with ...Qg5!, attacking both the e5 knight and the undefended g2 pawn."
+            },
+            "11": {
+              "az": "...Qxe4+ Check ilə ağ şahı tam tələyə salırsan.",
+              "en": "Deliver Check on e4 to cut off the White king's escape."
+            },
+            "13": {
+              "az": "...Nf3# Smothered Mate! Ağların öz fiqurları şahın qaçış xanalarını bağlayıb.",
+              "en": "Nf3# is Smothered Mate! White's own pieces block every escape square."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

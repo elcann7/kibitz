@@ -9,6 +9,7 @@
     "en": "1.e4 e5 repertoire: Two Knights Defence vs Italian, Scotch Game, Scholar's Mate defence, accepting the King's Gambit, and Ruy Lopez Morphy Defence."
   },
   "side": "b",
+  "level": "beginner",
   "chapters": [
     {
       "id": "vs-italian",
