@@ -5,7 +5,8 @@
 import type { PieceSymbol } from 'chess.js';
 import type { Classification, PlyInput, PlyResult } from '../engine/types';
 import { formatScore } from '../engine/winprob';
-import { sanOf } from './board-utils';
+import { sanOf, tryMove } from './board-utils';
+import { Chess } from 'chess.js';
 import { detectMotifs, type Motif } from './motifs';
 import { FOLLOW_AZ, FOLLOW_EN, moveReasons, reasonSentence } from './describe';
 
@@ -194,6 +195,26 @@ export function explain(input: PlyInput, res: PlyResult, lang: Lang, openingName
             : `Better was ${bestSan}${why ? `, which ${why}` : ''}${evalPart}.`,
       );
     }
+    // What the opponent can do now: the concrete refutation of the mistake.
+    const reply = input.after.lines[0];
+    const explainedReply = motifs.some((m) => m.kind === 'allowsMate' || m.kind === 'allowsFork' || m.kind === 'allowsPin' || m.kind === 'losesMaterial' || m.kind === 'hangs');
+    if (reply && !explainedReply && sentences.length < 3) {
+      const fenAfter = afterFen(input);
+      if (fenAfter) {
+        const replySan = sanOf(fenAfter, reply.uci);
+        const played = new Chess(input.fenBefore).move({ from: input.playedUci.slice(0, 2), to: input.playedUci.slice(2, 4), promotion: input.playedUci[4] });
+        const why = moveReasons(fenAfter, reply.uci, lang, {
+          pv: reply.pv,
+          moveNumber: input.moveNumber,
+          prevMove: { to: played.to, captured: Boolean(played.captured) },
+        })[0];
+        if (why && !why.startsWith(FOLLOW_AZ) && !why.startsWith(FOLLOW_EN)) {
+          sentences.push(az ? `İndi rəqib ${replySan} oynaya bilər: ${why}.` : `Now your opponent can play ${replySan}, which ${why}.`);
+        } else {
+          sentences.push(az ? `İndi rəqib ${replySan} ilə üstünlüyü ələ alır.` : `Now ${replySan} gives your opponent the upper hand.`);
+        }
+      }
+    }
     if (res.cls === 'miss' && sentences.length < 3) {
       sentences.push(az ? 'Rəqib səhv etmişdi, amma bu fürsətdən istifadə olunmadı.' : 'Your opponent had just erred, and the chance slipped by.');
     }
@@ -229,4 +250,9 @@ export function explain(input: PlyInput, res: PlyResult, lang: Lang, openingName
   }
 
   return { headline: headline(san, res.cls, lang), sentences: sentences.slice(0, 3), motifs };
+}
+
+function afterFen(input: PlyInput): string | null {
+  const c = new Chess(input.fenBefore);
+  return tryMove(c, input.playedUci) ? c.fen() : null;
 }
