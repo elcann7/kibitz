@@ -12,6 +12,13 @@
   margin-top: 2px;
 }
 
+/* Kibi the mascot is taller than the old monogram; it stands beside the bubble. */
+.coach-avatar--mascot {
+  width: 64px;
+  height: 64px;
+  margin-top: -6px;
+}
+
 .coach-avatar__svg {
   width: 100%;
   height: 100%;
@@ -199,6 +206,12 @@
   .coach-avatar {
     width: 34px;
     height: 34px;
+  }
+
+  .coach-avatar--mascot,
+  .coach-avatar--mascot .mascot {
+    width: 48px !important;
+    height: 48px !important;
   }
 
   .coach-bubble__box {

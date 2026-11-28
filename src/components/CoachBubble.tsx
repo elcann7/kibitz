@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ClassBadge } from './ClassBadge';
 import type { MoveClass } from '../types/models';
+import { Mascot, poseForClass, type MascotPose } from './Mascot/Mascot';
 import './CoachBubble.css';
 
 export type CoachBubbleTone = 'neutral' | 'success' | 'mistake' | 'blunder';
@@ -15,6 +16,8 @@ export interface CoachBubbleProps {
   children?: ReactNode;
   actions?: ReactNode;
   className?: string;
+  /** Override the mascot pose (otherwise picked from the classification / tone). */
+  mascotPose?: MascotPose;
 }
 
 /** Round Kibitz monogram avatar (brand mark, zero copied assets). */
@@ -46,12 +49,15 @@ export function CoachBubble({
   children,
   actions,
   className,
+  mascotPose,
 }: CoachBubbleProps) {
   const toneClass = tone !== 'neutral' ? `coach-bubble__box--${tone}` : '';
 
   return (
     <div className={className ? `coach-bubble ${className}` : 'coach-bubble'} aria-live="polite">
-      <KibitzCoachAvatar />
+      <span className="coach-avatar coach-avatar--mascot">
+        <Mascot pose={mascotPose ?? poseForClass(classification, tone)} size={64} />
+      </span>
       <div className={`coach-bubble__box ${toneClass}`.trim()}>
         <span className="coach-bubble__tail" aria-hidden="true" />
 
