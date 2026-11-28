@@ -397,7 +397,9 @@
     bottom: 0;
     z-index: 30;
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    /* One row whatever the number of sections (a fixed column count wrapped the last ones). */
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     height: var(--mobile-tabbar-height);
     background-color: var(--surface);
     border-top: 1px solid var(--line);
@@ -411,10 +413,11 @@
     justify-content: center;
     gap: 2px;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 9.5px;
+    letter-spacing: -0.01em;
     font-weight: 600;
     min-width: 0;
-    padding: 4px 2px;
+    padding: 4px 1px;
   }
 
   .mobile-tabbar__icon {
