@@ -1,0 +1,305 @@
+/**
+ * Online state: the signed-in player, friends, open challenges, active games and who is online.
+ * Everything is kept fresh by one realtime channel per player (row-level security makes sure
+ * a player only receives rows they take part in) plus a shared presence channel.
+ */
+import { create } from 'zustand';
+import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
+import type { TranslationKey } from '../i18n';
+import { supabase, usernameToEmail } from './client';
+import {
+  CHALLENGE_TTL_MS,
+  type ChallengeRow,
+  type FriendshipRow,
+  type NewChallenge,
+  type OnlineGameRow,
+  type ProfileRow,
+} from './types';
+
+type Status = 'idle' | 'loading' | 'signedOut' | 'signedIn';
+
+interface OnlineState {
+  status: Status;
+  me: ProfileRow | null;
+  friendships: FriendshipRow[];
+  challenges: ChallengeRow[];
+  games: OnlineGameRow[];
+  names: Record<string, string>;
+  onlineIds: string[];
+  /** Newest challenge someone sent me while I was here (drives the notification). */
+  incoming: ChallengeRow | null;
+  /** A game that just started from my challenge; the app opens it. */
+  startedGameId: string | null;
+
+  init(): Promise<void>;
+  signUp(username: string, password: string): Promise<void>;
+  signIn(username: string, password: string): Promise<void>;
+  signOut(): Promise<void>;
+  refresh(): Promise<void>;
+  sendFriendRequest(username: string): Promise<void>;
+  respondFriendRequest(id: number, accept: boolean): Promise<void>;
+  removeFriend(id: number): Promise<void>;
+  createChallenge(c: NewChallenge): Promise<void>;
+  acceptChallenge(id: string): Promise<string>;
+  declineChallenge(id: string): Promise<void>;
+  cancelChallenge(id: string): Promise<void>;
+  dismissIncoming(): void;
+  clearStartedGame(): void;
+  rememberNames(ids: string[]): Promise<void>;
+}
+
+/** Maps Supabase/Postgres errors to a translation key the UI can show. */
+export class OnlineError extends Error {
+  constructor(public key: TranslationKey) {
+    super(key);
+  }
+}
+
+function toOnlineError(e: unknown): OnlineError {
+  if (e instanceof OnlineError) return e;
+  const msg = (e as { message?: string } | null)?.message ?? String(e);
+  if (/already registered|already exists|duplicate key/i.test(msg)) return new OnlineError('online.err.taken');
+  if (/invalid login credentials/i.test(msg)) return new OnlineError('online.err.badLogin');
+  if (/user not found/i.test(msg)) return new OnlineError('online.err.userNotFound');
+  if (/cannot add yourself/i.test(msg)) return new OnlineError('online.err.self');
+  if (/only challenge friends/i.test(msg)) return new OnlineError('online.err.notFriend');
+  if (/expired|no longer open|challenge not found/i.test(msg)) return new OnlineError('online.err.challengeGone');
+  if (/too many/i.test(msg)) return new OnlineError('online.err.tooMany');
+  if (/password/i.test(msg)) return new OnlineError('online.err.password');
+  if (/fetch|network|failed to/i.test(msg)) return new OnlineError('online.err.network');
+  return new OnlineError('online.err.generic');
+}
+
+async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase().rpc(fn, args);
+  if (error) throw toOnlineError(error);
+  return data as T;
+}
+
+let userChannel: RealtimeChannel | null = null;
+let lobbyChannel: RealtimeChannel | null = null;
+let initPromise: Promise<void> | null = null;
+
+function freshPending(rows: ChallengeRow[]): ChallengeRow[] {
+  const cutoff = Date.now() - CHALLENGE_TTL_MS;
+  return rows.filter((c) => c.status === 'pending' && Date.parse(c.created_at) > cutoff);
+}
+
+export const useOnlineStore = create<OnlineState>((set, get) => {
+  async function loadProfile(userId: string): Promise<ProfileRow | null> {
+    const { data } = await supabase().from('profiles').select('id, username').eq('id', userId).maybeSingle();
+    return (data as ProfileRow | null) ?? null;
+  }
+
+  async function refreshFriends() {
+    const { data } = await supabase().from('friendships').select('*').order('created_at');
+    const rows = (data ?? []) as FriendshipRow[];
+    set({ friendships: rows });
+    await get().rememberNames(rows.flatMap((f) => [f.requester, f.addressee]));
+  }
+
+  async function refreshChallenges() {
+    const since = new Date(Date.now() - CHALLENGE_TTL_MS).toISOString();
+    const { data } = await supabase()
+      .from('challenges')
+      .select('*')
+      .eq('status', 'pending')
+      .gt('created_at', since)
+      .order('created_at', { ascending: false });
+    const rows = (data ?? []) as ChallengeRow[];
+    set({ challenges: rows });
+    await get().rememberNames(rows.flatMap((c) => [c.from_user, c.to_user]));
+  }
+
+  async function refreshGames() {
+    const { data } = await supabase()
+      .from('games')
+      .select('*')
+      .eq('status', 'active')
+      .order('updated_at', { ascending: false });
+    const rows = (data ?? []) as OnlineGameRow[];
+    set({ games: rows });
+    await get().rememberNames(rows.flatMap((g) => [g.white, g.black]));
+  }
+
+  function onChallengeChange(payload: RealtimePostgresChangesPayload<ChallengeRow>) {
+    const me = get().me;
+    const row = payload.new as Partial<ChallengeRow>;
+    if (me && row && 'id' in row && row.id) {
+      const c = row as ChallengeRow;
+      if (payload.eventType === 'INSERT' && c.to_user === me.id && c.status === 'pending') {
+        set({ incoming: c });
+      }
+      if (c.status === 'accepted' && c.from_user === me.id && c.game_id) {
+        set({ startedGameId: c.game_id });
+      }
+      if (c.status !== 'pending' && get().incoming?.id === c.id) set({ incoming: null });
+    }
+    void refreshChallenges();
+  }
+
+  function subscribe(userId: string) {
+    const sb = supabase();
+    unsubscribe();
+    userChannel = sb
+      .channel(`player-${userId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, () => void refreshFriends())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'challenges' }, onChallengeChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'games' }, () => void refreshGames())
+      .subscribe((state) => {
+        // After a reconnect, catch up on anything missed while offline.
+        if (state === 'SUBSCRIBED') void get().refresh();
+      });
+
+    const lobby = sb.channel('lobby', { config: { presence: { key: userId } } });
+    lobbyChannel = lobby;
+    lobby
+      .on('presence', { event: 'sync' }, () => set({ onlineIds: Object.keys(lobby.presenceState()) }))
+      .subscribe((state) => {
+        if (state === 'SUBSCRIBED') void lobby.track({ since: Date.now() });
+      });
+  }
+
+  function unsubscribe() {
+    const sb = supabase();
+    if (userChannel) void sb.removeChannel(userChannel);
+    if (lobbyChannel) void sb.removeChannel(lobbyChannel);
+    userChannel = null;
+    lobbyChannel = null;
+  }
+
+  async function enterSession(userId: string) {
+    const me = await loadProfile(userId);
+    if (!me) {
+      set({ status: 'signedOut', me: null });
+      return;
+    }
+    set({ status: 'signedIn', me, names: { ...get().names, [me.id]: me.username } });
+    subscribe(userId);
+  }
+
+  return {
+    status: 'idle',
+    me: null,
+    friendships: [],
+    challenges: [],
+    games: [],
+    names: {},
+    onlineIds: [],
+    incoming: null,
+    startedGameId: null,
+
+    init() {
+      initPromise ??= (async () => {
+        set({ status: 'loading' });
+        const sb = supabase();
+        const { data } = await sb.auth.getSession();
+        if (data.session) await enterSession(data.session.user.id);
+        else set({ status: 'signedOut' });
+        sb.auth.onAuthStateChange((event, session) => {
+          if (event === 'SIGNED_OUT' || !session) {
+            unsubscribe();
+            set({ status: 'signedOut', me: null, friendships: [], challenges: [], games: [], onlineIds: [] });
+          }
+        });
+      })();
+      return initPromise;
+    },
+
+    async signUp(username, password) {
+      const { data, error } = await supabase().auth.signUp({
+        email: usernameToEmail(username),
+        password,
+        options: { data: { username: username.trim() } },
+      });
+      if (error) throw toOnlineError(error);
+      if (!data.session || !data.user) throw new OnlineError('online.err.generic');
+      await enterSession(data.user.id);
+    },
+
+    async signIn(username, password) {
+      const { data, error } = await supabase().auth.signInWithPassword({
+        email: usernameToEmail(username),
+        password,
+      });
+      if (error) throw toOnlineError(error);
+      await enterSession(data.user.id);
+    },
+
+    async signOut() {
+      unsubscribe();
+      await supabase().auth.signOut();
+      set({ status: 'signedOut', me: null, friendships: [], challenges: [], games: [], onlineIds: [] });
+    },
+
+    async refresh() {
+      await Promise.all([refreshFriends(), refreshChallenges(), refreshGames()]);
+    },
+
+    async sendFriendRequest(username) {
+      await rpc('send_friend_request', { p_username: username.trim() });
+      await refreshFriends();
+    },
+
+    async respondFriendRequest(id, accept) {
+      await rpc('respond_friend_request', { p_id: id, p_accept: accept });
+      await refreshFriends();
+    },
+
+    async removeFriend(id) {
+      await rpc('remove_friend', { p_id: id });
+      await refreshFriends();
+    },
+
+    async createChallenge(c) {
+      await rpc('create_challenge', {
+        p_to: c.to,
+        p_fen: c.fen,
+        p_custom: c.custom,
+        p_initial_sec: c.initialSec,
+        p_increment_sec: c.incrementSec,
+        p_color: c.color,
+        p_live_labels: c.liveLabels,
+      });
+      await refreshChallenges();
+    },
+
+    async acceptChallenge(id) {
+      const gameId = await rpc<string>('accept_challenge', { p_id: id });
+      set({ incoming: null });
+      await Promise.all([refreshChallenges(), refreshGames()]);
+      return gameId;
+    },
+
+    async declineChallenge(id) {
+      await rpc('decline_challenge', { p_id: id });
+      if (get().incoming?.id === id) set({ incoming: null });
+      await refreshChallenges();
+    },
+
+    async cancelChallenge(id) {
+      await rpc('cancel_challenge', { p_id: id });
+      await refreshChallenges();
+    },
+
+    dismissIncoming() {
+      set({ incoming: null });
+    },
+
+    clearStartedGame() {
+      set({ startedGameId: null });
+    },
+
+    async rememberNames(ids) {
+      const known = get().names;
+      const missing = [...new Set(ids)].filter((id) => !known[id]);
+      if (missing.length === 0) return;
+      const { data } = await supabase().from('profiles').select('id, username').in('id', missing);
+      const next = { ...get().names };
+      for (const p of (data ?? []) as ProfileRow[]) next[p.id] = p.username;
+      set({ names: next });
+    },
+  };
+});
+
+export { freshPending };

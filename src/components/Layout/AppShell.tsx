@@ -6,6 +6,7 @@ import { useI18n } from '../../i18n/useI18n';
 import type { TranslationKey } from '../../i18n';
 import {
   AnalysisNavIcon,
+  FriendsNavIcon,
   GamesNavIcon,
   LessonsNavIcon,
   OpeningsNavIcon,
@@ -16,6 +17,7 @@ import {
   TodayNavIcon,
   type NavIconProps,
 } from './NavIcons';
+import { onlineConfigured } from '../../online/config';
 import './AppShell.css';
 
 interface NavItem {
@@ -26,9 +28,10 @@ interface NavItem {
   end?: boolean;
 }
 
-const PRIMARY_NAV: readonly NavItem[] = [
+const ALL_NAV: readonly NavItem[] = [
   { to: '/', labelKey: 'nav.today', icon: TodayNavIcon, colorVar: 'var(--nav-today)', end: true },
   { to: '/play', labelKey: 'nav.play', icon: PlayNavIcon, colorVar: 'var(--nav-play)' },
+  { to: '/online', labelKey: 'nav.online', icon: FriendsNavIcon, colorVar: 'var(--nav-play)' },
   { to: '/games', labelKey: 'nav.games', icon: GamesNavIcon, colorVar: 'var(--nav-games)' },
   { to: '/analysis', labelKey: 'nav.analysis', icon: AnalysisNavIcon, colorVar: 'var(--nav-analysis)' },
   { to: '/puzzles', labelKey: 'nav.puzzles', icon: PuzzlesNavIcon, colorVar: 'var(--nav-puzzles)' },
@@ -36,6 +39,9 @@ const PRIMARY_NAV: readonly NavItem[] = [
   { to: '/lessons', labelKey: 'nav.lessons', icon: LessonsNavIcon, colorVar: 'var(--nav-lessons)' },
   { to: '/progress', labelKey: 'nav.progress', icon: ProgressNavIcon, colorVar: 'var(--nav-progress)' },
 ];
+
+// "Friends" appears only when this build is connected to the online backend.
+const PRIMARY_NAV = ALL_NAV.filter((item) => item.to !== '/online' || onlineConfigured);
 
 export function KibitzMark({ className = 'sidebar__mark' }: { className?: string }) {
   return (

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/Layout/AppShell';
 import { TodayPage } from './pages/TodayPage';
@@ -21,6 +21,11 @@ import { LessonsPage } from './pages/LessonsPage';
 import { LessonPage } from './pages/LessonPage';
 import { EndgamePage } from './pages/EndgamePage';
 import { backfillPersonalPuzzles } from './training/personalPuzzles';
+import { OnlineGate } from './components/Online/OnlineGate';
+
+// Online play pulls in the Supabase client, so it loads only when opened.
+const OnlinePage = lazy(() => import('./pages/OnlinePage').then((m) => ({ default: m.OnlinePage })));
+const OnlineGamePage = lazy(() => import('./pages/OnlineGamePage').then((m) => ({ default: m.OnlineGamePage })));
 
 export function App() {
   const hydrate = useAppStore((s) => s.hydrate);
@@ -47,6 +52,8 @@ export function App() {
         <Routes>
           <Route path="/" element={<TodayPage />} />
           <Route path="/play" element={<PlayPage />} />
+          <Route path="/online" element={<Suspense fallback={null}><OnlinePage /></Suspense>} />
+          <Route path="/online/game/:id" element={<Suspense fallback={null}><OnlineGamePage /></Suspense>} />
           <Route path="/games" element={<GamesPage />} />
           <Route path="/analysis" element={<AnalysisPage />} />
           <Route path="/review" element={<ReviewPage />} />
@@ -63,6 +70,7 @@ export function App() {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        <OnlineGate />
       </AppShell>
     </BrowserRouter>
   );

@@ -134,3 +134,14 @@ export function SettingsNavIcon({ size = 20, className }: NavIconProps) {
     </svg>
   );
 }
+
+export function FriendsNavIcon({ size = 20, className }: NavIconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <circle cx="16.4" cy="8" r="3.1" fill="currentColor" fillOpacity="0.32" />
+      <path d="M12.6 19.5C12.9 16.4 14.4 14.2 16.6 14.2C19 14.2 20.7 16.4 21 19.5H12.6Z" fill="currentColor" fillOpacity="0.32" />
+      <circle cx="8.6" cy="7.6" r="3.5" fill="currentColor" />
+      <path d="M2.6 20C2.9 16.2 5.2 13.6 8.6 13.6C12 13.6 14.3 16.2 14.6 20H2.6Z" fill="currentColor" />
+    </svg>
+  );
+}

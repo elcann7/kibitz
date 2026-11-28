@@ -8,3 +8,8 @@ public/stockfish
 
 .vercel
 .lessons-validate.log
+
+# Local Supabase keys (the Vercel project holds the production values)
+.env*.local
+supabase/.temp
+supabase/.branches
