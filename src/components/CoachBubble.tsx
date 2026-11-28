@@ -56,7 +56,7 @@ export function CoachBubble({
   return (
     <div className={className ? `coach-bubble ${className}` : 'coach-bubble'} aria-live="polite">
       <span className="coach-avatar coach-avatar--mascot">
-        <Mascot pose={mascotPose ?? poseForClass(classification, tone)} size={64} />
+        <Mascot pose={mascotPose ?? poseForClass(classification, tone)} size={84} />
       </span>
       <div className={`coach-bubble__box ${toneClass}`.trim()}>
         <span className="coach-bubble__tail" aria-hidden="true" />

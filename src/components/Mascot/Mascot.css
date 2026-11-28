@@ -19,9 +19,9 @@
 .mascot--celebrate .mascot__bird { z-index: 1; }
 .mascot:not(.mascot--celebrate) .mascot__deco { z-index: 1; }
 
-.mascot__bird { transform-origin: 50% 97%; }
-.mascot__deco { transform-origin: 70% 30%; }
-.mascot--celebrate .mascot__deco { transform-origin: 50% 50%; }
+.mascot__bird { transform-origin: 50% 99%; }
+.mascot__deco { transform-origin: 75% 15%; }
+.mascot--celebrate .mascot__deco { transform-origin: 50% 39%; }
 
 .mascot--animate.mascot--talk .mascot__bird { animation: mascot-talk-bird 1.8s ease-in-out infinite; }
 .mascot--animate.mascot--talk .mascot__deco { animation: mascot-talk-deco 0.9s ease-in-out infinite; }
