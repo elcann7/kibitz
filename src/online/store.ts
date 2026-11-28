@@ -78,6 +78,7 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 
 let userChannel: RealtimeChannel | null = null;
 let lobbyChannel: RealtimeChannel | null = null;
+let safetyPoll: number | null = null;
 let initPromise: Promise<void> | null = null;
 
 function freshPending(rows: ChallengeRow[]): ChallengeRow[] {
@@ -146,10 +147,19 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, () => void refreshFriends())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'challenges' }, onChallengeChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'games' }, () => void refreshGames())
+      // Database changes only flow a few seconds after SUBSCRIBED, once the server confirms the
+      // Postgres subscription: catch up on anything that happened in between (and after reconnects).
+      .on('system', {}, (payload: { extension?: string; status?: string }) => {
+        if (payload.extension === 'postgres_changes' && payload.status === 'ok') void get().refresh();
+      })
       .subscribe((state) => {
-        // After a reconnect, catch up on anything missed while offline.
         if (state === 'SUBSCRIBED') void get().refresh();
       });
+
+    // Safety net in case a realtime event is ever lost (sleeping laptop, flaky mobile data).
+    safetyPoll = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void get().refresh();
+    }, 20_000);
 
     const lobby = sb.channel('lobby', { config: { presence: { key: userId } } });
     lobbyChannel = lobby;
@@ -166,6 +176,8 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
     if (lobbyChannel) void sb.removeChannel(lobbyChannel);
     userChannel = null;
     lobbyChannel = null;
+    if (safetyPoll !== null) window.clearInterval(safetyPoll);
+    safetyPoll = null;
   }
 
   async function enterSession(userId: string) {

@@ -729,6 +729,7 @@ export const az: Translations = {
   'online.editor.problem.pawnOnEdge': 'Piyada birinci və ya sonuncu sırada dura bilməz.',
   'online.editor.problem.opponentInCheck': 'Gedişi olmayan tərəfə şah var. Gedişin kimdə olduğunu və ya fiqurları dəyiş.',
   'online.editor.problem.noMoves': 'Gedişi olan tərəfin qanuni gedişi yoxdur (mat və ya pat).',
+  'online.editor.problem.tooManyPieces': 'Fiqur çoxdur: hər əlavə vəzir, top, fil və ya at üçün bir piyada az olmalıdır (sanki piyada çevrilib). Stockfish başqa mövqeləri analiz edə bilmir.',
   'online.editor.problem.invalid': 'Bu mövqe düzgün deyil.',
   'online.preset.standard': 'Standart',
   'online.preset.queens': 'Beş vəzir',

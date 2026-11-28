@@ -13,6 +13,7 @@ export type PositionProblem =
   | 'whiteKing'
   | 'blackKing'
   | 'pawnOnEdge'
+  | 'tooManyPieces'
   | 'opponentInCheck'
   | 'noMoves'
   | 'invalid';
@@ -79,6 +80,24 @@ export function buildFen(p: PiecePlacement, turn: 'w' | 'b'): string {
   return `${boardField(p)} ${turn} ${castlingField(p)} - 0 1`;
 }
 
+const START_COUNT: Record<string, number> = { Q: 1, R: 2, B: 2, N: 2 };
+
+/**
+ * Stockfish (and so live labels and Review) only accepts material a real game could reach:
+ * every queen, rook, bishop or knight beyond the starting set must come from a promoted pawn,
+ * so pawns + extra pieces may not exceed 8 for either side. Five queens with all eight pawns
+ * is refused ("Unsupported position. Too many pieces"); five queens with four pawns is fine.
+ */
+export function exceedsPromotionBudget(p: PiecePlacement, color: 'w' | 'b'): boolean {
+  const counts: Record<string, number> = {};
+  for (const code of Object.values(p)) {
+    if (code && code[0] === color) counts[code.charAt(1)] = (counts[code.charAt(1)] ?? 0) + 1;
+  }
+  let extra = 0;
+  for (const [piece, start] of Object.entries(START_COUNT)) extra += Math.max(0, (counts[piece] ?? 0) - start);
+  return (counts.P ?? 0) + extra > 8;
+}
+
 /** Checks that a position is a fair, playable start: one king each, no pawns on the edge ranks,
  *  the side not to move is not in check, and the side to move has a legal move. */
 export function checkStartPosition(fen: string): PositionCheck {
@@ -89,6 +108,7 @@ export function checkStartPosition(fen: string): PositionCheck {
   if (pieces.some(([sq, c]) => c[1] === 'P' && (sq[1] === '1' || sq[1] === '8'))) {
     return { ok: false, problem: 'pawnOnEdge' };
   }
+  if (exceedsPromotionBudget(p, 'w') || exceedsPromotionBudget(p, 'b')) return { ok: false, problem: 'tooManyPieces' };
   let chess: Chess;
   try {
     chess = new Chess(fen);
@@ -136,7 +156,8 @@ export interface PositionPreset {
 
 export const POSITION_PRESETS: readonly PositionPreset[] = [
   { id: 'standard', fen: () => STANDARD_FEN },
-  { id: 'queens', fen: () => 'rqqqkqqr/pppppppp/8/8/8/8/PPPPPPPP/RQQQKQQR w KQkq - 0 1' },
+  // Four extra queens need four missing pawns (see exceedsPromotionBudget).
+  { id: 'queens', fen: () => 'rqqqkqqr/pp4pp/8/8/8/8/PP4PP/RQQQKQQR w KQkq - 0 1' },
   { id: 'noQueens', fen: () => 'rnb1kbnr/pppppppp/8/8/8/8/PPPPPPPP/RNB1KBNR w KQkq - 0 1' },
   { id: 'pawns', fen: () => '4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1' },
   { id: 'chess960', fen: () => chess960Fen() },

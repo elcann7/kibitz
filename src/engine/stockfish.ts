@@ -161,6 +161,17 @@ export function isMultiThreadSupported(): boolean {
   return typeof window !== 'undefined' && Boolean(window.crossOriginIsolated);
 }
 
+/** Extra time after the movetime cap before a silent search is treated as dead. */
+const SEARCH_GRACE_MS = 8000;
+
+/** Stockfish rejected the position (it only accepts material reachable in a real game). */
+export class UnsupportedPositionError extends Error {
+  constructor(line: string) {
+    super(line.replace(/^info string\s*/, ''));
+    this.name = 'UnsupportedPositionError';
+  }
+}
+
 export function getStockfishScriptUrl(): string {
   return isMultiThreadSupported()
     ? '/stockfish/stockfish-19-lite.js'
@@ -269,6 +280,16 @@ export class StockfishEngine {
     }
     if (this.activeTask && this.worker) {
       this.send('stop');
+    }
+  }
+
+  /** Drops a broken worker without failing queued tasks; the next task boots a fresh one. */
+  private restartWorker(): void {
+    this.lineListener = null;
+    this.readyPromise = null;
+    if (this.worker) {
+      this.worker.terminate();
+      this.worker = null;
     }
   }
 
@@ -462,12 +483,29 @@ export class StockfishEngine {
     const turn = sideToMove(task.fen);
     const infos: ParsedUciInfo[] = [];
 
+    const capMs = task.timeCapMs ?? positionTimeCapMs();
+    let watchdog: ReturnType<typeof setTimeout> | null = null;
     const bestMove = await new Promise<string | null>((resolve, reject) => {
       if (!this.worker) {
         reject(new Error('Stockfish worker terminated'));
         return;
       }
+      // Never wait forever: a search that has not answered well after its time cap is dead.
+      watchdog = setTimeout(() => {
+        this.lineListener = null;
+        reject(new Error('Stockfish did not answer'));
+        this.restartWorker();
+      }, capMs + SEARCH_GRACE_MS);
       this.lineListener = (line) => {
+        // Stockfish refuses some positions (e.g. more promoted pieces than missing pawns:
+        // "Unsupported position. Too many pieces for WHITE") and then never sends bestmove.
+        if (line.includes('CRITICAL ERROR') || line.includes('Unsupported position')) {
+          this.lineListener = null;
+          if (watchdog) clearTimeout(watchdog);
+          reject(new UnsupportedPositionError(line));
+          this.restartWorker();
+          return;
+        }
         if (line.startsWith('info ')) {
           const parsed = parseUciInfoLine(line, turn);
           if (parsed) infos.push(parsed);
@@ -475,6 +513,7 @@ export class StockfishEngine {
         }
         if (line.startsWith('bestmove ')) {
           this.lineListener = null;
+          if (watchdog) clearTimeout(watchdog);
           const match = line.match(/^bestmove\s+(\S+)/);
           resolve(match?.[1] ?? null);
         }
@@ -483,7 +522,6 @@ export class StockfishEngine {
       this.send(`position fen ${task.fen}`);
       // Depth target with a per-position time cap: whichever comes first. Without the cap a
       // sharp middlegame position could take seconds and a 70-ply game several minutes.
-      const capMs = task.timeCapMs ?? positionTimeCapMs();
       this.send(`go depth ${task.depth} movetime ${capMs}`);
     });
 

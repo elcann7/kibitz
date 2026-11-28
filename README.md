@@ -21,6 +21,7 @@ No backend server, no accounts, no paid APIs. Everything lives in your browser's
 - **From your games (`/openings/mine`)**: your personal repertoire. Every opening position (moves 1-15) where you made an Inaccuracy, Mistake or Blunder becomes a card with the engine's better move as the answer; the same position across games merges.
 - **Lessons (`/lessons`)**: 24 opening lessons (key ideas, main line, YouTube search, 125 challenges), 8 tactics lessons (48 challenges) and 30 endgame drills played against a strong defender (mate, promotion, win or hold the draw).
 - **Play (`/play`)**: 13 original bots from 250 to full-strength Stockfish 19, with human-looking mistakes at low levels and an optional coach that warns after mistakes and lets you take back.
+- **Friends (`/online`)**: play friends online. A username + password account (no email) is needed only for this; everything else stays local and sign-up free. Add friends by username, then challenge one from the normal start or a position set up in the board editor (presets: five queens, no queens, pawns only, Chess960, kings only). The friend sees the board, clock, colours and label setting before accepting, so nobody is dropped into a troll position. With **live labels** on, both players see each move's class (Best … Blunder) after it is played, never a suggested move. The Supabase backend only relays moves and keeps the clocks; Stockfish still runs in each player's browser. Finished games land in Games and open in Review.
 - **Progress (`/progress`)**: SVG rating history line chart with target-rating line and time-class selector, phase-by-phase mistake/blunder rates, White/Black and per-time-control accuracy, recurring tactical motif detection, hung pieces per game, time-trouble errors (`< 10%` initial clock left), opening results table, and top-2 weekly focus links.
 - **Bilingual (AZ + EN)** & **Dark / Light themes**: full Azerbaijani and English UI with self-hosted IBM Plex Sans, IBM Plex Mono, and Source Serif 4 fonts; standard chess terminology stays English across both languages.
 
@@ -97,15 +98,16 @@ Moves are classified in strict priority order:
 2. **Delivering checkmate**: always classified as **Best**.
 3. **Brilliant (`!!`)**: `loss <= 2`, the move is a non-recapture **sacrifice** (offering `>= 2` pawn units of net material statically via SEE, by leaving a piece worth `>= 3` en prise, or along the first 2 plies of the engine reply), `winBefore < 95` (or the best move initiates a forced mating sacrifice), and `winAfter >= 50`.
 4. **Great (`!`)**: played the engine's best non-recapture move when the second-best move is at least `15` win% worse (not a single legal move), `winAfter >= 40`, and `winBefore < 97`.
-5. **Best**: played the engine's best move or `loss <= 0.5`.
-6. **Miss**: the opponent's immediately preceding move was a `Mistake` or `Blunder`, the position was not already decided, and the played move gave back `loss >= 10` (still labelled **Blunder** if `loss > 20` and `winAfter < 30`).
-7. **Loss bands**:
+5. **Mate on the board**: win% is flat at 0/100 once a forced mate exists, so these moves are graded by mate distance. Being mated: the longest defence is **Best**, one move shorter **Excellent** (engine noise), two or more shorter **Inaccuracy**, and letting mate come within 2 moves **Mistake** (mated in 7 with best play, but the move allows mate in 1). Mating: a slower forced mate is **Excellent** (≤ 2 extra moves) or **Good**.
+6. **Best**: played the engine's best move or `loss <= 0.5`. A move that lets the opponent force mate when no forced mate existed is at least a **Mistake**, even in a lost position.
+7. **Miss**: the opponent's immediately preceding move was a `Mistake` or `Blunder`, the position was not already decided, and the played move gave back `loss >= 10` (still labelled **Blunder** if `loss > 20` and `winAfter < 30`).
+8. **Loss bands**:
    - **Excellent**: `loss <= 2`
    - **Good**: `loss <= 5`
    - **Inaccuracy (`?!`)**: `loss <= 10`
    - **Mistake (`?`)**: `loss <= 20`
    - **Blunder (`??`)**: `loss > 20`
-8. **Already-decided guard**: when the mover is already completely winning (`winBefore >= 97` and `winAfter >= 95`) or completely lost (`winBefore <= 3` and `winAfter <= 3`), classifications are capped at **Good** to avoid noisy mistake/blunder spam in decided positions.
+9. **Already-decided guard**: when the mover is already completely winning (`winBefore >= 97` and `winAfter >= 95`) or completely lost (`winBefore <= 3` and `winAfter <= 3`), classifications are capped at **Good** to avoid noisy mistake/blunder spam in decided positions.
 
 Game phases for Progress statistics use `gamePhase()` in `src/engine/classify.ts`: **Endgame** when `<= 6` non-pawn, non-king pieces remain on the board, **Opening** for `moveNumber <= 12`, and **Middlegame** otherwise.
 
@@ -144,6 +146,7 @@ The CC BY-NC-SA 4.0 sets may not be used commercially. Kibitz is free and non-co
 Stockfish runs in your browser, never on a server, so Kibitz costs nothing to host and nothing leaves your machine except:
 
 - requests to the public chess.com API for your finished games, and
+- moves of online games with friends (only when you use **Friends**), relayed through Supabase, and
 - the positions of the first 24 plies of a game, sent to the [Lichess cloud evaluation API](https://lichess.org/api#tag/Analysis) so opening positions that are already analysed deeply are not recomputed on your CPU.
 
 To stay out of the way of your own games, analysis pauses while the Kibitz tab is hidden, always leaves two CPU cores free, and uses one thread with a shorter time per position on phones and small CPUs (`src/engine/resources.ts`).

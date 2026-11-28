@@ -1,5 +1,15 @@
 # Changelog
 
+## Online Play With Friends & Mate-Distance Grading (2026-11-29)
+
+### Built
+- **Friends (`/online`, `src/online/*`, `supabase/migrations/*`):** username + password accounts (no email), friend requests, friends-only challenges (one open per friend, 15-minute expiry), board editor with presets and Stockfish-compatible material check, server-kept clocks, draw/resign/abort/rematch, presence, challenge notification on any page, opt-in live move labels computed in each browser, finished games saved to Games for Review.
+- **Mate-distance grading (`src/engine/classify.ts`):** moves that shorten a forced mate (e.g. mated in 7 → mate in 1) are no longer Best; stored analyses are re-graded (Dexie v9).
+- **Engine (`src/engine/stockfish.ts`):** Stockfish rejects positions with more promoted pieces than missing pawns and then never answers; the engine now fails fast on that error and has a watchdog, so a search can never hang.
+
+### Known Missing
+- Server does not validate move legality (both browsers do); a forgotten password cannot be reset.
+
 ## Bot Roster Rework, Chibi Avatars & Max Rating Display (2026-11-28)
 
 ### Built

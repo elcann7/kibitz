@@ -727,6 +727,7 @@ export const en = {
   'online.editor.problem.pawnOnEdge': 'Pawns cannot stand on the first or last rank.',
   'online.editor.problem.opponentInCheck': 'The side not to move is in check. Change the side to move or the pieces.',
   'online.editor.problem.noMoves': 'The side to move has no legal move (mate or stalemate).',
+  'online.editor.problem.tooManyPieces': 'Too many pieces: every extra queen, rook, bishop or knight needs a missing pawn (as if it was promoted). Stockfish cannot analyse other positions.',
   'online.editor.problem.invalid': 'This position is not valid.',
   'online.preset.standard': 'Standard',
   'online.preset.queens': 'Five queens',

@@ -35,6 +35,20 @@ describe('custom start positions', () => {
     expect(checkStartPosition('4k3/8/8/8/8/8/8/2K1K3 w - - 0 1')).toEqual({ ok: false, problem: 'whiteKing' });
   });
 
+  it('rejects material Stockfish refuses (more promoted pieces than missing pawns)', () => {
+    // Verified against Stockfish 19: these two are refused with "Too many pieces for WHITE"…
+    expect(checkStartPosition('rqqqkqqr/pppppppp/8/8/8/8/PPPPPPPP/RQQQKQQR w KQkq - 0 1')).toEqual({
+      ok: false,
+      problem: 'tooManyPieces',
+    });
+    expect(checkStartPosition('4k3/8/8/8/8/8/PPPPPPPP/RNBQKBNQ w - - 0 1')).toEqual({ ok: false, problem: 'tooManyPieces' });
+    expect(checkStartPosition('4k3/8/8/8/8/8/1PPPPPP1/NNNNKNNN w - - 0 1')).toEqual({ ok: false, problem: 'tooManyPieces' });
+    // …and these are accepted.
+    expect(checkStartPosition('rqqqkqqr/pp4pp/8/8/8/8/PP4PP/RQQQKQQR w KQkq - 0 1')).toMatchObject({ ok: true });
+    expect(checkStartPosition('4k3/8/8/8/8/8/PPPPPPP1/RNBQKBNQ w - - 0 1')).toMatchObject({ ok: true });
+    expect(checkStartPosition('4k3/8/8/8/8/8/8/QQQQKQQQ w - - 0 1')).toMatchObject({ ok: true });
+  });
+
   it('rejects pawns on the first or last rank', () => {
     expect(checkStartPosition('4k2P/8/8/8/8/8/8/4K3 w - - 0 1')).toEqual({ ok: false, problem: 'pawnOnEdge' });
   });
@@ -124,7 +138,7 @@ describe('online game record', () => {
         start_fen: start,
         initial_sec: 300,
         increment_sec: 0,
-        moves: ['e2e4', 'e7e5', 'd1h5'],
+        moves: ['a2a3', 'h7h6', 'd1d5'],
         result: '0-1',
         updated_at: '2026-11-29T10:00:00.000Z',
       },
@@ -138,6 +152,6 @@ describe('online game record', () => {
     expect(record.opponentUsername).toBe('alice');
     const parsed = parsePgn(record.pgn);
     expect(parsed.initialFen).toBe(start);
-    expect(parsed.plies.map((p) => p.san)).toEqual(['e4', 'e5', 'Qh5']);
+    expect(parsed.plies.map((p) => p.san)).toEqual(['a3', 'h6', 'Qd5']);
   });
 });

@@ -104,7 +104,7 @@ function OnlineGame({ gameId }: { gameId: string }) {
   const [offset, setOffset] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const [flipped, setFlipped] = useState(false);
-  const [labels, setLabels] = useState<Record<number, Classification>>({});
+  const [labels, setLabels] = useState<Record<number, Classification | null>>({});
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirmResign, setConfirmResign] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(true);
@@ -136,6 +136,9 @@ function OnlineGame({ gameId }: { gameId: string }) {
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'games', filter: `id=eq.${gameId}` }, (p) =>
         applyRow(p.new as OnlineGameRow),
       )
+      .on('system', {}, (payload: { extension?: string; status?: string }) => {
+        if (payload.extension === 'postgres_changes' && payload.status === 'ok') void fetchGame();
+      })
       .subscribe((state) => {
         if (state === 'SUBSCRIBED') void fetchGame();
       });
@@ -189,6 +192,15 @@ function OnlineGame({ gameId }: { gameId: string }) {
   const active = game?.status === 'active';
   const timed = game?.white_ms !== null && game?.white_ms !== undefined;
 
+  // Safety net for a lost realtime event: re-read the game every few seconds while it runs.
+  useEffect(() => {
+    if (!active) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void fetchGame();
+    }, 8000);
+    return () => window.clearInterval(id);
+  }, [active, fetchGame]);
+
   // Clock ticker.
   useEffect(() => {
     if (!active || !timed) return;
@@ -225,7 +237,8 @@ function OnlineGame({ gameId }: { gameId: string }) {
     }
     return out;
   }, [confirmed, game]);
-  const labelOf = (ply: number): Classification | undefined => (bookPlies.has(ply) ? 'book' : labels[ply]);
+  const labelOf = (ply: number): Classification | undefined =>
+    bookPlies.has(ply) ? 'book' : (labels[ply] ?? undefined);
   useEffect(() => {
     if (!game?.live_labels || !confirmed || labelBusy.current) return;
     const ply = confirmed.moves.findIndex((_, i) => !bookPlies.has(i) && labels[i] === undefined);
@@ -244,7 +257,8 @@ function OnlineGame({ gameId }: { gameId: string }) {
     )
       .then(
         (fb) => fb.result.cls,
-        (): Classification => 'good',
+        // No label rather than a wrong one when the engine cannot evaluate the move.
+        (): null => null,
       )
       .then((cls) => {
         labelBusy.current = false;
