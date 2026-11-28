@@ -1533,15 +1533,15 @@
             "az": "Diqqətli olun! 5...Ngf6?? gedişi 6.Nd6#! Mate-inə yol açır! Boğma Mate təhdidini dərhal dayandırın."
           },
           "solution": [
-            "e7e6"
+            "d7f6"
           ],
           "success": {
-            "en": "5...e6! Covering d6 stops Nd6# completely and prepares ...Ngf6 safely.",
-            "az": "5...e6! d6-nı qoruyaraq Nd6# təhdidini tam dayandırır və ...Ngf6 üçün şərait yaradır."
+            "en": "5...Ndf6! The d7-knight leaves, so Nd6# no longer works (the king gets d7), and it hits the e4-knight with tempo. 5...e6 also stops the mate by opening the f8-bishop onto d6.",
+            "az": "5...Ndf6! d7-dəki at oradan çıxır, ona görə Nd6# artıq işləmir (şaha d7 açılır), həm də e4-dəki ata tempo ilə hücum edir. 5...e6 da f8-dəki fili d6-ya açaraq Mate-in qarşısını alır."
           },
           "hint": {
-            "en": "Open the f8-bishop and cover d6.",
-            "az": "f8 filini açın və d6-nı nəzarətə götürün."
+            "en": "Move the d7-knight with tempo.",
+            "az": "d7-dəki atı tempo ilə hərəkət etdir."
           }
         },
         {

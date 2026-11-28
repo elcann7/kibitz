@@ -119,9 +119,7 @@
             "az": "Ağların gedişidir. Filinizlə diaqonal Fork quraraq material udun!"
           },
           "solution": [
-            "e3d4",
-            "a7a6",
-            "d4f6"
+            "e3d4"
           ],
           "success": {
             "en": "Bxd4! The bishop captures a central pawn while attacking the a7-rook and the f6-knight simultaneously.",
@@ -815,27 +813,6 @@
           "hint": {
             "en": "Give Check with the bishop so the king must abandon e8.",
             "az": "Şahın e8-i tərk etməsi üçün fillə Check verin."
-          }
-        },
-        {
-          "id": "defl-2-rook-sac-backrank",
-          "fen": "4r1k1/pp3ppp/8/1q6/8/7P/PP1Q1PPK/4R3 w - - 0 1",
-          "prompt": {
-            "en": "White to move. Deflect the overloaded Black queen from guarding the back rank!",
-            "az": "Ağların gedişidir. Həddindən artıq yüklənmiş Qara vəziri son sıranı qorumaqdan uzaqlaşdırın!"
-          },
-          "solution": [
-            "d2d7",
-            "b5d7",
-            "e1e8"
-          ],
-          "success": {
-            "en": "Qd7! The b5-queen is overloaded guarding e8; capturing with ...Qxd7 walks into Rxe8#.",
-            "az": "Qd7! b5 vəziri e8-i qorumaqla yüklənib; ...Qxd7 ilə vurmaq Rxe8# Mate-inə gətirir."
-          },
-          "hint": {
-            "en": "Attack the b5-queen on d7—if Black captures your queen, Rxe8# is Checkmate.",
-            "az": "d7-dən b5 vəzirinə hücum edin — Qaralar vəzirinizi vurarsa, Rxe8# Mate olur."
           }
         },
         {

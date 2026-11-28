@@ -148,6 +148,22 @@ async function checkLesson(l, file) {
   }
 }
 
+
+/** Lone defending king against Q, R, two bishops or bishop + knight: a known forced mate. */
+function isBasicMate(c) {
+  const me = c.turn();
+  const mine = [];
+  let theirs = 0;
+  for (const row of c.board()) for (const p of row) {
+    if (!p || p.type === 'k') continue;
+    if (p.color === me) mine.push(p.type);
+    else theirs++;
+  }
+  if (theirs > 0) return false;
+  const s = mine.sort().join('');
+  return mine.includes('q') || mine.includes('r') || s === 'bb' || s === 'bn';
+}
+
 async function checkEndgame(e, file) {
   const w = `${file}/${e.id}`;
   uniq(w, e.id);
@@ -156,6 +172,7 @@ async function checkEndgame(e, file) {
   if (!c || NO_ENGINE) return;
   if (c.isGameOver()) return fail(w, 'position is already over');
   const { cp } = await evalFen(e.fen);
+  if (e.goal === 'mate' && isBasicMate(c)) return process.stdout.write('.');
   if (e.goal === 'draw' ? Math.abs(cp) > 100 : cp < 400) fail(w, `goal ${e.goal} but engine says ${cp}cp for the learner`);
   process.stdout.write('.');
 }
