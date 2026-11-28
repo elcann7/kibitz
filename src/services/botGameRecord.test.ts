@@ -5,19 +5,67 @@ import {
   isDrawOfferAccepted,
   type PlayedBotMove,
 } from './botGameRecord';
-import { BOT_PROFILES } from '../data/bots';
+import {
+  BOT_GROUPS,
+  BOT_PROFILES,
+  formatBotRating,
+  formatPlayerRating,
+  pickDefaultBotId,
+} from '../data/bots';
 import { BOT_LEVELS } from '../engine/bot';
-import { parsePgnGame } from './pgn';
+import { buildGameRecordFromPgn, parsePgnGame } from './pgn';
 
 describe('botGameRecord & bot profiles', () => {
-  it('provides a named AZ+EN persona for every BOT_LEVELS entry', () => {
+  it('provides the full original international roster for every BOT_LEVELS entry', () => {
     expect(BOT_PROFILES.length).toBe(BOT_LEVELS.length);
+    expect(BOT_PROFILES.map((b) => b.name)).toEqual([
+      'Pip',
+      'Mila',
+      'Toby',
+      'Nora',
+      'Leo',
+      'Ivy',
+      'Felix',
+      'Sasha',
+      'Viktor',
+      'Elena',
+      'Kai',
+      'Orion',
+      'Stockfish 19',
+    ]);
+
     for (const profile of BOT_PROFILES) {
       expect(profile.name.length).toBeGreaterThan(0);
       expect(profile.tagline.en.length).toBeGreaterThan(0);
       expect(profile.tagline.az.length).toBeGreaterThan(0);
       expect(profile.level.rating).toBeGreaterThan(0);
     }
+  });
+
+  it('groups bots into Beginner, Intermediate, Advanced, and Master', () => {
+    expect(BOT_GROUPS.map((g) => g.group)).toEqual([
+      'beginner',
+      'intermediate',
+      'advanced',
+      'master',
+    ]);
+    const totalGrouped = BOT_GROUPS.reduce((sum, g) => sum + g.bots.length, 0);
+    expect(totalGrouped).toBe(BOT_LEVELS.length);
+  });
+
+  it('formats Max rating for isMax levels and never picks isMax as default', () => {
+    const maxBot = BOT_PROFILES.find((b) => b.level.isMax);
+    expect(maxBot).toBeDefined();
+    expect(maxBot?.name).toBe('Stockfish 19');
+    expect(formatBotRating(maxBot!.level)).toBe('Max');
+    expect(formatBotRating(BOT_PROFILES[0]!.level)).toBe('250');
+
+    expect(formatPlayerRating(0, 'Max')).toBe('Max');
+    expect(formatPlayerRating(3500, 'Max')).toBe('Max');
+    expect(formatPlayerRating(1200)).toBe('1200');
+    expect(formatPlayerRating(0)).toBeNull();
+
+    expect(pickDefaultBotId(4000)).toBe('r2500');
   });
 
   it('accepts draw offers only when eval is within ±0.30 pawns or terminal draw', () => {
@@ -96,7 +144,7 @@ describe('botGameRecord & bot profiles', () => {
       userName: 'Elcan',
       userRating: 1150,
       userColor: 'white',
-      botName: 'Orxan',
+      botName: 'Leo',
       botRating: 1000,
       result: 'win',
       termination: 'Checkmate',
@@ -106,8 +154,9 @@ describe('botGameRecord & bot profiles', () => {
     });
 
     expect(record.source).toBe('pgn');
-    expect(record.opponentUsername).toBe('Orxan');
+    expect(record.opponentUsername).toBe('Leo');
     expect(record.opponentRating).toBe(1000);
+    expect(record.opponentRatingLabel).toBeUndefined();
     expect(record.playerColor).toBe('white');
     expect(record.result).toBe('win');
     expect(record.status).toBe('queued');
@@ -117,5 +166,50 @@ describe('botGameRecord & bot profiles', () => {
     const parsed = parsePgnGame(record.pgn);
     expect(parsed.plies).toHaveLength(2);
     expect(parsed.plies[0]?.clockSeconds).toBe(598);
+  });
+
+  it('stores "Max" opponent rating label (not a number) for isMax bot games and preserves it on PGN import', () => {
+    const moves: PlayedBotMove[] = [
+      {
+        san: 'e4',
+        uci: 'e2e4',
+        from: 'e2',
+        to: 'e4',
+        color: 'w',
+        moveNumber: 1,
+        fenBefore: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+        fenAfter: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
+      },
+    ];
+
+    const record = buildBotGameRecord({
+      userName: 'Elcan',
+      userRating: 1200,
+      userColor: 'white',
+      botName: 'Stockfish 19',
+      botRating: 3500,
+      botIsMax: true,
+      result: 'loss',
+      termination: 'Resignation',
+      clockPreset: 'untimed',
+      moves,
+      endTimeMs: 1_732_200_000_000,
+    });
+
+    expect(record.opponentUsername).toBe('Stockfish 19');
+    expect(record.opponentRating).toBe(0);
+    expect(record.opponentRatingLabel).toBe('Max');
+    expect(record.blackRating).toBe(0);
+    expect(record.blackRatingLabel).toBe('Max');
+    expect(record.pgn).toContain('[BlackElo "Max"]');
+    expect(record.pgn).not.toContain('3500');
+
+    const reimported = buildGameRecordFromPgn({
+      pgn: record.pgn,
+      username: 'Elcan',
+      autoAnalyse: false,
+    });
+    expect(reimported.opponentRatingLabel).toBe('Max');
+    expect(reimported.blackRatingLabel).toBe('Max');
   });
 });

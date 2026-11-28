@@ -1,180 +1,222 @@
 import { BOT_LEVELS, type BotLevel } from '../engine/bot';
+import { az } from '../i18n/az';
+import { en, type TranslationKey } from '../i18n/en';
 import type { Language } from '../types/models';
 
-export type BotTier = 'beginner' | 'casual' | 'club' | 'master' | 'engine';
+export type BotStrengthGroup = 'beginner' | 'intermediate' | 'advanced' | 'master';
+
+export type BotStyleTag =
+  | 'beginner'
+  | 'attacker'
+  | 'gambiteer'
+  | 'solid'
+  | 'positional'
+  | 'endgameGrinder'
+  | 'tactician'
+  | 'grandmaster'
+  | 'engine';
 
 export interface BotProfile {
   id: string;
   name: string;
-  monogram: string;
-  tier: BotTier;
-  accentVar: string;
+  group: BotStrengthGroup;
+  groupKey: TranslationKey;
+  style: BotStyleTag;
+  styleKey: TranslationKey;
+  taglineKey: TranslationKey;
   tagline: Record<Language, string>;
   level: BotLevel;
 }
 
+export interface BotGroupSection {
+  group: BotStrengthGroup;
+  labelKey: TranslationKey;
+  rangeLabel: string;
+  bots: readonly BotProfile[];
+}
+
 interface BotMeta {
   name: string;
-  monogram: string;
-  tier: BotTier;
-  accentVar: string;
-  tagline: Record<Language, string>;
+  group: BotStrengthGroup;
+  style: BotStyleTag;
+  taglineKey: TranslationKey;
 }
+
+const GROUP_LABEL_KEY: Record<BotStrengthGroup, TranslationKey> = {
+  beginner: 'play.group.beginner',
+  intermediate: 'play.group.intermediate',
+  advanced: 'play.group.advanced',
+  master: 'play.group.master',
+};
+
+const STYLE_LABEL_KEY: Record<BotStyleTag, TranslationKey> = {
+  beginner: 'play.style.beginner',
+  attacker: 'play.style.attacker',
+  gambiteer: 'play.style.gambiteer',
+  solid: 'play.style.solid',
+  positional: 'play.style.positional',
+  endgameGrinder: 'play.style.endgameGrinder',
+  tactician: 'play.style.tactician',
+  grandmaster: 'play.style.grandmaster',
+  engine: 'play.style.engine',
+};
 
 const BOT_META_BY_ID: Record<string, BotMeta> = {
   r250: {
-    name: 'Tural',
-    monogram: 'TU',
-    tier: 'beginner',
-    accentVar: 'var(--nav-openings)',
-    tagline: {
-      en: 'Just learned the rules; loves pushing pawns and trading fast.',
-      az: 'Qaydaları yenicə öyrənib; piyada sürməyi və tez dəyişməyi sevir.',
-    },
+    name: 'Pip',
+    group: 'beginner',
+    style: 'beginner',
+    taglineKey: 'play.bot.r250.line',
   },
   r400: {
-    name: 'Nigar',
-    monogram: 'NI',
-    tier: 'beginner',
-    accentVar: 'var(--nav-openings)',
-    tagline: {
-      en: 'Curious and bold, often leaves a piece undefended.',
-      az: 'Maraqlı və cəsarətli oynayır, tez-tez fiqurları müdafiəsiz qoyur.',
-    },
+    name: 'Mila',
+    group: 'beginner',
+    style: 'attacker',
+    taglineKey: 'play.bot.r400.line',
   },
   r600: {
-    name: 'Kamran',
-    monogram: 'KA',
-    tier: 'beginner',
-    accentVar: 'var(--nav-today)',
-    tagline: {
-      en: 'Brings the queen out early looking for quick Check threats.',
-      az: 'Sürətli Check təhdidləri üçün vəziri erkən oyuna çıxarır.',
-    },
+    name: 'Toby',
+    group: 'beginner',
+    style: 'beginner',
+    taglineKey: 'play.bot.r600.line',
   },
   r800: {
-    name: 'Aysel',
-    monogram: 'AY',
-    tier: 'casual',
-    accentVar: 'var(--nav-today)',
-    tagline: {
-      en: 'Develops sensibly, though two-move tactics still slip past.',
-      az: 'Fiqurları səliqəli inkişaf etdirir, amma iki gedişlik taktikaları qaçırır.',
-    },
+    name: 'Nora',
+    group: 'beginner',
+    style: 'attacker',
+    taglineKey: 'play.bot.r800.line',
   },
   r1000: {
-    name: 'Orxan',
-    monogram: 'OR',
-    tier: 'casual',
-    accentVar: 'var(--nav-puzzles)',
-    tagline: {
-      en: 'Castles early, guards the centre, and plays steady chess.',
-      az: 'Erkən Castling edir, mərkəzi qoruyur və sakit oyun qurur.',
-    },
+    name: 'Leo',
+    group: 'intermediate',
+    style: 'solid',
+    taglineKey: 'play.bot.r1000.line',
   },
   r1200: {
-    name: 'Leyla',
-    monogram: 'LE',
-    tier: 'casual',
-    accentVar: 'var(--nav-puzzles)',
-    tagline: {
-      en: 'Spots Forks and Pins quickly and punishes hanging pieces.',
-      az: 'Fork və Pin-ləri tez görür, müdafiəsiz fiqurları cəzalandırır.',
-    },
+    name: 'Ivy',
+    group: 'intermediate',
+    style: 'solid',
+    taglineKey: 'play.bot.r1200.line',
   },
   r1400: {
-    name: 'Rəşad',
-    monogram: 'RƏ',
-    tier: 'club',
-    accentVar: 'var(--nav-games)',
-    tagline: {
-      en: 'Patient positional thinker who improves pieces step by step.',
-      az: 'Fiqurlarını addım-addım gücləndirən səbirli mövqe oyunçusu.',
-    },
+    name: 'Felix',
+    group: 'intermediate',
+    style: 'gambiteer',
+    taglineKey: 'play.bot.r1400.line',
   },
   r1600: {
-    name: 'Səbinə',
-    monogram: 'SƏ',
-    tier: 'club',
-    accentVar: 'var(--nav-games)',
-    tagline: {
-      en: 'Sharp tactician who thrives in open middlegame battles.',
-      az: 'Açıq orta oyun mübarizələrində güclü olan kəskin taktika ustası.',
-    },
+    name: 'Sasha',
+    group: 'advanced',
+    style: 'tactician',
+    taglineKey: 'play.bot.r1600.line',
   },
   r1800: {
-    name: 'Elvin',
-    monogram: 'EL',
-    tier: 'club',
-    accentVar: 'var(--nav-analysis)',
-    tagline: {
-      en: 'Disciplined club player with sturdy endgame conversion.',
-      az: 'Möhkəm sonluq texnikasına malik intizamlı klub oyunçusu.',
-    },
+    name: 'Viktor',
+    group: 'advanced',
+    style: 'positional',
+    taglineKey: 'play.bot.r1800.line',
   },
   r2000: {
-    name: 'Fərid',
-    monogram: 'FƏ',
-    tier: 'master',
-    accentVar: 'var(--nav-analysis)',
-    tagline: {
-      en: 'Calculates deeply and defends tough positions stubbornly.',
-      az: 'Dərin hesablayır və çətin mövqeləri inadla müdafiə edir.',
-    },
+    name: 'Elena',
+    group: 'advanced',
+    style: 'endgameGrinder',
+    taglineKey: 'play.bot.r2000.line',
   },
   r2200: {
-    name: 'Günel',
-    monogram: 'GÜ',
-    tier: 'master',
-    accentVar: 'var(--nav-progress)',
-    tagline: {
-      en: 'Master precision in pawn structures and tactical refutations.',
-      az: 'Piyada strukturlarında və taktiki təkziblərdə usta dəqiqliyi.',
-    },
+    name: 'Kai',
+    group: 'master',
+    style: 'attacker',
+    taglineKey: 'play.bot.r2200.line',
   },
   r2500: {
-    name: 'Teymur',
-    monogram: 'TE',
-    tier: 'master',
-    accentVar: 'var(--nav-progress)',
-    tagline: {
-      en: 'Relentless grandmaster pressure on every square.',
-      az: 'Hər xanada qrossmeyster təzyiqi; nadir hallarda şans verir.',
-    },
+    name: 'Orion',
+    group: 'master',
+    style: 'grandmaster',
+    taglineKey: 'play.bot.r2500.line',
   },
   max: {
-    name: 'Stockfish Max',
-    monogram: 'SF',
-    tier: 'engine',
-    accentVar: 'var(--nav-play)',
-    tagline: {
-      en: 'Full-strength Stockfish 19 search with zero concessions.',
-      az: 'Tam güclü Stockfish 19 axtarışı, heç bir güzəşt yoxdur.',
-    },
+    name: 'Stockfish 19',
+    group: 'master',
+    style: 'engine',
+    taglineKey: 'play.bot.max.line',
   },
 };
 
+export const BOT_GROUP_ORDER: readonly BotStrengthGroup[] = [
+  'beginner',
+  'intermediate',
+  'advanced',
+  'master',
+];
+
+/** Returns 'Max' for full-strength engine levels, or the numeric rating string otherwise. */
+export function formatBotRating(level: Pick<BotLevel, 'rating' | 'isMax'>): string {
+  return level.isMax ? 'Max' : String(level.rating);
+}
+
+/**
+ * Formats a stored game player's rating for display.
+ * Uses an explicit rating label (such as 'Max') when present, otherwise a positive rating.
+ */
+export function formatPlayerRating(rating: number, ratingLabel?: string): string | null {
+  if (ratingLabel && ratingLabel.trim().length > 0) {
+    return ratingLabel.trim();
+  }
+  return rating > 0 ? String(rating) : null;
+}
+
 export const BOT_PROFILES: readonly BotProfile[] = BOT_LEVELS.map((level) => {
-  const meta = BOT_META_BY_ID[level.id] ?? {
-    name: `Bot ${level.rating}`,
-    monogram: 'BT',
-    tier: 'club' as const,
-    accentVar: 'var(--nav-play)',
-    tagline: {
-      en: `Plays around ${level.rating} strength.`,
-      az: `Təxminən ${level.rating} gücündə oynayır.`,
-    },
-  };
+  const meta: BotMeta =
+    BOT_META_BY_ID[level.id] ??
+    (level.isMax
+      ? BOT_META_BY_ID.max!
+      : {
+          name: `Bot ${level.rating}`,
+          group:
+            level.rating <= 800
+              ? 'beginner'
+              : level.rating <= 1400
+                ? 'intermediate'
+                : level.rating <= 2000
+                  ? 'advanced'
+                  : 'master',
+          style: 'solid',
+          taglineKey: 'play.bot.r1000.line',
+        });
+
   return {
     id: level.id,
-    name: meta.name,
-    monogram: meta.monogram,
-    tier: meta.tier,
-    accentVar: meta.accentVar,
-    tagline: meta.tagline,
+    name: level.isMax ? 'Stockfish 19' : meta.name,
+    group: meta.group,
+    groupKey: GROUP_LABEL_KEY[meta.group],
+    style: meta.style,
+    styleKey: STYLE_LABEL_KEY[meta.style],
+    taglineKey: meta.taglineKey,
+    tagline: {
+      en: en[meta.taglineKey],
+      az: az[meta.taglineKey],
+    },
     level,
   };
 });
+
+export const BOT_GROUPS: readonly BotGroupSection[] = BOT_GROUP_ORDER.map((group) => {
+  const bots = BOT_PROFILES.filter((b) => b.group === group);
+  const first = bots[0];
+  const last = bots[bots.length - 1];
+  const rangeLabel =
+    first && last
+      ? first === last
+        ? formatBotRating(first.level)
+        : `${formatBotRating(first.level)}–${formatBotRating(last.level)}`
+      : '';
+  return {
+    group,
+    labelKey: GROUP_LABEL_KEY[group],
+    rangeLabel,
+    bots,
+  };
+}).filter((section) => section.bots.length > 0);
 
 export function getBotById(id: string): BotProfile {
   return BOT_PROFILES.find((b) => b.id === id) ?? BOT_PROFILES[4] ?? BOT_PROFILES[0]!;
@@ -184,9 +226,12 @@ export function pickDefaultBotId(userRating?: number): string {
   if (!userRating || !Number.isFinite(userRating) || userRating <= 0) {
     return 'r1000';
   }
-  let best = BOT_PROFILES[0]!;
+  const ratedBots = BOT_PROFILES.filter((b) => !b.level.isMax);
+  if (ratedBots.length === 0) return BOT_PROFILES[0]!.id;
+
+  let best = ratedBots[0]!;
   let bestDiff = Math.abs(best.level.rating - userRating);
-  for (const bot of BOT_PROFILES) {
+  for (const bot of ratedBots) {
     const diff = Math.abs(bot.level.rating - userRating);
     if (diff < bestDiff) {
       best = bot;

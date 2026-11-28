@@ -9,6 +9,7 @@ import {
   refreshChessComStatsIfStale,
 } from '../services/chesscom';
 import { filterGamesForAccount } from '../services/accountGames';
+import { formatPlayerRating } from '../data/bots';
 import { formatTimeControl } from '../services/pgn';
 import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
@@ -347,11 +348,17 @@ export function TodayPage() {
                       </span>
                       <span className="today-game-row__opponent">
                         {game.opponentUsername}
-                        {game.opponentRating > 0 && (
-                          <span className="today-game-row__rating font-mono">
-                            ({game.opponentRating})
-                          </span>
-                        )}
+                        {(() => {
+                          const oppRating = formatPlayerRating(
+                            game.opponentRating,
+                            game.opponentRatingLabel,
+                          );
+                          return oppRating ? (
+                            <span className="today-game-row__rating font-mono">
+                              ({oppRating})
+                            </span>
+                          ) : null;
+                        })()}
                       </span>
                       <span className="today-game-row__tc font-mono">
                         {formatTimeControl(game.timeControl)}

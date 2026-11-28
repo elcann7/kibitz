@@ -17,7 +17,13 @@ import { db } from '../db';
 import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
 import { playSound } from '../audio/sounds';
-import { BOT_PROFILES, getBotById, pickDefaultBotId, type BotProfile } from '../data/bots';
+import {
+  BOT_GROUPS,
+  formatBotRating,
+  getBotById,
+  pickDefaultBotId,
+  type BotProfile,
+} from '../data/bots';
 import { botThinkMs, chooseBotMove, type BotEvaluate } from '../engine/bot';
 import { explainWrongMove } from '../coach/wrongMove';
 import { analysisQueue } from '../engine/analysisQueue';
@@ -45,6 +51,7 @@ import {
   type PromotionPiece,
   type Square,
 } from '../components/Board';
+import { BotAvatar } from '../components/Bots/BotAvatar';
 import { CoachBubble, type CoachBubbleTone } from '../components/CoachBubble';
 import { FigurineSan } from '../components/FigurineSan';
 import type { GameResult, PlayerColor } from '../types/models';
@@ -648,6 +655,7 @@ export function PlayPage() {
         userColor,
         botName: activeBot.name,
         botRating: activeBot.level.rating,
+        botIsMax: Boolean(activeBot.level.isMax),
         result: outcome.result,
         termination: t(`play.term.${outcome.termination}`),
         clockPreset,
@@ -661,6 +669,7 @@ export function PlayPage() {
       setSavingReview(false);
     }
   }, [
+    activeBot.level.isMax,
     activeBot.level.rating,
     activeBot.name,
     clockPreset,
@@ -765,6 +774,7 @@ export function PlayPage() {
   // --- SETUP SCREEN ---
   if (phase === 'setup') {
     const previewBot = getBotById(selectedBotId);
+    const previewRating = formatBotRating(previewBot.level);
 
     return (
       <div className="play-page">
@@ -774,66 +784,80 @@ export function PlayPage() {
         </header>
 
         <div className="play-setup-layout">
-          {/* Left: Bot roster list */}
+          {/* Left: Strength-grouped bot roster list */}
           <section className="play-bot-list-wrap" aria-label={t('play.chooseBot')}>
-            <ul className="play-bot-list" role="radiogroup" aria-label={t('play.chooseBot')}>
-              {BOT_PROFILES.map((bot) => {
-                const selected = bot.id === selectedBotId;
-                return (
-                  <li key={bot.id} className="play-bot-item">
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      className={
-                        selected
-                          ? 'play-bot-row play-bot-row--selected'
-                          : 'play-bot-row'
-                      }
-                      onClick={() => setSelectedBotId(bot.id)}
-                    >
-                      <span
-                        className="play-bot-avatar font-mono"
-                        style={{ borderColor: bot.accentVar, color: bot.accentVar }}
-                        aria-hidden="true"
-                      >
-                        {bot.monogram}
-                      </span>
-                      <div className="play-bot-row__info">
-                        <div className="play-bot-row__top">
-                          <span className="play-bot-row__name">{bot.name}</span>
-                          <span className="play-bot-row__rating font-mono">
-                            {bot.level.rating}
-                          </span>
-                        </div>
-                        <p className="play-bot-row__tagline">{bot.tagline[lang]}</p>
-                      </div>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="play-bot-list" role="radiogroup" aria-label={t('play.chooseBot')}>
+              {BOT_GROUPS.map((section) => (
+                <div key={section.group} className="play-bot-group">
+                  <div className="play-bot-group__head">
+                    <span className="play-bot-group__title">{t(section.labelKey)}</span>
+                    <span className="play-bot-group__range font-mono">
+                      {section.rangeLabel}
+                    </span>
+                  </div>
+                  <ul className="play-bot-group__items">
+                    {section.bots.map((bot) => {
+                      const selected = bot.id === selectedBotId;
+                      return (
+                        <li key={bot.id} className="play-bot-item">
+                          <button
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            className={
+                              selected
+                                ? 'play-bot-row play-bot-row--selected'
+                                : 'play-bot-row'
+                            }
+                            onClick={() => setSelectedBotId(bot.id)}
+                          >
+                            <BotAvatar botId={bot.id} size={44} />
+                            <div className="play-bot-row__info">
+                              <div className="play-bot-row__top">
+                                <div className="play-bot-row__title-group">
+                                  <span className="play-bot-row__name">{bot.name}</span>
+                                  <span className="play-bot-style-tag">
+                                    {t(bot.styleKey)}
+                                  </span>
+                                </div>
+                                <span className="play-bot-row__rating font-mono">
+                                  {formatBotRating(bot.level)}
+                                </span>
+                              </div>
+                              <p className="play-bot-row__tagline">{t(bot.taglineKey)}</p>
+                            </div>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
           </section>
 
-          {/* Right: Game options & Start CTA */}
+          {/* Right: Selected bot preview with speech bubble, options & Start CTA */}
           <aside className="play-setup-panel">
             <div className="play-setup-card">
               <div className="play-selected-bot">
-                <span
-                  className="play-bot-avatar play-bot-avatar--lg font-mono"
-                  style={{ borderColor: previewBot.accentVar, color: previewBot.accentVar }}
-                  aria-hidden="true"
-                >
-                  {previewBot.monogram}
-                </span>
-                <div className="play-selected-bot__text">
+                <BotAvatar
+                  botId={previewBot.id}
+                  size={148}
+                  className="play-selected-bot__avatar"
+                  label={previewBot.name}
+                />
+                <div className="play-selected-bot__identity">
                   <div className="play-selected-bot__head">
                     <h2 className="play-selected-bot__name">{previewBot.name}</h2>
-                    <span className="play-bot-row__rating font-mono">
-                      {previewBot.level.rating}
-                    </span>
+                    <span className="play-bot-row__rating font-mono">{previewRating}</span>
                   </div>
-                  <p className="play-selected-bot__tagline">{previewBot.tagline[lang]}</p>
+                  <span className="play-bot-style-tag play-bot-style-tag--preview">
+                    {t(previewBot.styleKey)}
+                  </span>
+                </div>
+                <div className="play-bot-bubble">
+                  <span className="play-bot-bubble__tail" aria-hidden="true" />
+                  <p className="play-bot-bubble__text">{t(previewBot.taglineKey)}</p>
                 </div>
               </div>
 
@@ -952,6 +976,7 @@ export function PlayPage() {
 
   // --- ACTIVE GAME SCREEN ---
   const userNameDisplay = settings.username.trim() || t('play.you');
+  const activeBotRatingText = formatBotRating(activeBot.level);
   const topIsBot = orientation === userColor;
   const topColor: PlayerColor = orientation === 'white' ? 'black' : 'white';
   const bottomColor: PlayerColor = orientation;
@@ -969,13 +994,7 @@ export function PlayPage() {
       <div className="play-player-bar">
         <div className="play-player-bar__who">
           {isBotSide ? (
-            <span
-              className="play-bot-avatar play-bot-avatar--xs font-mono"
-              style={{ borderColor: activeBot.accentVar, color: activeBot.accentVar }}
-              aria-hidden="true"
-            >
-              {activeBot.monogram}
-            </span>
+            <BotAvatar botId={activeBot.id} size={32} />
           ) : (
             <span
               className={
@@ -991,7 +1010,7 @@ export function PlayPage() {
           </span>
           {isBotSide && (
             <span className="play-player-bar__rating font-mono">
-              ({activeBot.level.rating})
+              ({activeBotRatingText})
             </span>
           )}
           {isBotSide && botThinking && (
@@ -1040,7 +1059,7 @@ export function PlayPage() {
       <div className="play-topbar">
         <div className="play-topbar__left">
           <h1 className="play-topbar__title">
-            {t('play.vsTitle', { bot: activeBot.name, rating: activeBot.level.rating })}
+            {t('play.vsTitle', { bot: activeBot.name, rating: activeBotRatingText })}
           </h1>
         </div>
         <div className="play-topbar__actions">
@@ -1295,16 +1314,10 @@ export function PlayPage() {
               </div>
               <span className="play-dialog__vs font-mono">vs</span>
               <div className="play-dialog__side">
-                <span
-                  className={
-                    userColor === 'white'
-                      ? 'side-swatch side-swatch--black'
-                      : 'side-swatch side-swatch--white'
-                  }
-                />
+                <BotAvatar botId={activeBot.id} size={36} />
                 <span className="play-dialog__name">{activeBot.name}</span>
                 <span className="play-dialog__rating font-mono">
-                  ({activeBot.level.rating})
+                  ({activeBotRatingText})
                 </span>
               </div>
             </div>

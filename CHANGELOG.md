@@ -1,5 +1,22 @@
 # Changelog
 
+## Bot Roster Rework, Chibi Avatars & Max Rating Display (2026-11-28)
+
+### Built
+- **International Bot Roster & Personalities (`src/data/bots.ts`, `src/i18n/en.ts`, `src/i18n/az.ts`):**
+  - Replaced all 13 `BOT_LEVELS` entries with original fictional international characters (`Pip`, `Mila`, `Toby`, `Nora`, `Leo`, `Ivy`, `Felix`, `Sasha`, `Viktor`, `Elena`, `Kai`, `Orion`, and `Stockfish 19` for `isMax`), each with AZ+EN one-line playing personalities and localized style tags (`Beginner`, `Attacker`, `Gambiteer`, `Solid`, `Positional`, `Endgame grinder`, `Tactician`, `Grandmaster`, `Engine`).
+- **Original Chibi SVG Avatars (`src/components/Bots/BotAvatar.tsx`, `src/components/Bots/BotAvatar.css`):**
+  - Built 13 flat-vector chibi SVG avatars (big round head, small body, expressive eyes, unique hair, palette, and one chess accessory each — pawn badge, queen coronet, knit knight hat, scholar glasses, striped scarf, headphones, beret, checkered headband, monocle, rook hairpin, attack cape with bishop clasp, king crown, and Stockfish 19 as a friendly fish-shaped robot), crisp at 32–44px and 148–160px across dark and light themes with zero neon/glow.
+- **Grouped Bot Roster & Speech-Bubble Preview (`src/pages/PlayPage.tsx`, `src/pages/PlayPage.css`):**
+  - Grouped the Play bot list into `Beginner`, `Intermediate`, `Advanced`, and `Master` sections with avatar, name, style tag, rating, and personality line per row.
+  - Upgraded the selected-bot preview to a large centered chibi avatar (`148px` desktop, `116px` mobile) with its personality line inside a paper speech bubble, and wired `BotAvatar` into the opponent player bar and result dialog.
+- **Consistent `'Max'` Rating Display (`src/data/bots.ts`, `src/types/models.ts`, `src/services/botGameRecord.ts`, `src/services/pgn.ts`, `src/services/accountGames.ts`, `src/pages/PlayPage.tsx`, `src/pages/GamesPage.tsx`, `src/pages/TodayPage.tsx`, `src/pages/ReviewPage.tsx`, `src/components/Review/ReviewSummary.tsx`):**
+  - Displayed `'Max'` (never a numeric rating) for `isMax` bots everywhere: bot list, preview, game title, opponent bar, result dialog, PGN headers, and stored games across Games, Today, Review, and Review Summary.
+- **Tests (`src/services/botGameRecord.test.ts`):** Added coverage for the 13-bot roster, 4 strength groups, `'Max'` rating formatting, and `isMax` stored game record / PGN round-trip.
+
+### Known Missing
+- None for this batch.
+
 ## Visual Polish, Account Switching Fix & Play vs Bots + Play Coach (2026-11-28)
 
 ### Built

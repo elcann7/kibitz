@@ -73,6 +73,8 @@ export interface BuildBotGameParams {
   userColor: PlayerColor;
   botName: string;
   botRating: number;
+  /** True for full-strength engine levels so stored rating displays as 'Max' instead of a number. */
+  botIsMax?: boolean;
   result: GameResult;
   termination: string;
   clockPreset: PlayClockPreset;
@@ -90,10 +92,15 @@ export function buildBotGameRecord(params: BuildBotGameParams): GameRecord {
   const pgnDate = `${dateObj.getUTCFullYear()}.${String(dateObj.getUTCMonth() + 1).padStart(2, '0')}.${String(dateObj.getUTCDate()).padStart(2, '0')}`;
 
   const cleanUser = params.userName.trim() || 'You';
+  const botNumericRating = params.botIsMax ? 0 : params.botRating;
+  const botRatingLabel = params.botIsMax ? 'Max' : undefined;
+
   const whiteUsername = params.userColor === 'white' ? cleanUser : params.botName;
   const blackUsername = params.userColor === 'black' ? cleanUser : params.botName;
-  const whiteRating = params.userColor === 'white' ? params.userRating : params.botRating;
-  const blackRating = params.userColor === 'black' ? params.userRating : params.botRating;
+  const whiteRating = params.userColor === 'white' ? params.userRating : botNumericRating;
+  const blackRating = params.userColor === 'black' ? params.userRating : botNumericRating;
+  const whiteRatingLabel = params.userColor === 'black' ? botRatingLabel : undefined;
+  const blackRatingLabel = params.userColor === 'white' ? botRatingLabel : undefined;
 
   const pgnResult =
     params.result === 'draw'
@@ -119,6 +126,17 @@ export function buildBotGameRecord(params: BuildBotGameParams): GameRecord {
   }
   tokens.push(pgnResult);
 
+  const whiteEloHeader = whiteRatingLabel
+    ? `[WhiteElo "${whiteRatingLabel}"]`
+    : whiteRating > 0
+      ? `[WhiteElo "${Math.round(whiteRating)}"]`
+      : null;
+  const blackEloHeader = blackRatingLabel
+    ? `[BlackElo "${blackRatingLabel}"]`
+    : blackRating > 0
+      ? `[BlackElo "${Math.round(blackRating)}"]`
+      : null;
+
   const headers = [
     `[Event "Kibitz vs ${params.botName}"]`,
     `[Site "Kibitz"]`,
@@ -126,8 +144,8 @@ export function buildBotGameRecord(params: BuildBotGameParams): GameRecord {
     `[White "${whiteUsername}"]`,
     `[Black "${blackUsername}"]`,
     `[Result "${pgnResult}"]`,
-    ...(whiteRating > 0 ? [`[WhiteElo "${Math.round(whiteRating)}"]`] : []),
-    ...(blackRating > 0 ? [`[BlackElo "${Math.round(blackRating)}"]`] : []),
+    ...(whiteEloHeader ? [whiteEloHeader] : []),
+    ...(blackEloHeader ? [blackEloHeader] : []),
     `[TimeControl "${timeControl}"]`,
     `[Termination "${params.termination}"]`,
   ];
@@ -146,10 +164,13 @@ export function buildBotGameRecord(params: BuildBotGameParams): GameRecord {
     playerColor: params.userColor,
     whiteUsername,
     whiteRating,
+    ...(whiteRatingLabel ? { whiteRatingLabel } : {}),
     blackUsername,
     blackRating,
+    ...(blackRatingLabel ? { blackRatingLabel } : {}),
     opponentUsername: params.botName,
-    opponentRating: params.botRating,
+    opponentRating: botNumericRating,
+    ...(botRatingLabel ? { opponentRatingLabel: botRatingLabel } : {}),
     result: params.result,
     termination: params.termination,
     openingEco: opening?.eco,

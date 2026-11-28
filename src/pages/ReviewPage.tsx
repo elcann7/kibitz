@@ -24,6 +24,7 @@ import { db } from '../db';
 import { filterGamesForAccount, projectGameForAccount } from '../services/accountGames';
 import { recordGameReviewed } from '../training/activity';
 import { explain } from '../coach/explain';
+import { formatPlayerRating } from '../data/bots';
 import { lookupOpeningByFen } from '../data/openings';
 import { analysisQueue, type QueueSnapshot } from '../engine/analysisQueue';
 import { classifyPly } from '../engine/classify';
@@ -1380,13 +1381,13 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
     orientation === 'white'
       ? {
           name: game.blackUsername,
-          rating: game.blackRating,
+          ratingText: formatPlayerRating(game.blackRating, game.blackRatingLabel),
           acc: analysis.blackAccuracy,
           color: 'black' as const,
         }
       : {
           name: game.whiteUsername,
-          rating: game.whiteRating,
+          ratingText: formatPlayerRating(game.whiteRating, game.whiteRatingLabel),
           acc: analysis.whiteAccuracy,
           color: 'white' as const,
         };
@@ -1394,13 +1395,13 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
     orientation === 'white'
       ? {
           name: game.whiteUsername,
-          rating: game.whiteRating,
+          ratingText: formatPlayerRating(game.whiteRating, game.whiteRatingLabel),
           acc: analysis.whiteAccuracy,
           color: 'white' as const,
         }
       : {
           name: game.blackUsername,
-          rating: game.blackRating,
+          ratingText: formatPlayerRating(game.blackRating, game.blackRatingLabel),
           acc: analysis.blackAccuracy,
           color: 'black' as const,
         };
@@ -1479,9 +1480,9 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
                   aria-hidden="true"
                 />
                 <span className="review-player-bar__name">{topPlayer.name}</span>
-                {topPlayer.rating > 0 && (
+                {topPlayer.ratingText && (
                   <span className="review-player-bar__rating font-mono">
-                    ({topPlayer.rating})
+                    ({topPlayer.ratingText})
                   </span>
                 )}
               </div>
@@ -1519,9 +1520,9 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
                   aria-hidden="true"
                 />
                 <span className="review-player-bar__name">{bottomPlayer.name}</span>
-                {bottomPlayer.rating > 0 && (
+                {bottomPlayer.ratingText && (
                   <span className="review-player-bar__rating font-mono">
-                    ({bottomPlayer.rating})
+                    ({bottomPlayer.ratingText})
                   </span>
                 )}
               </div>

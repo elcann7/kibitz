@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, RotateCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CLASS_LABEL } from '../../coach/explain';
+import { formatPlayerRating } from '../../data/bots';
 import { ClassBadge } from '../ClassBadge';
 import { useI18n } from '../../i18n/useI18n';
 import type { Classification } from '../../engine/types';
@@ -39,6 +40,8 @@ export function ReviewSummary({
   onReanalyse,
 }: ReviewSummaryProps) {
   const { t } = useI18n();
+  const whiteRatingText = formatPlayerRating(game.whiteRating, game.whiteRatingLabel);
+  const blackRatingText = formatPlayerRating(game.blackRating, game.blackRatingLabel);
 
   return (
     <div className="review-summary">
@@ -76,9 +79,9 @@ export function ReviewSummary({
           <div className="review-summary__player-row">
             <span className="side-swatch side-swatch--white" aria-hidden="true" />
             <span className="review-summary__player-name">{game.whiteUsername}</span>
-            {game.whiteRating > 0 && (
+            {whiteRatingText && (
               <span className="review-summary__player-rating font-mono">
-                {game.whiteRating}
+                {whiteRatingText}
               </span>
             )}
           </div>
@@ -98,9 +101,9 @@ export function ReviewSummary({
           <div className="review-summary__player-row">
             <span className="side-swatch side-swatch--black" aria-hidden="true" />
             <span className="review-summary__player-name">{game.blackUsername}</span>
-            {game.blackRating > 0 && (
+            {blackRatingText && (
               <span className="review-summary__player-rating font-mono">
-                {game.blackRating}
+                {blackRatingText}
               </span>
             )}
           </div>

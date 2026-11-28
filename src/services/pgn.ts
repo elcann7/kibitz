@@ -282,6 +282,8 @@ export function buildGameRecordFromPgn(options: CreatePgnGameOptions): GameRecor
   const blackUsername = h.Black && h.Black !== '?' ? h.Black : 'Black';
   const whiteRating = Number(h.WhiteElo) || 0;
   const blackRating = Number(h.BlackElo) || 0;
+  const whiteRatingLabel = h.WhiteElo?.trim().toLowerCase() === 'max' ? 'Max' : undefined;
+  const blackRatingLabel = h.BlackElo?.trim().toLowerCase() === 'max' ? 'Max' : undefined;
 
   let playerColor: PlayerColor = options.playerColorOverride ?? 'white';
   if (!options.playerColorOverride && options.username) {
@@ -295,6 +297,7 @@ export function buildGameRecordFromPgn(options: CreatePgnGameOptions): GameRecor
 
   const opponentUsername = playerColor === 'white' ? blackUsername : whiteUsername;
   const opponentRating = playerColor === 'white' ? blackRating : whiteRating;
+  const opponentRatingLabel = playerColor === 'white' ? blackRatingLabel : whiteRatingLabel;
   const timeControl = h.TimeControl ?? '-';
   const id = `pgn-${hashString(options.pgn.trim())}-${parsed.plies.length}`;
 
@@ -309,10 +312,13 @@ export function buildGameRecordFromPgn(options: CreatePgnGameOptions): GameRecor
     playerColor,
     whiteUsername,
     whiteRating,
+    ...(whiteRatingLabel ? { whiteRatingLabel } : {}),
     blackUsername,
     blackRating,
+    ...(blackRatingLabel ? { blackRatingLabel } : {}),
     opponentUsername,
     opponentRating,
+    ...(opponentRatingLabel ? { opponentRatingLabel } : {}),
     result: resultForPlayer(h.Result, playerColor),
     termination: h.Termination,
     openingEco: parsed.opening?.eco ?? h.ECO,

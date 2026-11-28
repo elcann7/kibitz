@@ -13,6 +13,7 @@ import { db } from '../db';
 import { analysisQueue, type QueueSnapshot } from '../engine/analysisQueue';
 import { filterGamesForAccount } from '../services/accountGames';
 import { switchAndSyncAccount, syncAccountNow } from '../services/syncCoordinator';
+import { formatPlayerRating } from '../data/bots';
 import { formatTimeControl } from '../services/pgn';
 import { formatShortDate } from '../utils/dates';
 import { useAppStore } from '../store/useAppStore';
@@ -329,11 +330,17 @@ export function GamesPage() {
                     </td>
                     <td className="games-cell-opponent">
                       <span className="games-opponent-name">{game.opponentUsername}</span>
-                      {game.opponentRating > 0 && (
-                        <span className="games-opponent-rating font-mono">
-                          ({game.opponentRating})
-                        </span>
-                      )}
+                      {(() => {
+                        const oppRating = formatPlayerRating(
+                          game.opponentRating,
+                          game.opponentRatingLabel,
+                        );
+                        return oppRating ? (
+                          <span className="games-opponent-rating font-mono">
+                            ({oppRating})
+                          </span>
+                        ) : null;
+                      })()}
                     </td>
                     <td className="games-cell-result">
                       <span className={`result-tag result-tag--${game.result}`}>

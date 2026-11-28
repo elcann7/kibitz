@@ -49,6 +49,8 @@ export function projectGameForAccount(
     playerColor: expectedColor,
     opponentUsername: expectedColor === 'white' ? game.blackUsername : game.whiteUsername,
     opponentRating: expectedColor === 'white' ? game.blackRating : game.whiteRating,
+    opponentRatingLabel:
+      expectedColor === 'white' ? game.blackRatingLabel : game.whiteRatingLabel,
     result: invertResult(game.result),
     accuracy: expectedColor === 'white' ? game.whiteAccuracy : game.blackAccuracy,
   };

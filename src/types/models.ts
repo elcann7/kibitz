@@ -40,10 +40,16 @@ export interface GameRecord {
   playerColor: PlayerColor;
   whiteUsername: string;
   whiteRating: number;
+  /** Optional display label when rating is non-numeric (e.g. 'Max' for full-strength Stockfish). */
+  whiteRatingLabel?: string;
   blackUsername: string;
   blackRating: number;
+  /** Optional display label when rating is non-numeric (e.g. 'Max' for full-strength Stockfish). */
+  blackRatingLabel?: string;
   opponentUsername: string;
   opponentRating: number;
+  /** Optional display label when opponent rating is non-numeric (e.g. 'Max'). */
+  opponentRatingLabel?: string;
   result: GameResult;
   termination?: string;
   openingEco?: string;
