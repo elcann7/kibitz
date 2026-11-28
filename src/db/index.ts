@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { RepertoirePosition } from '../training/repertoire';
 import { DEFAULT_PIECE_SET, normalizePieceSet } from '../data/pieceSets';
+import { pgnTimestampFromText } from '../services/pgn';
 import type {
   AnalysisRecord,
   DailyActivityRecord,
@@ -102,6 +103,29 @@ export class OutpostDB extends Dexie {
       repertoire: 'id, updatedAt',
       lessonProgress: 'id, updatedAt',
     });
+
+    // Version 7: pasted PGNs sort by the date they were played, not when they were pasted.
+    this.version(7)
+      .stores({
+        games: 'id, endTime, status, timeClass, openingEco, importedAt, source',
+        analyses: 'gameId, createdAt',
+        evalCache: 'fen, depth, updatedAt',
+        puzzleProgress: 'id, source, gameId, rating, *themes, nextDueAt, lastAttemptAt',
+        srsCards: 'id, kind, refId, courseId, lineId, dueAt',
+        settings: 'id',
+        dailyActivity: 'date, updatedAt',
+        themeProgress: 'theme, updatedAt',
+        repertoire: 'id, updatedAt',
+        lessonProgress: 'id, updatedAt',
+      })
+      .upgrade((tx) =>
+        tx
+          .table('games')
+          .toCollection()
+          .modify((g: GameRecord) => {
+            if (g.id.startsWith('pgn-')) g.endTime = pgnTimestampFromText(g.pgn);
+          }),
+      );
   }
 }
 

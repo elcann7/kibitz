@@ -373,3 +373,9 @@
     animation: none;
   }
 }
+
+/* Two filter groups: source and time control */
+.games-toolbar {
+  flex-wrap: wrap;
+  row-gap: var(--space-2);
+}

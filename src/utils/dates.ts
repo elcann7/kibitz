@@ -45,6 +45,8 @@ const AZ_WEEKDAYS = [
  * so AZ dates are formatted by hand.
  */
 export function formatShortDate(timestampMs: number, lang: Language): string {
+  // Pasted PGNs without a date are stored with endTime 0.
+  if (!timestampMs) return '—';
   const d = new Date(timestampMs);
   if (lang === 'az') {
     return `${d.getDate()} ${AZ_MONTHS_SHORT[d.getMonth()]} ${d.getFullYear()}`;

@@ -33,6 +33,16 @@ const FILTERS: ReadonlyArray<{ id: FilterKind; labelKey: 'games.filter.all' | 'g
   { id: 'daily', labelKey: 'games.filter.daily' },
 ];
 
+type SourceFilter = 'all' | 'chess.com' | 'lichess' | 'bot' | 'pgn';
+const SOURCE_FILTERS: readonly SourceFilter[] = ['all', 'chess.com', 'lichess', 'bot', 'pgn'];
+
+/** Where a game comes from: real chess.com / Lichess games, games vs Kibitz bots, pasted PGNs. */
+function gameSourceKind(g: GameRecord): Exclude<SourceFilter, 'all'> {
+  if (g.source === 'chess.com') return 'chess.com';
+  if (g.source === 'lichess') return 'lichess';
+  return g.id.startsWith('bot-') ? 'bot' : 'pgn';
+}
+
 export function GamesPage() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
@@ -47,6 +57,7 @@ export function GamesPage() {
   const [loaded, setLoaded] = useState(false);
   const [queueSnap, setQueueSnap] = useState<QueueSnapshot>(() => analysisQueue.getSnapshot());
   const [filter, setFilter] = useState<FilterKind>('all');
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const [pgnOpen, setPgnOpen] = useState(false);
   const [showConnectForm, setShowConnectForm] = useState(false);
 
@@ -75,9 +86,10 @@ export function GamesPage() {
   );
 
   const filteredGames = useMemo(() => {
-    if (filter === 'all') return games;
-    return games.filter((g) => g.timeClass === filter);
-  }, [games, filter]);
+    const bySource = sourceFilter === 'all' ? games : games.filter((g) => gameSourceKind(g) === sourceFilter);
+    if (filter === 'all') return bySource;
+    return bySource.filter((g) => g.timeClass === filter);
+  }, [games, filter, sourceFilter]);
 
   const unanalysedIds = useMemo(
     () =>
@@ -200,6 +212,20 @@ export function GamesPage() {
       )}
 
       <div className="games-toolbar">
+        <div className="games-filters" role="tablist" aria-label={t('games.source.label')}>
+          {SOURCE_FILTERS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={sourceFilter === id}
+              className={sourceFilter === id ? 'games-filter-btn games-filter-btn--active' : 'games-filter-btn'}
+              onClick={() => setSourceFilter(id)}
+            >
+              {t(`games.source.${id === 'chess.com' ? 'chesscom' : id}`)}
+            </button>
+          ))}
+        </div>
         <div className="games-filters" role="tablist" aria-label={t('games.col.timeControl')}>
           {FILTERS.map((item) => (
             <button

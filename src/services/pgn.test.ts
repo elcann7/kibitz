@@ -54,3 +54,12 @@ describe('PGN parsing and clock extraction', () => {
     expect(record.status).toBe('queued');
   });
 });
+
+describe('PGN dates', () => {
+  it('uses the played date, partial dates, and 0 when unknown', async () => {
+    const { pgnTimestampFromText } = await import('./pgn');
+    expect(pgnTimestampFromText('[UTCDate "2026.11.20"]\n[UTCTime "18:30:00"]\n\n1. e4 e5')).toBe(Date.parse('2026-11-20T18:30:00Z'));
+    expect(new Date(pgnTimestampFromText('[Date "1858.??.??"]\n\n1. e4')).getUTCFullYear()).toBe(1858);
+    expect(pgnTimestampFromText('[Event "x"]\n\n1. e4')).toBe(0);
+  });
+});

@@ -234,16 +234,30 @@ export function formatTimeControl(timeControl: string): string {
   return `${mins}+${inc}`;
 }
 
-function parsePgnTimestampMs(headers: Record<string, string>): number {
-  const dateStr = headers.UTCDate ?? headers.Date;
-  const timeStr = headers.EndTime ?? headers.UTCTime ?? '12:00:00';
-  if (dateStr && /^\d{4}\.\d{2}\.\d{2}$/.test(dateStr)) {
-    const isoDate = dateStr.replace(/\./g, '-');
+/**
+ * When the game was played, from the PGN headers. Partial dates ("1858.??.??") count;
+ * a game without any date returns 0 so it sorts after every dated game instead of
+ * pretending it was played at import time.
+ */
+export function parsePgnTimestampMs(headers: Record<string, string>): number {
+  const dateStr = headers.UTCDate ?? headers.EndDate ?? headers.Date;
+  const timeStr = (headers.EndTime ?? headers.UTCTime ?? '12:00:00').slice(0, 8);
+  const m = dateStr?.match(/^(\d{4})\.(\d{2}|\?\?)\.(\d{2}|\?\?)$/);
+  if (m) {
+    const month = m[2] === '??' ? '01' : m[2];
+    const day = m[3] === '??' ? '01' : m[3];
     const cleanTime = /^\d{2}:\d{2}:\d{2}$/.test(timeStr) ? timeStr : '12:00:00';
-    const parsed = Date.parse(`${isoDate}T${cleanTime}Z`);
+    const parsed = Date.parse(`${m[1]}-${month}-${day}T${cleanTime}Z`);
     if (Number.isFinite(parsed)) return parsed;
   }
-  return Date.now();
+  return 0;
+}
+
+/** Same as parsePgnTimestampMs, reading the headers straight from PGN text. */
+export function pgnTimestampFromText(pgn: string): number {
+  const headers: Record<string, string> = {};
+  for (const m of pgn.matchAll(/^\[(\w+)\s+"([^"]*)"\]/gm)) headers[m[1]!] = m[2]!;
+  return parsePgnTimestampMs(headers);
 }
 
 function resultForPlayer(pgnResult: string | undefined, color: PlayerColor): GameResult {
