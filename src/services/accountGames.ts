@@ -1,4 +1,5 @@
 import type { GameRecord, GameResult, PlayerColor } from '../types/models';
+import { useAppStore } from '../store/useAppStore';
 
 const MAX_RECENT_USERNAMES = 6;
 
@@ -17,6 +18,11 @@ export function isGameForCurrentAccount(
   currentUsername: string,
 ): boolean {
   if (game.source === 'pgn') return true;
+  if (game.source === 'lichess') {
+    const lichess = useAppStore.getState().settings.lichessUsername?.trim().toLowerCase();
+    if (!lichess) return false;
+    return game.whiteUsername.trim().toLowerCase() === lichess || game.blackUsername.trim().toLowerCase() === lichess;
+  }
   const norm = currentUsername.trim().toLowerCase();
   if (!norm) return false;
   return (

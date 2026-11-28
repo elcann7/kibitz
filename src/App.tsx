@@ -14,7 +14,7 @@ import {
 } from './pages/OpeningCoursePage';
 import { ProgressPage } from './pages/ProgressPage';
 import { SettingsPage } from './pages/SettingsPage';
-import { useChessComPoller } from './services/useChessComSync';
+import { useChessComPoller, useLichessSync } from './services/useChessComSync';
 import { useAppStore } from './store/useAppStore';
 import { backfillPersonalPuzzles } from './training/personalPuzzles';
 
@@ -34,6 +34,8 @@ export function App() {
   }, [initialized, username]);
 
   useChessComPoller();
+
+  useLichessSync();
 
   return (
     <BrowserRouter>

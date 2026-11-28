@@ -62,7 +62,7 @@ export interface GameRecord {
   whiteAccuracy?: number;
   blackAccuracy?: number;
   importedAt: number;
-  source: 'chess.com' | 'pgn';
+  source: 'chess.com' | 'lichess' | 'pgn';
 }
 
 export interface AnalysedMoveRecord {
@@ -213,6 +213,12 @@ export interface SettingsRecord {
   accountConnectedUsername?: string;
   /** Recently used chess.com usernames for quick account switching (newest first). */
   recentUsernames?: string[];
+  /** Optional Lichess account imported alongside chess.com. */
+  lichessUsername?: string;
+  /** Lowercased Lichess username whose first (non-analysed) import already ran. */
+  lichessConnectedUsername?: string;
+  /** Last successful Lichess sync (ms). */
+  lichessLastSyncAt?: number;
 }
 
 export interface DailyActivityRecord {

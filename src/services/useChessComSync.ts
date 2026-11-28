@@ -1,3 +1,4 @@
+import { syncLichessGames } from './lichess';
 import { useEffect, useRef } from 'react';
 import { useAppStore } from '../store/useAppStore';
 import { analysisQueue } from '../engine/analysisQueue';
@@ -109,4 +110,38 @@ export function useChessComPoller() {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [initialized, username, setSyncStatus]);
+}
+
+const LICHESS_POLL_MS = 60_000;
+
+/** Polls the optional Lichess account every minute while the tab is visible. */
+export function useLichessSync(): void {
+  const lichessUsername = useAppStore((st) => st.settings.lichessUsername ?? '');
+  const initialized = useAppStore((st) => st.initialized);
+  const hydrate = useAppStore((st) => st.hydrate);
+  useEffect(() => {
+    const name = lichessUsername.trim();
+    if (!initialized || !name) return;
+    let disposed = false;
+    let timer: number | null = null;
+    const controller = new AbortController();
+    const tick = async () => {
+      if (disposed) return;
+      if (!document.hidden) {
+        try {
+          const res = await syncLichessGames(name, controller.signal);
+          if (res.imported > 0) await hydrate();
+        } catch {
+          // network or 404: try again on the next tick
+        }
+      }
+      if (!disposed) timer = window.setTimeout(() => void tick(), LICHESS_POLL_MS);
+    };
+    void tick();
+    return () => {
+      disposed = true;
+      controller.abort();
+      if (timer !== null) window.clearTimeout(timer);
+    };
+  }, [hydrate, initialized, lichessUsername]);
 }

@@ -40,6 +40,8 @@ export function SettingsPage() {
   const hydrate = useAppStore((s) => s.hydrate);
 
   const [usernameDraft, setUsernameDraft] = useState<string | null>(null);
+  const [lichessDraft, setLichessDraft] = useState<string | null>(null);
+  const [lichessSaved, setLichessSaved] = useState(false);
   const [usernameSaving, setUsernameSaving] = useState(false);
   const [usernameFeedback, setUsernameFeedback] = useState<{
     text: string;
@@ -190,6 +192,49 @@ export function SettingsPage() {
             }
           >
             {usernameFeedback.text}
+          </p>
+        )}
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <label htmlFor="settings-lichess-input" className="settings-row__label">
+              {t('settings.lichess.label')}
+            </label>
+            <p className="settings-row__hint">{t('settings.lichess.hint')}</p>
+          </div>
+          <div className="settings-row__control">
+            <form
+              className="settings-username-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void updateSettings({ lichessUsername: (lichessDraft ?? settings.lichessUsername ?? '').trim() }).then(() => {
+                  setLichessDraft(null);
+                  setLichessSaved(true);
+                });
+              }}
+            >
+              <input
+                id="settings-lichess-input"
+                type="text"
+                className="input"
+                value={lichessDraft ?? settings.lichessUsername ?? ''}
+                onChange={(e) => {
+                  setLichessDraft(e.target.value);
+                  setLichessSaved(false);
+                }}
+                placeholder={t('settings.lichess.placeholder')}
+                autoComplete="off"
+                spellCheck={false}
+              />
+              <button type="submit" className="btn btn-primary">
+                {t('common.save')}
+              </button>
+            </form>
+          </div>
+        </div>
+        {lichessSaved && (
+          <p role="status" className="settings-feedback">
+            {t('settings.lichess.saved')}
           </p>
         )}
 
