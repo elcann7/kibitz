@@ -6,6 +6,7 @@ import {
   parseUciInfoLine,
 } from './stockfish';
 import { formatScore, positionWinWhite, sideToMove } from './winprob';
+import { effectiveThreads } from './resources';
 import type { Color, EngineLine, PositionEval, Score } from './types';
 
 export const LIVE_MULTI_PV = 3;
@@ -323,7 +324,7 @@ export class LiveStockfishEngine {
   }
 
   private bootWorker(threads: number, multiPv: number): void {
-    const targetThreads = isMultiThreadSupported() ? Math.max(1, threads) : 1;
+    const targetThreads = isMultiThreadSupported() ? effectiveThreads(Math.max(1, threads)) : 1;
     const worker = new Worker(getStockfishScriptUrl());
     this.worker = worker;
     this.state = 'booting';
@@ -491,7 +492,7 @@ export class LiveStockfishEngine {
   private launchSearch(req: PendingStart): void {
     if (!this.worker) return;
 
-    const targetThreads = isMultiThreadSupported() ? Math.max(1, req.threads) : 1;
+    const targetThreads = isMultiThreadSupported() ? effectiveThreads(Math.max(1, req.threads)) : 1;
     let optionsChanged = false;
     if (isMultiThreadSupported() && this.configuredThreads !== targetThreads) {
       this.send(`setoption name Threads value ${targetThreads}`);

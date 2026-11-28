@@ -7,6 +7,7 @@ import { classifyPly, gamePhase } from './classify';
 import { analysisEngine, type StockfishEngine } from './stockfish';
 import { positionWinWhite } from './winprob';
 import type { Classification, PlyInput, PositionEval } from './types';
+import { CLOUD_MAX_PLY, cloudEval, effectiveThreads, waitUntilVisible } from './resources';
 import type {
   AnalysedMoveRecord,
   AnalysisRecord,
@@ -53,14 +54,23 @@ export async function analyseGame(
   const totalPositions = fens.length;
   const evals: PositionEval[] = [];
 
+  // Once a position is missing from the Lichess cloud, later ones almost never are.
+  let cloudOpen = true;
   for (let i = 0; i < totalPositions; i += 1) {
     if (options.signal?.aborted) {
       throw new DOMException('Analysis cancelled', 'AbortError');
     }
+    // Never compete with the user's live game in another tab: wait while Kibitz is hidden.
+    await waitUntilVisible(options.signal);
     const fen = fens[i]!;
-    const pe = await engine.evaluate(fen, {
+    let pe: PositionEval | null = null;
+    if (cloudOpen && i <= CLOUD_MAX_PLY) {
+      pe = await cloudEval(fen, 2, options.signal);
+      if (!pe) cloudOpen = false;
+    }
+    pe ??= await engine.evaluate(fen, {
       depth: options.depth,
-      threads: options.threads,
+      threads: effectiveThreads(options.threads ?? 1),
       multiPv: 2,
       useCache: true,
       signal: options.signal,

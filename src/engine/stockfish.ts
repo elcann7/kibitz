@@ -1,6 +1,7 @@
 import { Chess } from 'chess.js';
 import { db } from '../db';
 import { sideToMove } from './winprob';
+import { positionTimeCapMs } from './resources';
 import type { Color, EngineLine, PositionEval, Score } from './types';
 
 export interface ParsedUciInfo {
@@ -479,7 +480,7 @@ export class StockfishEngine {
       this.send(`position fen ${task.fen}`);
       // Depth target with a per-position time cap: whichever comes first. Without the cap a
       // sharp middlegame position could take seconds and a 70-ply game several minutes.
-      this.send(`go depth ${task.depth} movetime ${POSITION_TIME_CAP_MS}`);
+      this.send(`go depth ${task.depth} movetime ${positionTimeCapMs()}`);
     });
 
     if (task.signal?.aborted) {

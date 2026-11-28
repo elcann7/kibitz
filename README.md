@@ -131,3 +131,12 @@ All SVG piece sets are taken from the lichess.org source tree (`public/piece/<se
 | `california` | Jerry S. | CC BY-NC-SA 4.0 |
 
 The CC BY-NC-SA 4.0 sets may not be used commercially. Kibitz is free and non-commercial.
+
+## Performance and privacy
+
+Stockfish runs in your browser, never on a server, so Kibitz costs nothing to host and nothing leaves your machine except:
+
+- requests to the public chess.com API for your finished games, and
+- the positions of the first 24 plies of a game, sent to the [Lichess cloud evaluation API](https://lichess.org/api#tag/Analysis) so opening positions that are already analysed deeply are not recomputed on your CPU.
+
+To stay out of the way of your own games, analysis pauses while the Kibitz tab is hidden, always leaves two CPU cores free, and uses one thread with a shorter time per position on phones and small CPUs (`src/engine/resources.ts`).
