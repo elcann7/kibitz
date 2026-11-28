@@ -11,7 +11,7 @@
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
 import { VALUE, hangingPieces, materialBalance, playLine, see, tryMove, uciToMove } from '../coach/board-utils';
 import { forColor, positionWinWhite, sideToMove, winWhite } from './winprob';
-import type { Classification, PlyInput, PlyResult } from './types';
+import type { Classification, Color, PlyInput, PlyResult, Score } from './types';
 
 export const T = {
   /** Loss ≤ this counts as playing the engine move ("Best"). */
@@ -34,6 +34,12 @@ export const T = {
   GREAT_MIN_WIN_AFTER: 40,
   /** Miss: the move gave back at least this much after the opponent's error. */
   MISS_MIN_LOSS: 10,
+  /** Being mated: shortening the mate by this many moves or more is an Inaccuracy. */
+  MATE_SHORTEN_INACCURACY: 2,
+  /** Being mated: letting the mate come in this many moves or fewer (when it was longer) is a Mistake. */
+  MATE_SOON: 2,
+  /** Delivering mate: taking this many extra moves over the fastest mate drops Best to Excellent/Good. */
+  MATE_SLOWER_EXCELLENT: 2,
   /** Decided positions: no Mistake/Blunder labels when already winning/lost. */
   DECIDED_WIN: 97,
   DECIDED_WIN_AFTER: 95,
@@ -156,13 +162,24 @@ export function classifyPly(input: PlyInput): PlyResult {
     return result('great');
   }
 
-  // 4. Best
+  // 4. Mate on the board: grade by mate distance (win% cannot tell these moves apart).
+  const byMate = classifyByMateDistance(bestLine?.score, input.after.lines[0]?.score, mover, playedIsBest);
+  if (byMate) return result(byMate);
+
+  // 5. Best
   if (playedIsBest || loss <= T.BEST) return result('best');
+
+  // A move that lets the opponent force mate, when no forced mate existed, is never a small error,
+  // even in a position that was already lost (win% saturates there).
+  const afterMate = mateFor(input.after.lines[0]?.score, mover);
+  const beforeMate = mateFor(bestLine?.score, mover);
+  const allowsMate = afterMate !== null && afterMate < 0 && (beforeMate === null || beforeMate > 0);
 
   // Decided-position guard: cap at Good.
   const decided =
-    (winBefore >= T.DECIDED_WIN && winAfter >= T.DECIDED_WIN_AFTER) ||
-    (winBefore <= T.DECIDED_LOST && winAfter <= T.DECIDED_LOST);
+    !allowsMate &&
+    ((winBefore >= T.DECIDED_WIN && winAfter >= T.DECIDED_WIN_AFTER) ||
+      (winBefore <= T.DECIDED_LOST && winAfter <= T.DECIDED_LOST));
 
   // 5. Miss: the opponent just erred and the chance was not taken.
   if (
@@ -176,11 +193,56 @@ export function classifyPly(input: PlyInput): PlyResult {
   }
 
   // 6. Loss bands
+  if (allowsMate && loss <= T.INACCURACY) return result('mistake');
   if (loss <= T.EXCELLENT) return result('excellent');
   if (loss <= T.GOOD || decided) return result('good');
   if (loss <= T.INACCURACY) return result('inaccuracy');
   if (loss <= T.MISTAKE) return result('mistake');
   return result('blunder');
+}
+
+/** Mate distance from `color`'s point of view: +n = `color` mates in n, -n = `color` is mated in n, null = no mate. */
+function mateFor(score: Score | undefined, color: Color): number | null {
+  if (!score || score.type !== 'mate' || score.value === 0) return null;
+  return color === 'w' ? score.value : -score.value;
+}
+
+/**
+ * Once a forced mate is on the board, win% is flat (0 or 100), so every move would look
+ * loss-free. These rules compare mate distances instead:
+ *  - being mated: the best defence holds out longest; letting mate come sooner is an error
+ *    (e.g. mated in 7 with best play, but the move allows mate in 1);
+ *  - mating: a slower (but still forced) mate is Excellent/Good, not Best.
+ * Returns null when the rule does not apply. A difference of one move is engine noise
+ * (the before/after searches end at different depths).
+ */
+function classifyByMateDistance(
+  bestScore: Score | undefined,
+  afterScore: Score | undefined,
+  mover: Color,
+  playedIsBest: boolean,
+): Classification | null {
+  if (playedIsBest) return null;
+  const before = mateFor(bestScore, mover);
+  const after = mateFor(afterScore, mover);
+  if (before === null || after === null) return null;
+
+  if (before < 0 && after < 0) {
+    const longest = -before;
+    const got = -after;
+    const shortened = longest - got;
+    if (shortened <= 0) return 'best';
+    if (shortened < T.MATE_SHORTEN_INACCURACY) return 'excellent';
+    return got <= T.MATE_SOON ? 'mistake' : 'inaccuracy';
+  }
+
+  if (before > 0 && after > 0) {
+    // After the move it is the opponent's turn, so the fastest mate has one move fewer left.
+    const extra = after - (before - 1);
+    if (extra <= 0) return 'best';
+    return extra <= T.MATE_SLOWER_EXCELLENT ? 'excellent' : 'good';
+  }
+  return null;
 }
 
 function sameMove(a: string, b: string): boolean {

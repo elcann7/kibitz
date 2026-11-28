@@ -191,7 +191,7 @@ export function explain(input: PlyInput, res: PlyResult, lang: Lang, openingName
             ? `Daha yaxşısı ${bestSan} idi, ardınca ${plan} planı ilə${evalPart}.`
             : `Better was ${bestSan}, planning ${plan}${evalPart}.`
           : az
-            ? `Daha yaxşısı ${bestSan} idi: ${why ?? ''}${evalPart}.`.replace(': (', ' (').replace(': .', '.')
+            ? `Daha yaxşısı ${bestSan} idi${why ? `: ${why}` : ''}${evalPart}.`
             : `Better was ${bestSan}${why ? `, which ${why}` : ''}${evalPart}.`,
       );
     }

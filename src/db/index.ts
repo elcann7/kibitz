@@ -151,6 +151,19 @@ export class OutpostDB extends Dexie {
             ref.value = reclassifyAnalysis(a);
           }),
       );
+
+    // v9: mate-distance grading (a move that lets a mate in 7 become mate in 1 is no longer
+    // "Best"). Stored engine scores are reused; nothing is re-analysed.
+    this.version(9)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('analyses')
+          .toCollection()
+          .modify((a: AnalysisRecord, ref: { value: AnalysisRecord }) => {
+            ref.value = reclassifyAnalysis(a);
+          }),
+      );
   }
 }
 
