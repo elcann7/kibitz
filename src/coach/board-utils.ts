@@ -48,25 +48,37 @@ export function minorMajorCount(chess: Chess): number {
 /**
  * Static exchange evaluation: material the side to move gains by starting a
  * capture sequence on `square` (both sides always recapture with the least
- * valuable piece and may stop when it no longer pays). Uses legal moves, so
- * pins and x-rays are respected. Returns 0 when capturing does not pay.
+ * valuable piece and may stop when it no longer pays). Only the attackers of the
+ * square are tried (chess.js `attackers`), and each capture is checked for
+ * legality by playing it, so pins and x-rays are respected without generating
+ * every legal move. Returns 0 when capturing does not pay.
  */
 export function see(chess: Chess, square: Square): number {
   const target = chess.get(square);
   if (!target) return 0;
-  const captures = chess
-    .moves({ verbose: true })
-    .filter((m) => m.to === square && m.captured && !m.isEnPassant());
-  if (captures.length === 0) return 0;
-  // Least valuable attacker first; the king captures last.
+  const side = chess.turn();
   const order = (p: PieceSymbol): number => (p === 'k' ? 100 : VALUE[p]);
-  let lva = captures[0]!;
-  for (const m of captures) if (order(m.piece) < order(lva.piece)) lva = m;
-  const gain = VALUE[target.type];
-  chess.move({ from: lva.from, to: lva.to, promotion: lva.promotion ? 'q' : undefined });
-  const reply = see(chess, square);
-  chess.undo();
-  return Math.max(0, gain - reply);
+  const attackers = chess
+    .attackers(square, side)
+    .map((from) => ({ from, piece: chess.get(from)! }))
+    .filter((a) => a.piece)
+    .sort((a, b) => order(a.piece.type) - order(b.piece.type));
+  for (const a of attackers) {
+    const promo = a.piece.type === 'p' && (square[1] === '8' || square[1] === '1') ? 'q' : undefined;
+    let moved = false;
+    try {
+      chess.move(promo ? { from: a.from, to: square, promotion: promo } : { from: a.from, to: square });
+      moved = true;
+    } catch {
+      continue; // pinned or otherwise illegal: try the next attacker
+    }
+    if (moved) {
+      const reply = see(chess, square);
+      chess.undo();
+      return Math.max(0, VALUE[target.type] - reply);
+    }
+  }
+  return 0;
 }
 
 /** Copy of the position with the other side to move (en passant cleared). Null if illegal. */
@@ -97,6 +109,7 @@ export function hangingPieces(fen: string, color: Color): Hanging[] {
   for (const row of opp.board()) {
     for (const sq of row) {
       if (!sq || sq.color !== color || sq.type === 'k') continue;
+      if (!opp.isAttacked(sq.square, opposite(color))) continue;
       const gain = see(opp, sq.square);
       if (gain > 0) out.push({ square: sq.square, piece: sq.type, gain });
     }
