@@ -252,5 +252,8 @@ export interface OutpostExportBundle {
     settings: SettingsRecord[];
     dailyActivity?: DailyActivityRecord[];
     themeProgress?: ThemeProgressRecord[];
+    /** Added later: optional so older backups still import. */
+    repertoire?: import('../training/repertoire').RepertoirePosition[];
+    lessonProgress?: import('../db').LessonProgressRecord[];
   };
 }

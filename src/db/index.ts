@@ -233,6 +233,21 @@ export async function clearEvalCache(): Promise<number> {
   return count;
 }
 
+/**
+ * Asks the browser to keep Kibitz data instead of evicting it under storage pressure
+ * (best-effort storage can be cleared silently). Called after the user connects an account,
+ * so browsers that show a prompt (Firefox) show it in context, not on first visit.
+ */
+export async function requestPersistentStorage(): Promise<boolean> {
+  try {
+    if (!navigator.storage?.persist) return false;
+    if (await navigator.storage.persisted()) return true;
+    return await navigator.storage.persist();
+  } catch {
+    return false;
+  }
+}
+
 export async function exportDatabase(): Promise<OutpostExportBundle> {
   const [
     games,
@@ -253,6 +268,7 @@ export async function exportDatabase(): Promise<OutpostExportBundle> {
     db.dailyActivity.toArray(),
     db.themeProgress.toArray(),
   ]);
+  const [repertoire, lessonProgress] = await Promise.all([db.repertoire.toArray(), db.lessonProgress.toArray()]);
 
   return {
     version: 1,
@@ -266,6 +282,8 @@ export async function exportDatabase(): Promise<OutpostExportBundle> {
       settings,
       dailyActivity,
       themeProgress,
+      repertoire,
+      lessonProgress,
     },
   };
 }
@@ -301,6 +319,11 @@ export function validateExportBundle(input: unknown): OutpostExportBundle {
   if (tables.themeProgress !== undefined && !Array.isArray(tables.themeProgress)) {
     throw new Error('Invalid backup: "themeProgress" must be an array');
   }
+  for (const key of ['repertoire', 'lessonProgress'] as const) {
+    if (tables[key] !== undefined && !Array.isArray(tables[key])) {
+      throw new Error(`Invalid backup: "${key}" must be an array`);
+    }
+  }
 
   return input as unknown as OutpostExportBundle;
 }
@@ -318,6 +341,8 @@ export async function importDatabase(raw: unknown): Promise<void> {
       db.settings,
       db.dailyActivity,
       db.themeProgress,
+      db.repertoire,
+      db.lessonProgress,
     ],
     async () => {
       await Promise.all([
@@ -329,6 +354,8 @@ export async function importDatabase(raw: unknown): Promise<void> {
         db.settings.clear(),
         db.dailyActivity.clear(),
         db.themeProgress.clear(),
+        db.repertoire.clear(),
+        db.lessonProgress.clear(),
       ]);
 
       if (bundle.tables.games.length > 0) await db.games.bulkPut(bundle.tables.games);
@@ -347,6 +374,8 @@ export async function importDatabase(raw: unknown): Promise<void> {
       if (bundle.tables.themeProgress && bundle.tables.themeProgress.length > 0) {
         await db.themeProgress.bulkPut(bundle.tables.themeProgress);
       }
+      if (bundle.tables.repertoire?.length) await db.repertoire.bulkPut(bundle.tables.repertoire);
+      if (bundle.tables.lessonProgress?.length) await db.lessonProgress.bulkPut(bundle.tables.lessonProgress);
     },
   );
 }

@@ -3,6 +3,7 @@ import { ArrowRight, FileText } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
 import { switchAndSyncAccount } from '../services/syncCoordinator';
+import { requestPersistentStorage } from '../db';
 import './ConnectAccountForm.css';
 
 interface ConnectAccountFormProps {
@@ -42,6 +43,7 @@ export function ConnectAccountForm({
         setErrorText(t('games.errorGeneric'));
         return;
       }
+      void requestPersistentStorage();
       onConnected?.(cleaned);
     } finally {
       setSubmitting(false);
