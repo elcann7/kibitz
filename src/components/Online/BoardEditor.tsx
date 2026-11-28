@@ -103,7 +103,7 @@ export function BoardEditor({ fen, onChange }: BoardEditorProps) {
 
           <div className="play-option-group">
             <span className="play-option-label">{t('online.editor.toMove')}</span>
-            <div className="play-segmented" role="group">
+            <div className="play-segmented play-segmented--fit" role="group">
               {(['w', 'b'] as const).map((c) => (
                 <button
                   key={c}

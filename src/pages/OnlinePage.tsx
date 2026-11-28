@@ -504,7 +504,7 @@ function ChallengeComposer({ friend, onClose }: { friend: string; onClose: () =>
 
         <div className="play-option-group">
           <span className="play-option-label">{t('online.terms.position')}</span>
-          <div className="play-segmented" role="group">
+          <div className="play-segmented play-segmented--fit" role="group">
             <button
               type="button"
               className={!custom ? 'play-seg-btn play-seg-btn--active' : 'play-seg-btn'}

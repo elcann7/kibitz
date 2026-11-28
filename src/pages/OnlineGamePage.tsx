@@ -1,7 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Chess } from 'chess.js';
-import { Flag, Handshake, Loader2, Plus, Repeat, RotateCcw, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Flag,
+  Handshake,
+  Loader2,
+  Plus,
+  Repeat,
+  RotateCcw,
+  X,
+} from 'lucide-react';
 import { db } from '../db';
 import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
@@ -16,6 +28,7 @@ import { formatClockMs } from '../services/botGameRecord';
 import { findCheckedKingSquare, getLegalMovesForFen, playMoveFeedbackSound } from '../training/chessHelpers';
 import {
   Board,
+  getPieceImageUrl,
   type BoardSquareBadge,
   type LegalMoveTarget,
   type PromotionPiece,
@@ -29,6 +42,7 @@ import { OnlineError, useOnlineStore } from '../online/store';
 import { formatTimeControl, liveClocks, serverOffset } from '../online/clock';
 import { buildOnlineGameRecord, onlineRecordId, replayMoves, type ReplayedMove } from '../online/gameRecord';
 import { isStandardStart } from '../online/position';
+import { capturedMaterial, type SideMaterial } from '../online/material';
 import type { GameEnd, OnlineGameRow } from '../online/types';
 import type { PlayerColor } from '../types/models';
 import '../components/Online/Online.css';
@@ -94,6 +108,7 @@ function OnlineGame({ gameId }: { gameId: string }) {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const boardTheme = useAppStore((s) => s.settings.boardTheme);
+  const pieceSet = useAppStore((s) => s.settings.pieceSet);
   const me = useOnlineStore((s) => s.me)!;
   const names = useOnlineStore((s) => s.names);
   const onlineIds = useOnlineStore((s) => s.onlineIds);
@@ -108,6 +123,8 @@ function OnlineGame({ gameId }: { gameId: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
   const [confirmResign, setConfirmResign] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(true);
+  /** Position being looked at, as a number of moves played; null = follow the live game. */
+  const [viewPly, setViewPly] = useState<number | null>(null);
   const [savingReview, setSavingReview] = useState(false);
   const movesListRef = useRef<HTMLDivElement | null>(null);
 
@@ -267,8 +284,36 @@ function OnlineGame({ gameId }: { gameId: string }) {
   }, [bookPlies, confirmed, game?.live_labels, labels, lang]);
 
   useEffect(() => {
-    if (movesListRef.current) movesListRef.current.scrollTop = movesListRef.current.scrollHeight;
-  }, [shown?.moves.length]);
+    if (viewPly === null && movesListRef.current) movesListRef.current.scrollTop = movesListRef.current.scrollHeight;
+  }, [shown?.moves.length, viewPly]);
+
+  // Step through the moves (like chess.com): arrows, Home/End. Board input waits until live again.
+  const totalPlies = shown?.moves.length ?? 0;
+  const goTo = useCallback(
+    (ply: number) => {
+      const target = Math.max(0, Math.min(totalPlies, ply));
+      const m = shown?.moves[target - 1];
+      if (m && target > (viewPly ?? totalPlies)) playMoveFeedbackSound(m.san);
+      setViewPly(target >= totalPlies ? null : target);
+    },
+    [shown, totalPlies, viewPly],
+  );
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.ctrlKey || e.metaKey || e.altKey || (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      const cur = viewPly ?? totalPlies;
+      if (e.key === 'ArrowLeft') goTo(cur - 1);
+      else if (e.key === 'ArrowRight') goTo(cur + 1);
+      else if (e.key === 'Home' || e.key === 'ArrowUp') goTo(0);
+      else if (e.key === 'End' || e.key === 'ArrowDown') goTo(totalPlies);
+      else if (e.key === 'f' || e.key === 'F') setFlipped((f) => !f);
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [goTo, totalPlies, viewPly]);
 
   // Keep the finished game in the local Games list (not analysed until the player asks).
   const finished = game?.status === 'finished' && game.moves.length > 0;
@@ -409,9 +454,17 @@ function OnlineGame({ gameId }: { gameId: string }) {
     );
   }
 
-  const lastMove = shown.moves[shown.moves.length - 1];
-  const lastPly = shown.moves.length - 1;
+  const viewIndex = viewPly === null ? shown.moves.length : Math.min(viewPly, shown.moves.length);
+  const viewing = viewIndex < shown.moves.length;
+  const viewFen = viewing
+    ? viewIndex === 0
+      ? (shown.moves[0]?.fenBefore ?? shown.fen)
+      : shown.moves[viewIndex - 1]!.fenAfter
+    : shown.fen;
+  const lastMove = shown.moves[viewIndex - 1];
+  const lastPly = viewIndex - 1;
   const lastLabel = labelOf(lastPly);
+  const mat = capturedMaterial(game.start_fen, viewFen);
   const badge: BoardSquareBadge | null =
     game.live_labels && lastMove && lastLabel
       ? { square: lastMove.to as Square, classification: lastLabel, animateKey: `${lastPly}-${lastLabel}` }
@@ -449,6 +502,7 @@ function OnlineGame({ gameId }: { gameId: string }) {
               title={t(opponentOnline ? 'online.friends.online' : 'online.friends.offline')}
             />
           )}
+          <Captured side={color === 'white' ? mat.w : mat.b} pieceSet={pieceSet} />
         </div>
         {ms !== null && (
           <span
@@ -476,11 +530,21 @@ function OnlineGame({ gameId }: { gameId: string }) {
   });
   const cell = (entry?: [ReplayedMove, number]) => {
     const cls = entry ? labelOf(entry[1]) : undefined;
+    const current = entry !== undefined && entry[1] === viewIndex - 1;
     return entry ? (
-      <span className="play-move-cell font-mono online-move-cell">
+      <button
+        type="button"
+        className={
+          current
+            ? 'play-move-cell font-mono online-move-cell online-move-cell--current'
+            : 'play-move-cell font-mono online-move-cell'
+        }
+        aria-current={current ? 'step' : undefined}
+        onClick={() => goTo(entry[1] + 1)}
+      >
         <FigurineSan san={entry[0].san} color={entry[0].color} />
         {game.live_labels && cls && <ClassBadge classification={cls} size="list" />}
-      </span>
+      </button>
     ) : (
       <span className="play-move-cell play-move-cell--empty" />
     );
@@ -489,7 +553,7 @@ function OnlineGame({ gameId }: { gameId: string }) {
   const tcText = formatTimeControl(game.initial_sec, game.increment_sec) || t('online.tc.none');
 
   return (
-    <div className="play-page">
+    <div className="play-page online-game">
       <div className="play-topbar">
         <div className="play-topbar__left">
           <h1 className="play-topbar__title">
@@ -522,19 +586,38 @@ function OnlineGame({ gameId }: { gameId: string }) {
           {renderBar(topColor)}
           <div className="play-board-frame">
             <Board
-              fen={shown.fen}
+              fen={viewFen}
               orientation={orientation}
-              interactive={isMyTurn}
-              movableColor={isMyTurn ? myColor : 'none'}
+              interactive={isMyTurn && !viewing}
+              movableColor={isMyTurn && !viewing ? myColor : 'none'}
               getLegalMoves={getLegalMoves}
               lastMove={lastMove ? { from: lastMove.from as Square, to: lastMove.to as Square } : null}
-              checkSquare={findCheckedKingSquare(shown.fen)}
+              checkSquare={findCheckedKingSquare(viewFen)}
               badge={badge}
               boardTheme={boardTheme}
               onMove={handleMove}
             />
           </div>
           {renderBar(bottomColor)}
+          <div className="online-nav" role="group" aria-label={t('online.nav.label')}>
+            <button type="button" className="btn btn-sm" disabled={viewIndex === 0} onClick={() => goTo(0)} aria-label={t('online.nav.first')} title={t('online.nav.first')}>
+              <ChevronsLeft size={16} />
+            </button>
+            <button type="button" className="btn btn-sm" disabled={viewIndex === 0} onClick={() => goTo(viewIndex - 1)} aria-label={t('online.nav.prev')} title={t('online.nav.prev')}>
+              <ChevronLeft size={16} />
+            </button>
+            <button type="button" className="btn btn-sm" disabled={!viewing} onClick={() => goTo(viewIndex + 1)} aria-label={t('online.nav.next')} title={t('online.nav.next')}>
+              <ChevronRight size={16} />
+            </button>
+            <button type="button" className="btn btn-sm" disabled={!viewing} onClick={() => goTo(shown.moves.length)} aria-label={t('online.nav.last')} title={t('online.nav.last')}>
+              <ChevronsRight size={16} />
+            </button>
+            {viewing && (
+              <button type="button" className="btn btn-sm btn-primary online-nav__live" onClick={() => goTo(shown.moves.length)}>
+                {isMyTurn ? t('online.nav.backYourMove') : t('online.nav.back')}
+              </button>
+            )}
+          </div>
         </div>
 
         <aside className="play-panel">
@@ -686,5 +769,26 @@ function OnlineGame({ gameId }: { gameId: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+function Captured({ side, pieceSet }: { side: SideMaterial; pieceSet: Parameters<typeof getPieceImageUrl>[1] }) {
+  if (side.captured.length === 0 && side.advantage === 0) return null;
+  return (
+    <span className="online-captured" aria-label={side.captured.join(' ')}>
+      {side.captured.map((code, i) => (
+        <img
+          key={`${code}-${i}`}
+          src={getPieceImageUrl(code, pieceSet)}
+          alt=""
+          className={
+            i > 0 && side.captured[i - 1] === code
+              ? 'online-captured__piece online-captured__piece--stack'
+              : 'online-captured__piece'
+          }
+        />
+      ))}
+      {side.advantage > 0 && <span className="online-captured__lead font-mono">+{side.advantage}</span>}
+    </span>
   );
 }

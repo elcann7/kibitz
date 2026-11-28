@@ -754,4 +754,12 @@ export const az: Translations = {
   'online.result.aborted': 'Ləğv edildi',
   'online.result.viewBoard': 'Lövhəyə bax',
   'online.toast.view': 'Bax',
+
+  'online.nav.label': 'Gedişlər arasında keçid',
+  'online.nav.first': 'İlk gediş',
+  'online.nav.prev': 'Əvvəlki gediş (←)',
+  'online.nav.next': 'Növbəti gediş (→)',
+  'online.nav.last': 'İndiki mövqe',
+  'online.nav.back': 'Oyuna qayıt',
+  'online.nav.backYourMove': 'Gediş sənindir: oyuna qayıt',
 };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parsePgnGame as parsePgn } from '../services/pgn';
 import { liveClocks, serverOffset } from './clock';
+import { capturedMaterial } from './material';
 import { buildOnlineGameRecord, replayMoves } from './gameRecord';
 import {
   POSITION_PRESETS,
@@ -153,5 +154,26 @@ describe('online game record', () => {
     const parsed = parsePgn(record.pgn);
     expect(parsed.initialFen).toBe(start);
     expect(parsed.plies.map((p) => p.san)).toEqual(['a3', 'h6', 'Qd5']);
+  });
+});
+
+describe('captured material', () => {
+  it('lists what each side took and who is ahead', () => {
+    // 1.e4 d5 2.exd5 Qxd5 3.Nc3 Qxg2?? 4.Bxg2: White took a pawn and the queen, Black two pawns.
+    const fen = 'rnb1kbnr/ppp1pppp/8/8/8/2N5/PPPP1PBP/R1BQK1NR b KQkq - 0 4';
+    const m = capturedMaterial(STANDARD_FEN, fen);
+    expect(m.w.captured).toEqual(['bP', 'bQ']);
+    expect(m.b.captured).toEqual(['wP', 'wP']);
+    expect(m.w.advantage).toBe(8);
+    expect(m.b.advantage).toBe(0);
+  });
+
+  it('counts against a custom start and ignores promotions that add pieces', () => {
+    const start = '4k3/pppppppp/8/8/8/8/PPPPPPPP/4K3 w - - 0 1';
+    const promoted = '4k2Q/ppppppp1/8/8/8/8/PPPPPPP1/4K3 b - - 0 1';
+    const m = capturedMaterial(start, promoted);
+    expect(m.w.captured).toEqual(['bP']);
+    expect(m.b.captured).toEqual([]);
+    expect(m.w.advantage).toBe(9);
   });
 });

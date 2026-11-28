@@ -752,6 +752,14 @@ export const en = {
   'online.result.aborted': 'Aborted',
   'online.result.viewBoard': 'View board',
   'online.toast.view': 'View',
+
+  'online.nav.label': 'Move navigation',
+  'online.nav.first': 'First move',
+  'online.nav.prev': 'Previous move (←)',
+  'online.nav.next': 'Next move (→)',
+  'online.nav.last': 'Current position',
+  'online.nav.back': 'Back to the game',
+  'online.nav.backYourMove': 'Your move: back to the game',
 } as const;
 
 export type TranslationKey = keyof typeof en;

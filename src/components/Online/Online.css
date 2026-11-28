@@ -443,3 +443,137 @@
     bottom: 76px;
   }
 }
+
+/* Stepping through the moves of a live game */
+.online-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.online-nav .btn {
+  min-width: 40px;
+  justify-content: center;
+}
+
+.online-nav__live {
+  margin-left: auto;
+}
+
+button.online-move-cell {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+button.online-move-cell:hover {
+  background-color: var(--surface-2);
+}
+
+.online-move-cell--current,
+button.online-move-cell--current:hover {
+  background-color: var(--accent-subtle);
+  font-weight: 700;
+}
+
+/* Captured pieces and material lead next to a player's name */
+.online-captured {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.online-captured__piece {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.online-captured__piece--stack {
+  margin-left: -9px;
+}
+
+.online-captured__lead {
+  margin-left: 4px;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* Two-option switches: one column per option instead of the 3-column bot-page grid. */
+.play-segmented--fit {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.online-game .play-actions-grid {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.online-game .play-actions-grid .btn {
+  white-space: nowrap;
+}
+
+/* ---- Phones ---- */
+@media (max-width: 767px) {
+  .online-game .play-topbar {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .online-game .play-topbar__title {
+    font-size: 1.05rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  /* Icon-only actions in the game header to give the board the room. */
+  .online-game .play-topbar__actions .btn span {
+    display: none;
+  }
+
+  .online-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .online-nav__live {
+    grid-column: 1 / -1;
+    margin-left: 0;
+  }
+
+  .online-compose {
+    padding: var(--space-4);
+    gap: var(--space-3);
+    max-height: calc(100vh - 24px);
+  }
+
+  .online-compose .play-dialog__title {
+    font-size: 1.2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .online-compose .play-seg-btn {
+    white-space: nowrap;
+  }
+
+  .online-me {
+    flex-wrap: wrap;
+  }
+
+  .online-card {
+    padding: var(--space-4);
+  }
+
+  .online-row__name {
+    flex: 1;
+  }
+}
