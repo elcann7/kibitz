@@ -24,14 +24,6 @@ No backend server, no accounts, no paid APIs. Everything lives in your browser's
 - **Progress (`/progress`)**: SVG rating history line chart with target-rating line and time-class selector, phase-by-phase mistake/blunder rates, White/Black and per-time-control accuracy, recurring tactical motif detection, hung pieces per game, time-trouble errors (`< 10%` initial clock left), opening results table, and top-2 weekly focus links.
 - **Bilingual (AZ + EN)** & **Dark / Light themes**: full Azerbaijani and English UI with self-hosted IBM Plex Sans, IBM Plex Mono, and Source Serif 4 fonts; standard chess terminology stays English across both languages.
 
-### Meet Kibi, the coach
-
-A crested lapwing (*Kiebitz*, the bird the word "kibitzer" comes from) that watches over your shoulder and reacts to every move: it talks, thinks after an inaccuracy, gives a thumbs-up for a good move, panics at a blunder and celebrates a Brilliant.
-
-| Talk | Think | Good move | Blunder | Brilliant |
-| --- | --- | --- | --- | --- |
-| ![](docs/mascot/talk.gif) | ![](docs/mascot/think.gif) | ![](docs/mascot/happy.gif) | ![](docs/mascot/shock.gif) | ![](docs/mascot/celebrate.gif) |
-
 ### Screenshots
 
 | Today | Puzzles |

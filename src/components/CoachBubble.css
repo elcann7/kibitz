@@ -5,26 +5,6 @@
   width: 100%;
 }
 
-.coach-avatar {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-/* Kibi the mascot is taller than the old monogram; it stands beside the bubble. */
-.coach-avatar--mascot {
-  width: 84px;
-  height: 84px;
-  margin-top: 0;
-}
-
-.coach-avatar__svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
 .coach-bubble__box {
   position: relative;
   flex: 1;
@@ -39,45 +19,17 @@
   gap: var(--space-3);
 }
 
-/* Left speech-bubble tail pointing toward avatar */
-.coach-bubble__tail {
-  position: absolute;
-  top: 14px;
-  left: -8px;
-  width: 13px;
-  height: 13px;
-  background-color: var(--coach-bubble-bg);
-  border-left: 1.5px solid var(--coach-bubble-border);
-  border-bottom: 1.5px solid var(--coach-bubble-border);
-  transform: rotate(45deg);
-  pointer-events: none;
-}
 
 .coach-bubble__box--success {
   border-color: var(--success);
-}
-
-.coach-bubble__box--success .coach-bubble__tail {
-  border-left-color: var(--success);
-  border-bottom-color: var(--success);
 }
 
 .coach-bubble__box--mistake {
   border-color: var(--class-mistake);
 }
 
-.coach-bubble__box--mistake .coach-bubble__tail {
-  border-left-color: var(--class-mistake);
-  border-bottom-color: var(--class-mistake);
-}
-
 .coach-bubble__box--blunder {
   border-color: var(--class-blunder);
-}
-
-.coach-bubble__box--blunder .coach-bubble__tail {
-  border-left-color: var(--class-blunder);
-  border-bottom-color: var(--class-blunder);
 }
 
 .coach-bubble__head {
@@ -203,22 +155,10 @@
 }
 
 @media (max-width: 480px) {
-  .coach-avatar {
-    width: 34px;
-    height: 34px;
-  }
-
-  .coach-avatar--mascot,
-  .coach-avatar--mascot .mascot {
-    width: 60px !important;
-    height: 60px !important;
-  }
-
   .coach-bubble__box {
     padding: var(--space-3);
   }
 }
-
 
 /* ---- Kibitz: the coach writes margin notes on the scoresheet ---- */
 .coach-bubble__box {
@@ -227,9 +167,6 @@
   border: 1px solid var(--paper-rule);
   border-left: 4px solid var(--paper-ink);
   border-radius: 4px;
-}
-.coach-bubble__tail {
-  display: none;
 }
 .coach-bubble__box--success {
   border-color: var(--paper-rule);
