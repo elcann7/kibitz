@@ -7,6 +7,7 @@ import type { Classification, PlyInput, PlyResult } from '../engine/types';
 import { formatScore } from '../engine/winprob';
 import { sanOf } from './board-utils';
 import { detectMotifs, type Motif } from './motifs';
+import { FOLLOW_AZ, FOLLOW_EN, moveReasons, reasonSentence } from './describe';
 
 export type Lang = 'az' | 'en';
 
@@ -175,15 +176,40 @@ export function explain(input: PlyInput, res: PlyResult, lang: Lang, openingName
     const afterScore = input.after.lines[0]?.score;
     const evalAfter = afterScore ? formatScore(afterScore) : null;
     if (!mentioned) {
+      // Say WHY the better move is better, not only which move it was.
+      const why = moveReasons(input.fenBefore, res.bestUci, lang, {
+        pv: bestLine.pv,
+        moveNumber: input.moveNumber,
+        prevMove: input.prevMove,
+      })[0];
+      const evalPart = evalAfter ? (az ? ` (${evalBefore} əvəzinə ${evalAfter} oldu)` : ` (${evalBefore}; after your move ${evalAfter})`) : '';
+      const plan = why?.startsWith(FOLLOW_AZ) || why?.startsWith(FOLLOW_EN) ? why.split(az ? FOLLOW_AZ : FOLLOW_EN)[1] : null;
       sentences.push(
-        az
-          ? `Daha yaxşısı ${bestSan} idi${evalAfter ? ` (${evalBefore} əvəzinə ${evalAfter} oldu)` : ''}.`
-          : `Better was ${bestSan}${evalAfter ? ` (${evalBefore}; after your move ${evalAfter})` : ''}.`,
+        plan
+          ? az
+            ? `Daha yaxşısı ${bestSan} idi, ardınca ${plan} planı ilə${evalPart}.`
+            : `Better was ${bestSan}, planning ${plan}${evalPart}.`
+          : az
+            ? `Daha yaxşısı ${bestSan} idi: ${why ?? ''}${evalPart}.`.replace(': (', ' (').replace(': .', '.')
+            : `Better was ${bestSan}${why ? `, which ${why}` : ''}${evalPart}.`,
       );
     }
     if (res.cls === 'miss' && sentences.length < 3) {
       sentences.push(az ? 'Rəqib səhv etmişdi, amma bu fürsətdən istifadə olunmadı.' : 'Your opponent had just erred, and the chance slipped by.');
     }
+  }
+
+  // What the played move does, for every move that was not a mistake.
+  if (!bad && sentences.length < 3 && !motifs.some((m) => m.kind === 'deliversMate')) {
+    const playedIsBest = res.bestUci !== null && res.bestUci.slice(0, 4) === input.playedUci.slice(0, 4);
+    const pv = playedIsBest ? bestLine?.pv : [input.playedUci, ...(input.after.lines[0]?.pv ?? [])];
+    const reasons = moveReasons(input.fenBefore, input.playedUci, lang, {
+      pv,
+      moveNumber: input.moveNumber,
+      prevMove: input.prevMove,
+    });
+    const text = reasonSentence(reasons, lang);
+    if (text) sentences.push(text);
   }
 
   if (sentences.length === 0) {
