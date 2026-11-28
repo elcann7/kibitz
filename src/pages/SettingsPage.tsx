@@ -4,6 +4,10 @@ import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
 import { exportDatabase, importDatabase } from '../db';
 import { playSound, type SoundEffect } from '../audio/sounds';
+import {
+  computeDefaultTargetRating,
+  syncChessComProfileRatings,
+} from '../services/chesscom';
 import type { BoardTheme, EngineDepth } from '../types/models';
 import './SettingsPage.css';
 
@@ -29,12 +33,17 @@ export function SettingsPage() {
 
   const [usernameDraft, setUsernameDraft] = useState<string | null>(null);
   const [usernameFeedback, setUsernameFeedback] = useState<string | null>(null);
+  const [targetRatingDraft, setTargetRatingDraft] = useState<string | null>(null);
+  const [targetRatingFeedback, setTargetRatingFeedback] = useState<string | null>(null);
   const [dataFeedback, setDataFeedback] = useState<{ text: string; isError?: boolean } | null>(
     null,
   );
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const displayedUsername = usernameDraft ?? settings.username;
+  const effectiveTargetRating =
+    settings.targetRating ?? computeDefaultTargetRating(settings.chessComRapidRating);
+  const displayedTargetRating = targetRatingDraft ?? String(effectiveTargetRating);
 
   const maxThreads =
     typeof navigator !== 'undefined' && typeof navigator.hardwareConcurrency === 'number'
@@ -49,9 +58,24 @@ export function SettingsPage() {
     event.preventDefault();
     const cleaned = displayedUsername.trim();
     await updateSettings({ username: cleaned });
+    if (cleaned) {
+      await syncChessComProfileRatings(cleaned);
+      await hydrate();
+    }
     setUsernameDraft(null);
     setUsernameFeedback(t('settings.username.saved'));
     window.setTimeout(() => setUsernameFeedback(null), 2500);
+  };
+
+  const handleSaveTargetRating = async (event: FormEvent) => {
+    event.preventDefault();
+    const parsed = Number(displayedTargetRating);
+    if (!Number.isFinite(parsed)) return;
+    const clamped = Math.round(Math.max(400, Math.min(3000, parsed)));
+    await updateSettings({ targetRating: clamped, targetRatingExplicit: true });
+    setTargetRatingDraft(null);
+    setTargetRatingFeedback(t('settings.targetRating.saved'));
+    window.setTimeout(() => setTargetRatingFeedback(null), 2500);
   };
 
   const handleExport = async () => {
@@ -63,7 +87,7 @@ export function SettingsPage() {
     const dateStamp = new Date().toISOString().slice(0, 10);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `outpost-backup-${dateStamp}.json`;
+    a.download = `kibitz-backup-${dateStamp}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setDataFeedback({ text: t('settings.data.exported') });
@@ -128,6 +152,36 @@ export function SettingsPage() {
           </div>
         </div>
         {usernameFeedback && <p className="settings-feedback">{usernameFeedback}</p>}
+
+        <div className="settings-row">
+          <div className="settings-row__info">
+            <label htmlFor="settings-target-rating-input" className="settings-row__label">
+              {t('settings.targetRating.label')}
+            </label>
+            <p className="settings-row__hint">{t('settings.targetRating.hint')}</p>
+          </div>
+          <div className="settings-row__control">
+            <form
+              className="settings-username-form"
+              onSubmit={(e) => void handleSaveTargetRating(e)}
+            >
+              <input
+                id="settings-target-rating-input"
+                type="number"
+                min={400}
+                max={3000}
+                step={50}
+                className="input font-mono"
+                value={displayedTargetRating}
+                onChange={(e) => setTargetRatingDraft(e.target.value)}
+              />
+              <button type="submit" className="btn btn-primary">
+                {t('common.save')}
+              </button>
+            </form>
+          </div>
+        </div>
+        {targetRatingFeedback && <p className="settings-feedback">{targetRatingFeedback}</p>}
       </section>
 
       {/* Appearance */}

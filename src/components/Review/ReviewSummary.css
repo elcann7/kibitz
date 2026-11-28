@@ -1,5 +1,5 @@
 .review-summary {
-  max-width: 640px;
+  max-width: 600px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -65,12 +65,13 @@
 }
 
 .review-summary__side {
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4);
   background-color: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-panel);
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--space-2);
 }
 
@@ -81,8 +82,10 @@
 .review-summary__player-row {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   min-width: 0;
+  max-width: 100%;
 }
 
 .review-summary__player-name {
@@ -97,18 +100,27 @@
   color: var(--muted);
 }
 
-.review-summary__acc-value {
-  font-size: 2.25rem;
-  line-height: 1.1;
+/* Boxed Plex Mono accuracy readout */
+.review-summary__acc-box {
+  min-width: 108px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  font-size: 1.75rem;
+  line-height: 1.15;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--text);
+  text-align: center;
 }
 
-.review-summary__acc-unit {
-  font-size: 1.125rem;
-  color: var(--muted);
-  margin-left: 2px;
+.review-summary__acc-box--white {
+  background-color: var(--eval-white);
+  color: var(--eval-white-ink);
+}
+
+.review-summary__acc-box--black {
+  background-color: var(--eval-black);
+  color: var(--eval-black-ink);
 }
 
 .review-summary__acc-label {
@@ -161,6 +173,26 @@
   color: var(--text);
 }
 
+.summary-table__num--brilliant {
+  color: var(--class-brilliant);
+}
+
+.summary-table__num--great {
+  color: var(--class-great);
+}
+
+.summary-table__num--best {
+  color: var(--class-best);
+}
+
+.summary-table__num--mistake {
+  color: var(--class-mistake);
+}
+
+.summary-table__num--blunder {
+  color: var(--class-blunder);
+}
+
 .summary-table__num--zero {
   color: var(--muted);
   font-weight: 400;
@@ -187,9 +219,16 @@
   flex-wrap: wrap;
 }
 
+.review-summary__start-btn {
+  flex: 1;
+  min-width: 200px;
+  height: 40px;
+}
+
 @media (max-width: 480px) {
-  .review-summary__acc-value {
-    font-size: 1.75rem;
+  .review-summary__acc-box {
+    font-size: 1.5rem;
+    min-width: 92px;
   }
 
   .review-summary__side {

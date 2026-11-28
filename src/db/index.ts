@@ -77,9 +77,11 @@ export function createDefaultSettings(): SettingsRecord {
     engineDepth: 16,
     engineThreads: getDefaultThreadCount(),
     autoAnalyse: true,
-    puzzleRating: 600,
+    puzzleRating: 1200,
     puzzleRd: 350,
     puzzleVol: 0.06,
+    targetRating: 1200,
+    targetRatingExplicit: false,
   };
 }
 
@@ -146,7 +148,7 @@ function isObjectRecord(value: unknown): value is Record<string, unknown> {
 
 export function validateExportBundle(input: unknown): OutpostExportBundle {
   if (!isObjectRecord(input) || input.version !== 1 || !isObjectRecord(input.tables)) {
-    throw new Error('Invalid Outpost backup format');
+    throw new Error('Invalid Kibitz backup format');
   }
 
   const tables = input.tables;

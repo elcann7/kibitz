@@ -178,6 +178,11 @@ export function OpeningCoursePage() {
               aria-hidden="true"
             />
             <h1 className="openings-header__title">{course.title[lang]}</h1>
+            <span className="course-row__level">
+              {course.id === 'principles'
+                ? t('openings.level.beginner')
+                : t('openings.level.beginnerIntermediate')}
+            </span>
           </div>
           <p className="openings-header__subtitle">{course.description[lang]}</p>
 

@@ -1,11 +1,11 @@
-# Outpost — SPEC
+# Kibitz — SPEC
 
-Personal chess **learning** app for one player (chess.com, ~600 rapid) whose goal is **1500**.
-chess.com is built for playing; Outpost is built for learning: every screen ends in a concrete
+Local-first chess **review and learning** app for players of all levels up to ~2000+ Elo.
+chess.com is built for playing; Kibitz is built for learning: every screen ends in a concrete
 thing to practise. Runs locally in the browser (`npm run dev`), no server, no accounts, no paid APIs.
 
-> "Outpost": in chess, a square the enemy can no longer attack, where a piece settles and works.
-> The app is that square for the player: a safe base to build from.
+> "Kibitz": a kibitzer is the onlooker who comments on a game, which is what the app does —
+> reviewing your finished games, explaining mistakes, and turning them into training.
 
 ---
 

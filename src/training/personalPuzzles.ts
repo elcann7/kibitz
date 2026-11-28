@@ -206,7 +206,7 @@ export function buildPersonalPuzzlesFromAnalysis(
   analysis: AnalysisRecord,
   game: GameRecord,
   settingsUsername: string,
-  fallbackRating = 600,
+  fallbackRating = 1200,
   now = Date.now(),
 ): PuzzleProgressRecord[] {
   const userColors = resolveUserColorsForGame(game, settingsUsername);
@@ -230,8 +230,8 @@ export function buildPersonalPuzzlesFromAnalysis(
     const sideRating = move.color === 'white' ? game.whiteRating : game.blackRating;
     const puzzleRating =
       sideRating && sideRating >= 300
-        ? Math.max(400, Math.min(2200, Math.round(sideRating)))
-        : Math.max(400, Math.min(2200, Math.round(fallbackRating)));
+        ? Math.max(400, Math.min(2699, Math.round(sideRating)))
+        : Math.max(400, Math.min(2699, Math.round(fallbackRating)));
 
     const opponentName =
       move.color === 'white' ? game.blackUsername : game.whiteUsername;

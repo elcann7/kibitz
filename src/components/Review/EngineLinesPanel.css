@@ -1,0 +1,127 @@
+.engine-lines {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.engine-lines__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
+  border-bottom: 1px solid var(--line);
+  background-color: var(--surface-2);
+}
+
+.engine-lines__title {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.engine-lines__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.engine-lines__empty {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.engine-lines__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.engine-lines__item {
+  border-bottom: 1px solid var(--line);
+}
+
+.engine-lines__item:last-child {
+  border-bottom: none;
+}
+
+.engine-lines__row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
+  text-align: left;
+  transition: background-color var(--dur-ui) var(--ease-out);
+}
+
+.engine-lines__row:hover {
+  background-color: var(--surface-2);
+}
+
+.engine-lines__pv {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--text-sm);
+  color: var(--text);
+  min-width: 0;
+}
+
+.engine-lines__token {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.engine-lines__num {
+  color: var(--muted);
+}
+
+/* Shared eval chip (used in Coach bubble and Engine lines) */
+.eval-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-control);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+
+.eval-chip--sm {
+  min-width: 48px;
+  padding: 2px 5px;
+  font-size: 11px;
+}
+
+.eval-chip--white {
+  background-color: var(--eval-white);
+  color: var(--eval-white-ink);
+  border-color: var(--line);
+}
+
+.eval-chip--black {
+  background-color: var(--eval-black);
+  color: var(--eval-black-ink);
+  border-color: var(--line);
+}
+
+.eval-chip--equal {
+  background-color: var(--surface-2);
+  color: var(--text);
+  border-color: var(--line);
+}

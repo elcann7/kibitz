@@ -2,8 +2,8 @@ import type { Translations } from './en';
 
 export const az: Translations = {
   // Brand & App
-  'app.name': 'Outpost',
-  'app.tagline': 'Şəxsi şahmat öyrənmə bazası',
+  'app.name': 'Kibitz',
+  'app.tagline': 'Lokal-ilk şahmat təhlil və məşq tətbiqi',
 
   // Navigation
   'nav.today': 'Bu gün',
@@ -65,7 +65,7 @@ export const az: Translations = {
 
   // First-run onboarding (SPEC §6.1)
   'onboarding.title': 'chess.com hesabını qoş',
-  'onboarding.description': 'Outpost yalnız chess.com açıq arxiv API-sindən bitmiş oyunlarını oxuyur — canlı oyunlara heç vaxt toxunmur. Təhlil brauzerində Stockfish 19 ilə lokal aparılır.',
+  'onboarding.description': 'Kibitz yalnız chess.com açıq arxiv API-sindən bitmiş oyunlarını oxuyur — canlı oyunlara heç vaxt toxunmur. Təhlil brauzerində Stockfish 19 ilə lokal aparılır.',
   'onboarding.placeholder': 'chess.com istifadəçi adı',
   'onboarding.submit': 'Oyunları idxal et',
   'onboarding.orPastePgn': 'Və ya PGN-i birbaşa yapışdır',
@@ -143,13 +143,26 @@ export const az: Translations = {
   'review.btn.prev': 'Əvvəlki',
   'review.btn.first': 'Başlanğıc',
   'review.btn.last': 'Son',
+  'review.btn.play': 'Avto-oynat',
+  'review.btn.pause': 'Dayandır',
+  'review.btn.backToGame': 'Oyuna qayıt',
+  'review.btn.engineLines': 'Mühərrik xətləri',
+  'review.variation.title': 'Variasiya',
+  'review.variation.branchFrom': '{move}-ci gedişdən',
+  'review.variation.analysing': 'Variasiya təhlil edilir…',
+  'review.variation.atBranch': 'Şaxələnmə nöqtəsi — → ilə irəlilə və ya gediş oyna.',
+  'review.engine.title': 'Stockfish 19',
+  'review.engine.depth': 'd{depth}',
+  'review.engine.thinking': 'Hesablanır…',
+  'review.engine.terminalMate': 'Checkmate',
+  'review.engine.terminalDraw': 'Heç-heçə',
   'review.retry.prompt': 'Taxtada daha yaxşı gediş tap ({san} əvəzinə).',
   'review.retry.checking': 'Gedişin yoxlanılır…',
   'review.retry.success': '{san} əladır! Bu gediş mövqeni qoruyur.',
   'review.retry.fail': '{san} {loss}% şans itirir. Yenidən yoxla və ya ən yaxşını göstər.',
   'review.graph.label': 'Qiymətləndirmə qrafiki',
   'review.moves.label': 'Gedişlər',
-  'review.shortcuts': '←/→ gedişlər · Home/End · B ən yaxşı · R sına · F çevir',
+  'review.shortcuts': '←/→ gedişlər · Esc qayıt · B ən yaxşı · R sına · F çevir',
   'review.depthTag': 'Dərinlik {depth}',
 
   // Puzzles screen (SPEC §6.4)
@@ -209,7 +222,9 @@ export const az: Translations = {
 
   // Openings screens (SPEC §6.5)
   'openings.title': 'Açılışlar',
-  'openings.subtitle': '600 → 1500 prinsipial kurslar, Gambit kitabxanası və aralıqlı təkrar məşqi.',
+  'openings.subtitle': 'Sistemli açılış kursları, Gambit kitabxanası və aralıqlı təkrar məşqi.',
+  'openings.level.beginner': 'Başlanğıc',
+  'openings.level.beginnerIntermediate': 'Başlanğıc–Orta',
   'openings.dueTodayLabel': 'Bu gün təkrar',
   'openings.dueTodayCount': '{count} kart vaxtıdır',
   'openings.allCaughtUp': 'Hamısı təkrarlanıb',
@@ -270,8 +285,11 @@ export const az: Translations = {
   'settings.section.account': 'chess.com Profili',
   'settings.username.label': 'İstifadəçi adı',
   'settings.username.placeholder': 'məs. elcan_chess',
-  'settings.username.hint': 'Yalnız oyunsonrası: Outpost yalnız chess.com açıq arxiv API-sindən bitmiş oyunları oxuyur.',
+  'settings.username.hint': 'Yalnız oyunsonrası: Kibitz yalnız chess.com açıq arxiv API-sindən bitmiş oyunları oxuyur.',
   'settings.username.saved': 'İstifadəçi adı yadda saxlandı',
+  'settings.targetRating.label': 'Hədəf reytinq',
+  'settings.targetRating.hint': 'Tətbiqdə göstərilən hədəf reytinq. Standart olaraq chess.com rapid reytinqin növbəti 100-ə yuvarlaqlaşdırılıb +200 artırılır (məlum deyilsə 1200).',
+  'settings.targetRating.saved': 'Hədəf reytinq yadda saxlandı',
 
   'settings.section.appearance': 'Görünüş',
   'settings.language.label': 'İnterfeys dili',
@@ -313,12 +331,12 @@ export const az: Translations = {
   'settings.data.clearCache': 'Eval keşini təmizlə',
   'settings.data.exported': 'Ehtiyat nüsxə endirildi',
   'settings.data.imported': 'Ehtiyat nüsxə uğurla idxal olundu',
-  'settings.data.importError': 'Fayl idxal olunmadı: etibarsız Outpost JSON faylı',
+  'settings.data.importError': 'Fayl idxal olunmadı: etibarsız Kibitz JSON faylı',
   'settings.data.cacheCleared': '{count} keşlənmiş mövqe təmizləndi',
 
   'settings.section.about': 'Haqqında və Lisenziyalar',
-  'settings.about.desc': 'Outpost 600-dən 1500 reytinqə qalxmaq üçün qurulmuş lokal-ilk şahmat öyrənmə tətbiqidir.',
-  'settings.about.appLicence': 'Outpost — GPL-3.0',
+  'settings.about.desc': 'Kibitz bütün səviyyələrdən olan oyunçular üçün lokal-ilk şahmat təhlil və məşq tətbiqidir.',
+  'settings.about.appLicence': 'Kibitz — GPL-3.0',
   'settings.about.stockfish': 'Stockfish 19 — GPL-3.0',
   'settings.about.cburnett': 'cburnett SVG fiqurları — Colin M.L. Burnett (CC BY-SA 3.0, Lichess)',
   'settings.about.chessjs': 'chess.js — BSD-2-Clause',

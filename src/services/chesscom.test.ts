@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { mapChessComGameToRecord, type ChessComApiGame } from './chesscom';
+import {
+  computeDefaultTargetRating,
+  computeInitialPuzzleRating,
+  mapChessComGameToRecord,
+  type ChessComApiGame,
+} from './chesscom';
 
 const SAMPLE_API_GAME: ChessComApiGame = {
   url: 'https://www.chess.com/game/live/123456',
@@ -46,5 +51,24 @@ describe('chess.com game mapper', () => {
     expect(rec?.playerColor).toBe('black');
     expect(rec?.result).toBe('loss');
     expect(rec?.status).toBe('idle');
+  });
+});
+
+describe('chess.com rating defaults', () => {
+  it('computes default Target rating as rapid rounded up to next 100 plus 200, or 1200 when unknown', () => {
+    expect(computeDefaultTargetRating(null)).toBe(1200);
+    expect(computeDefaultTargetRating(undefined)).toBe(1200);
+    expect(computeDefaultTargetRating(640)).toBe(900);
+    expect(computeDefaultTargetRating(1200)).toBe(1400);
+    expect(computeDefaultTargetRating(1510)).toBe(1800);
+    expect(computeDefaultTargetRating(2050)).toBe(2300);
+  });
+
+  it('seeds initial puzzle rating from rapid, else blitz, else 1200, clamped 400..2600', () => {
+    expect(computeInitialPuzzleRating({ rapid: 1640, blitz: 1500 })).toBe(1640);
+    expect(computeInitialPuzzleRating({ rapid: null, blitz: 1850 })).toBe(1850);
+    expect(computeInitialPuzzleRating({ rapid: null, blitz: null })).toBe(1200);
+    expect(computeInitialPuzzleRating({ rapid: 250 })).toBe(400);
+    expect(computeInitialPuzzleRating({ rapid: 2950 })).toBe(2600);
   });
 });

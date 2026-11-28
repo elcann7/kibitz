@@ -76,6 +76,11 @@ export function OpeningsPage() {
                         ? t('openings.sideWhite')
                         : t('openings.sideBlack')}
                     </span>
+                    <span className="course-row__level">
+                      {course.id === 'principles'
+                        ? t('openings.level.beginner')
+                        : t('openings.level.beginnerIntermediate')}
+                    </span>
                   </div>
 
                   <div className="course-row__stats font-mono">

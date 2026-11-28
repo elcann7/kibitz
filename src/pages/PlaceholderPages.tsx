@@ -6,6 +6,7 @@ import { useI18n } from '../i18n/useI18n';
 import type { TranslationKey } from '../i18n';
 import { ConnectAccountForm } from '../components/ConnectAccountForm';
 import { PastePgnDialog } from '../components/PastePgnDialog';
+import { computeDefaultTargetRating } from '../services/chesscom';
 import './PlaceholderPages.css';
 
 export function TodayPage() {
@@ -13,7 +14,15 @@ export function TodayPage() {
   const navigate = useNavigate();
   const initialized = useAppStore((s) => s.initialized);
   const username = useAppStore((s) => s.settings.username);
+  const rapidRating = useAppStore((s) => s.settings.chessComRapidRating);
+  const storedTargetRating = useAppStore((s) => s.settings.targetRating);
   const [pgnOpen, setPgnOpen] = useState(false);
+
+  const targetRating = storedTargetRating ?? computeDefaultTargetRating(rapidRating);
+  const goalPct =
+    typeof rapidRating === 'number' && rapidRating > 0 && targetRating > 0
+      ? Math.max(4, Math.min(100, Math.round((rapidRating / targetRating) * 100)))
+      : 0;
 
   if (initialized && !username.trim()) {
     return (
@@ -48,10 +57,12 @@ export function TodayPage() {
       <div className="placeholder-goal">
         <div className="placeholder-goal__row">
           <span className="placeholder-goal__label">{t('today.goalLabel')}</span>
-          <span className="placeholder-goal__numbers">600 → 1500</span>
+          <span className="placeholder-goal__numbers">
+            {rapidRating ? `${rapidRating} → ${targetRating}` : `${targetRating}`}
+          </span>
         </div>
         <div className="placeholder-goal__track" aria-hidden="true">
-          <div className="placeholder-goal__fill" />
+          <div className="placeholder-goal__fill" style={{ width: `${goalPct}%` }} />
         </div>
       </div>
 

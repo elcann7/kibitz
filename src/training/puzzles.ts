@@ -1,7 +1,7 @@
 /**
  * Lichess puzzle dataset loader, lazy bucket cache, and human theme names.
  *
- * Data format in public/puzzles/{400..1800}.json:
+ * Data format in public/puzzles/index.json and bucket JSON files:
  * - fen: position BEFORE the opponent's setup move
  * - moves: space-separated UCI; moves[0] = opponent's setup move (auto-played),
  *   moves[1], moves[3], ... = solver moves; moves[2], moves[4], ... = opponent replies.
@@ -134,7 +134,7 @@ export const THEME_LABELS: Record<string, string> = {
 };
 
 /**
- * Pedagogical ordering for the Themes tab so core 600->1500 tactical themes
+ * Pedagogical ordering for the Themes tab so core tactical themes
  * appear first, followed by checkmate patterns, endgames, and other tags.
  */
 export const FEATURED_THEME_ORDER: readonly string[] = [
@@ -258,13 +258,22 @@ export async function loadPuzzleIndex(): Promise<PuzzleIndex> {
 }
 
 export function clampBucketFrom(rating: number, buckets: readonly PuzzleBucketMeta[]): number {
-  const first = buckets[0];
-  const last = buckets[buckets.length - 1];
-  if (!first || !last) return 600;
-  const rounded = Math.floor(rating / 100) * 100;
-  if (rounded <= first.from) return first.from;
-  if (rounded >= last.from) return last.from;
-  return rounded;
+  if (buckets.length === 0) return 1200;
+  // Prefer a bucket whose [from, to] range contains `rating`
+  const exact = buckets.find((b) => rating >= b.from && rating <= b.to);
+  if (exact) return exact.from;
+  // Otherwise pick the nearest bucket from index.json
+  let best = buckets[0]!;
+  let bestDist = Math.abs(rating - (best.from + best.to) / 2);
+  for (let i = 1; i < buckets.length; i += 1) {
+    const b = buckets[i]!;
+    const dist = Math.abs(rating - (b.from + b.to) / 2);
+    if (dist < bestDist) {
+      best = b;
+      bestDist = dist;
+    }
+  }
+  return best.from;
 }
 
 export async function loadPuzzleBucket(bucketFrom: number): Promise<PuzzleItem[]> {

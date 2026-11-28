@@ -29,7 +29,7 @@ const CLASS_ORDER: readonly Classification[] = [
 
 function formatAcc(value: number | null): string {
   if (value === null || !Number.isFinite(value)) return '—';
-  return `${value.toFixed(1)}`;
+  return value.toFixed(1);
 }
 
 export function ReviewSummary({
@@ -64,7 +64,7 @@ export function ReviewSummary({
         )}
       </header>
 
-      {/* Both players' accuracy (large Plex Mono numbers, no fake ratings) */}
+      {/* Both players with accuracy in boxed Plex Mono numbers (no fake game ratings) */}
       <section className="review-summary__accuracies" aria-label={t('review.accuracy')}>
         <div
           className={
@@ -82,9 +82,8 @@ export function ReviewSummary({
               </span>
             )}
           </div>
-          <div className="review-summary__acc-value font-mono">
-            {formatAcc(analysis.whiteAccuracy)}
-            <span className="review-summary__acc-unit">%</span>
+          <div className="review-summary__acc-box review-summary__acc-box--white font-mono">
+            <span>{formatAcc(analysis.whiteAccuracy)}</span>
           </div>
           <div className="review-summary__acc-label">{t('review.accuracy')}</div>
         </div>
@@ -105,9 +104,8 @@ export function ReviewSummary({
               </span>
             )}
           </div>
-          <div className="review-summary__acc-value font-mono">
-            {formatAcc(analysis.blackAccuracy)}
-            <span className="review-summary__acc-unit">%</span>
+          <div className="review-summary__acc-box review-summary__acc-box--black font-mono">
+            <span>{formatAcc(analysis.blackAccuracy)}</span>
           </div>
           <div className="review-summary__acc-label">{t('review.accuracy')}</div>
         </div>
@@ -132,7 +130,7 @@ export function ReviewSummary({
                   <td
                     className={
                       wCount > 0
-                        ? 'summary-table__num font-mono'
+                        ? `summary-table__num summary-table__num--${cls} font-mono`
                         : 'summary-table__num summary-table__num--zero font-mono'
                     }
                   >
@@ -145,7 +143,7 @@ export function ReviewSummary({
                   <td
                     className={
                       bCount > 0
-                        ? 'summary-table__num font-mono'
+                        ? `summary-table__num summary-table__num--${cls} font-mono`
                         : 'summary-table__num summary-table__num--zero font-mono'
                     }
                   >
@@ -159,7 +157,11 @@ export function ReviewSummary({
       </section>
 
       <div className="review-summary__actions">
-        <button type="button" className="btn btn-primary" onClick={onStartReview}>
+        <button
+          type="button"
+          className="btn btn-primary review-summary__start-btn"
+          onClick={onStartReview}
+        >
           <span>{t('review.startReview')}</span>
           <ArrowRight size={15} strokeWidth={1.75} />
         </button>

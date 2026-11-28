@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowRight, FileText } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
+import { syncChessComProfileRatings } from '../services/chesscom';
 import './ConnectAccountForm.css';
 
 interface ConnectAccountFormProps {
@@ -15,6 +16,7 @@ export function ConnectAccountForm({
 }: ConnectAccountFormProps) {
   const { t } = useI18n();
   const updateSettings = useAppStore((s) => s.updateSettings);
+  const hydrate = useAppStore((s) => s.hydrate);
   const [username, setUsername] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -25,6 +27,8 @@ export function ConnectAccountForm({
     setSubmitting(true);
     try {
       await updateSettings({ username: cleaned });
+      await syncChessComProfileRatings(cleaned);
+      await hydrate();
       onConnected?.(cleaned);
     } finally {
       setSubmitting(false);

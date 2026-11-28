@@ -1,7 +1,7 @@
 export const en = {
   // Brand & App
-  'app.name': 'Outpost',
-  'app.tagline': 'Personal chess learning base',
+  'app.name': 'Kibitz',
+  'app.tagline': 'Local-first chess review & training',
 
   // Navigation
   'nav.today': 'Today',
@@ -63,7 +63,7 @@ export const en = {
 
   // First-run onboarding (SPEC §6.1)
   'onboarding.title': 'Connect your chess.com account',
-  'onboarding.description': 'Outpost fetches only your finished public games from the chess.com archive API — never live games. Analysis runs locally in your browser with Stockfish 19.',
+  'onboarding.description': 'Kibitz fetches only your finished public games from the chess.com archive API — never live games. Analysis runs locally in your browser with Stockfish 19.',
   'onboarding.placeholder': 'chess.com username',
   'onboarding.submit': 'Import games',
   'onboarding.orPastePgn': 'Or paste a PGN directly',
@@ -141,13 +141,26 @@ export const en = {
   'review.btn.prev': 'Previous',
   'review.btn.first': 'Start',
   'review.btn.last': 'End',
+  'review.btn.play': 'Auto-play',
+  'review.btn.pause': 'Pause',
+  'review.btn.backToGame': 'Back to game',
+  'review.btn.engineLines': 'Engine lines',
+  'review.variation.title': 'Variation',
+  'review.variation.branchFrom': 'From move {move}',
+  'review.variation.analysing': 'Evaluating variation…',
+  'review.variation.atBranch': 'Branch point — step forward with → or play a move.',
+  'review.engine.title': 'Stockfish 19',
+  'review.engine.depth': 'd{depth}',
+  'review.engine.thinking': 'Calculating…',
+  'review.engine.terminalMate': 'Checkmate',
+  'review.engine.terminalDraw': 'Draw',
   'review.retry.prompt': 'Find a better move on the board (instead of {san}).',
   'review.retry.checking': 'Checking your move…',
   'review.retry.success': '{san} works! That keeps the position strong.',
   'review.retry.fail': '{san} loses {loss}% win chance. Try again or show best.',
   'review.graph.label': 'Evaluation graph',
   'review.moves.label': 'Moves',
-  'review.shortcuts': '←/→ moves · Home/End · B best · R retry · F flip',
+  'review.shortcuts': '←/→ moves · Esc back · B best · R retry · F flip',
   'review.depthTag': 'Depth {depth}',
 
   // Puzzles screen (SPEC §6.4)
@@ -207,7 +220,9 @@ export const en = {
 
   // Openings screens (SPEC §6.5)
   'openings.title': 'Openings',
-  'openings.subtitle': 'Principled 600 → 1500 courses, Gambit library, and spaced-repetition drill.',
+  'openings.subtitle': 'Structured opening courses, Gambit library, and spaced-repetition drill.',
+  'openings.level.beginner': 'Beginner',
+  'openings.level.beginnerIntermediate': 'Beginner–Intermediate',
   'openings.dueTodayLabel': 'Due today',
   'openings.dueTodayCount': '{count} cards due',
   'openings.allCaughtUp': 'All caught up',
@@ -268,8 +283,11 @@ export const en = {
   'settings.section.account': 'chess.com Profile',
   'settings.username.label': 'Username',
   'settings.username.placeholder': 'e.g. hikaru',
-  'settings.username.hint': 'Post-game only: Outpost only reads finished games from the public chess.com archive API.',
+  'settings.username.hint': 'Post-game only: Kibitz only reads finished games from the public chess.com archive API.',
   'settings.username.saved': 'Username saved',
+  'settings.targetRating.label': 'Target rating',
+  'settings.targetRating.hint': 'Goal rating shown across the app. Defaults to your rapid rating rounded up to the next 100 plus 200 (or 1200 when unknown).',
+  'settings.targetRating.saved': 'Target rating saved',
 
   'settings.section.appearance': 'Appearance',
   'settings.language.label': 'Interface language',
@@ -311,12 +329,12 @@ export const en = {
   'settings.data.clearCache': 'Clear eval cache',
   'settings.data.exported': 'Backup downloaded',
   'settings.data.imported': 'Backup imported successfully',
-  'settings.data.importError': 'Could not import file: invalid Outpost JSON backup',
+  'settings.data.importError': 'Could not import file: invalid Kibitz JSON backup',
   'settings.data.cacheCleared': 'Cleared {count} cached positions',
 
   'settings.section.about': 'About & Licences',
-  'settings.about.desc': 'Outpost is a local-first chess learning app built for moving from 600 to 1500.',
-  'settings.about.appLicence': 'Outpost — GPL-3.0',
+  'settings.about.desc': 'Kibitz is a local-first chess analysis and training app for players of all levels.',
+  'settings.about.appLicence': 'Kibitz — GPL-3.0',
   'settings.about.stockfish': 'Stockfish 19 — GPL-3.0',
   'settings.about.cburnett': 'cburnett SVG pieces — Colin M.L. Burnett (CC BY-SA 3.0, via Lichess)',
   'settings.about.chessjs': 'chess.js — BSD-2-Clause',

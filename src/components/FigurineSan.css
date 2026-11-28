@@ -1,0 +1,25 @@
+.figurine-san {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  vertical-align: middle;
+  line-height: 1;
+}
+
+.figurine-san__piece {
+  width: 1.18em;
+  height: 1.18em;
+  display: inline-block;
+  flex-shrink: 0;
+  object-fit: contain;
+  transform: translateY(-0.5px);
+}
+
+/* Crisp 1px contrast rim for black cburnett pieces on dark graphite surfaces */
+[data-theme='dark'] .figurine-san__piece--b {
+  filter: drop-shadow(0 0 0.65px rgba(236, 232, 225, 0.72));
+}
+
+.figurine-san__text {
+  line-height: inherit;
+}

@@ -53,6 +53,118 @@ export interface SyncResult {
   notModified: boolean;
 }
 
+export interface ChessComStatsResponse {
+  chess_rapid?: { last?: { rating?: number } };
+  chess_blitz?: { last?: { rating?: number } };
+  chess_bullet?: { last?: { rating?: number } };
+  chess_daily?: { last?: { rating?: number } };
+}
+
+export interface ChessComPlayerRatings {
+  rapid: number | null;
+  blitz: number | null;
+}
+
+/**
+ * Default Target rating: rapid rating rounded up to the next 100 plus 200,
+ * or 1200 when unknown.
+ */
+export function computeDefaultTargetRating(rapidRating: number | null | undefined): number {
+  if (typeof rapidRating !== 'number' || !Number.isFinite(rapidRating) || rapidRating <= 0) {
+    return 1200;
+  }
+  const roundedUp = Math.ceil(rapidRating / 100) * 100;
+  return Math.max(400, Math.min(3000, roundedUp + 200));
+}
+
+/**
+ * Initial puzzle Glicko rating on first connect:
+ * chess.com rapid, else blitz, else 1200; clamped to 400..2600.
+ */
+export function computeInitialPuzzleRating(ratings: {
+  rapid?: number | null;
+  blitz?: number | null;
+}): number {
+  const raw =
+    typeof ratings.rapid === 'number' && Number.isFinite(ratings.rapid) && ratings.rapid > 0
+      ? ratings.rapid
+      : typeof ratings.blitz === 'number' && Number.isFinite(ratings.blitz) && ratings.blitz > 0
+        ? ratings.blitz
+        : 1200;
+  return Math.round(Math.max(400, Math.min(2600, raw)));
+}
+
+/**
+ * Fetches current rapid and blitz ratings from GET /pub/player/{u}/stats.
+ */
+export async function fetchChessComStats(
+  usernameRaw: string,
+  signal?: AbortSignal,
+): Promise<ChessComPlayerRatings> {
+  const username = usernameRaw.trim().toLowerCase();
+  if (!username) return { rapid: null, blitz: null };
+
+  const url = `${CHESS_COM_BASE}/player/${encodeURIComponent(username)}/stats`;
+  const res = await fetchJsonConditional<ChessComStatsResponse>(url, undefined, signal);
+  const rapidRaw = res.data?.chess_rapid?.last?.rating;
+  const blitzRaw = res.data?.chess_blitz?.last?.rating;
+  return {
+    rapid: typeof rapidRaw === 'number' && Number.isFinite(rapidRaw) && rapidRaw > 0 ? rapidRaw : null,
+    blitz: typeof blitzRaw === 'number' && Number.isFinite(blitzRaw) && blitzRaw > 0 ? blitzRaw : null,
+  };
+}
+
+/**
+ * Fetches player ratings from chess.com and persists:
+ * - latest rapid/blitz ratings
+ * - default targetRating (unless user explicitly set one)
+ * - initial puzzle Glicko rating (rapid, else blitz, else 1200; RD 350; clamp 400-2600)
+ *   on first connect when no puzzle rating has been initialised yet.
+ */
+export async function syncChessComProfileRatings(
+  usernameRaw: string,
+  signal?: AbortSignal,
+): Promise<ChessComPlayerRatings | null> {
+  const username = usernameRaw.trim().toLowerCase();
+  if (!username) return null;
+
+  let ratings: ChessComPlayerRatings;
+  try {
+    ratings = await fetchChessComStats(username, signal);
+  } catch {
+    return null;
+  }
+
+  const settings = await loadSettings();
+  const patch: Record<string, unknown> = {};
+
+  if (ratings.rapid !== null) {
+    patch.chessComRapidRating = Math.round(ratings.rapid);
+  }
+  if (ratings.blitz !== null) {
+    patch.chessComBlitzRating = Math.round(ratings.blitz);
+  }
+  if (!settings.targetRatingExplicit) {
+    patch.targetRating = computeDefaultTargetRating(ratings.rapid);
+  }
+
+  if (!settings.puzzleRatingInitializedFor) {
+    const solvedAny = await db.puzzleProgress.filter((p) => p.attempts > 0).count();
+    if (solvedAny === 0) {
+      patch.puzzleRating = computeInitialPuzzleRating(ratings);
+      patch.puzzleRd = 350;
+      patch.puzzleVol = 0.06;
+    }
+    patch.puzzleRatingInitializedFor = username;
+  }
+
+  if (Object.keys(patch).length > 0) {
+    await saveSettingsPatch(patch);
+  }
+
+  return ratings;
+}
+
 function mapTimeClass(raw: string | undefined, timeControl: string): TimeClass {
   if (raw === 'bullet' || raw === 'blitz' || raw === 'rapid' || raw === 'daily') {
     return raw;
@@ -248,6 +360,9 @@ export async function syncChessComGames(
       lastSyncAt: Date.now(),
       initialImportUsername: username,
     });
+    if (isFirstImport || !settings.puzzleRatingInitializedFor || settings.chessComRapidRating === undefined) {
+      await syncChessComProfileRatings(username, options?.signal);
+    }
     return { importedCount: 0, queuedIds: [], totalChecked: 0, notModified: false };
   }
 
@@ -307,6 +422,10 @@ export async function syncChessComGames(
     archiveEtags: etags,
     initialImportUsername: username,
   });
+
+  if (isFirstImport || !settings.puzzleRatingInitializedFor || settings.chessComRapidRating === undefined) {
+    await syncChessComProfileRatings(username, options?.signal);
+  }
 
   const queuedIds: string[] = [];
   if (settings.autoAnalyse) {

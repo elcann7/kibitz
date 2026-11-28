@@ -16,6 +16,7 @@ export function useChessComPoller() {
   const initialized = useAppStore((s) => s.initialized);
   const username = useAppStore((s) => s.settings.username);
   const setSyncStatus = useAppStore((s) => s.setSyncStatus);
+  const hydrate = useAppStore((s) => s.hydrate);
 
   const inFlightRef = useRef(false);
   const backoffMsRef = useRef(BASE_POLL_MS);
@@ -44,6 +45,7 @@ export function useChessComPoller() {
           forceFullInitial,
           signal: controller.signal,
         });
+        await hydrate();
         backoffMsRef.current = BASE_POLL_MS;
         setSyncStatus('idle', Date.now(), null);
         return res;
@@ -82,7 +84,7 @@ export function useChessComPoller() {
         }
       }
     },
-    [setSyncStatus],
+    [hydrate, setSyncStatus],
   );
 
   // Resume pending analyses on app boot

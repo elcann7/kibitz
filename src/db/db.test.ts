@@ -12,8 +12,10 @@ describe('db helpers', () => {
     expect(defaults.soundVolume).toBe(0.4);
     expect(defaults.engineDepth).toBe(16);
     expect(defaults.autoAnalyse).toBe(true);
-    expect(defaults.puzzleRating).toBe(600);
+    expect(defaults.puzzleRating).toBe(1200);
     expect(defaults.puzzleRd).toBe(350);
+    expect(defaults.targetRating).toBe(1200);
+    expect(defaults.targetRatingExplicit).toBe(false);
   });
 
   it('validates export bundle structure', () => {

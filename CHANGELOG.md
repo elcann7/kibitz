@@ -1,5 +1,32 @@
 # Changelog
 
+## Product Review Polish — Kibitz Rename, General Audience & Free Analysis (2026-11-28)
+
+### Built
+- **Renamed to Kibitz:** Updated all user-visible branding across sidebar wordmark, `<title>`, i18n (`az.ts` + `en.ts`), Settings/About, backup filename (`kibitz-backup-*.json`), `package.json` (`"name": "kibitz"`), `SPEC.md`, and `README.md`. Kept the Dexie database name (`outpost-db`) unchanged so existing local user data survives intact.
+- **General Audience (up to ~2000+ Elo):**
+  - Removed all `600 → 1500` and beginner-only copy across UI and i18n.
+  - Added a configurable **Target rating** setting (`SettingsPage.tsx`, `SettingsRecord.targetRating`) defaulting to the user's chess.com rapid rating rounded up to the next 100 plus 200 (or `1200` when unknown); Today goal bar uses it.
+  - On first connect, fetches `/pub/player/{u}/stats` (`fetchChessComStats` / `syncChessComProfileRatings`) to seed the initial Glicko-2 puzzle rating from chess.com rapid (else blitz, else `1200`, RD `350`, clamped `400–2600`) instead of a fixed `600`.
+  - Updated puzzle bucket selection (`clampBucketFrom` in `src/training/puzzles.ts`) to resolve dynamically from `public/puzzles/index.json` across the full `400–2699` range with zero hardcoded bucket names, and raised personal puzzle rating clamp to `2699`.
+  - Updated Openings page with a neutral subtitle and per-course level labels (`principles` = Beginner, all other courses = Beginner–Intermediate).
+- **Premium Review Layout (`ReviewPage.tsx`, `ReviewSummary.tsx`, `FigurineSan.tsx`):**
+  - Rebuilt Summary screen with both players' accuracies in boxed Plex Mono readouts, class-coloured counts table, and prominent primary `Start review` button.
+  - Reordered Review right panel: Coach bubble (`ClassBadge` + headline + Plex Mono eval chip on the right + 1–3 Source Serif sentences) → full-width primary `Next` button → Move list in **figurine notation** (cburnett piece SVGs before SAN, `ClassBadge` before each move, class-coloured SAN for Brilliant/Great/Best/Mistake/Blunder) → Eval graph → 5-button playback bar (`first / prev / play-pause autoplay at 1.2 s per move / next / last`).
+- **Free Analysis & Live Variations (`src/engine/liveEngine.ts`, `src/components/Review/EngineLinesPanel.tsx`, `ReviewPage.tsx`):**
+  - Board is always interactive in Review. Playing a move that differs from the game branches into a variation from the current ply; playing a move earlier in a variation truncates the tail.
+  - Added a **Variation** panel showing variation moves in figurine SAN, `Back to game` button, and `Esc` shortcut returning to the branching ply, with `←`/`→` stepping inside the variation.
+  - Built a dedicated, separate streaming Stockfish worker (`LiveStockfishEngine`) running `MultiPV 3` with `go infinite`, throttled to ~5 updates/sec, stopping automatically at depth 22 or after 8 s, restarting cleanly on each position, and terminating on leaving Review.
+  - Displays live Eval bar and top 3 engine lines (eval chip + first 6 moves in figurine SAN; clicking a line plays its first move) automatically in variations and optionally in normal positions via the **Engine lines** toggle.
+  - Classifies each user variation move via lead-owned `classifyPly()` and renders its animated `ClassBadge` on the board square and coach text via `explain()`.
+  - Window-level keyboard handling (`←`/`→`/`Esc`/`Home`/`End`/`B`/`R`/`F`) stays active regardless of board/button clicks (ignoring text inputs only).
+- **Tests:** Added unit tests in `src/engine/liveEngine.test.ts` and `src/services/chesscom.test.ts` covering PV-to-SAN conversion, eval chips, MultiPV 3 streaming snapshots, figurine SAN parsing, dynamic 400–2699 bucket lookup, and rating defaults.
+
+### Known Missing (Planned for Phase 5)
+- Live Today checklist metrics/stats and streak tracking (Phase 5).
+- Progress screen rating chart, phase/motif weakness profile, and weekly focus links (Phase 5).
+- README screenshots and removal of temporary `/dev/board` sandbox (Phase 5).
+
 ## Phases 3 & 4 — Puzzles + Openings + SM-2 SRS (2026-11-27)
 
 ### Built

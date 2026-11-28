@@ -10,22 +10,44 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
+  Cpu,
+  GitBranch,
   Loader2,
+  Pause,
   Play,
   Repeat,
   RotateCcw,
   Square as StopIcon,
+  Undo2,
 } from 'lucide-react';
 import { db } from '../db';
 import { explain } from '../coach/explain';
+import { lookupOpeningByFen } from '../data/openings';
 import { analysisQueue, type QueueSnapshot } from '../engine/analysisQueue';
+import { classifyPly } from '../engine/classify';
+import {
+  formatPositionEvalChip,
+  LIVE_MAX_DEPTH,
+  LIVE_MAX_TIME_MS,
+  LIVE_MULTI_PV,
+  LiveStockfishEngine,
+} from '../engine/liveEngine';
 import { quickCheckEngine } from '../engine/stockfish';
-import { forColor, positionWinWhite, winWhite } from '../engine/winprob';
+import { forColor, positionWinWhite, sideToMove, winWhite } from '../engine/winprob';
+import type { Classification, PlyInput, PlyResult, PositionEval } from '../engine/types';
 import { playSound } from '../audio/sounds';
 import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
-import { Board, type BoardArrow, type LegalMoveTarget, type PromotionPiece, type Square } from '../components/Board';
+import {
+  Board,
+  type BoardArrow,
+  type LegalMoveTarget,
+  type PromotionPiece,
+  type Square,
+} from '../components/Board';
 import { ClassBadge } from '../components/ClassBadge';
+import { FigurineSan } from '../components/FigurineSan';
+import { EngineLinesPanel } from '../components/Review/EngineLinesPanel';
 import { EvalBar } from '../components/Review/EvalBar';
 import { EvalGraph } from '../components/Review/EvalGraph';
 import { ReviewSummary } from '../components/Review/ReviewSummary';
@@ -42,6 +64,32 @@ interface RetryState {
   lossPct?: number;
 }
 
+interface VariationMove {
+  index: number;
+  moveNumber: number;
+  color: PlayerColor;
+  san: string;
+  uci: string;
+  from: Square;
+  to: Square;
+  captured: boolean;
+  fenBefore: string;
+  fenAfter: string;
+  beforeEval: PositionEval | null;
+  afterEval: PositionEval | null;
+  plyInput: PlyInput | null;
+  plyResult: PlyResult | null;
+  openingName?: string;
+}
+
+interface VariationState {
+  branchPly: number;
+  branchFen: string;
+  moves: VariationMove[];
+  /** -1 = branch point, 0..moves.length-1 = move index inside variation. */
+  cursor: number;
+}
+
 const INITIAL_RETRY: RetryState = {
   active: false,
   checking: false,
@@ -49,6 +97,16 @@ const INITIAL_RETRY: RetryState = {
 };
 
 const EMPTY_MOVES: readonly AnalysedMoveRecord[] = [];
+const AUTOPLAY_INTERVAL_MS = 1200;
+const MIN_CLASSIFY_DEPTH = 8;
+
+const COLORED_SAN_CLASSES = new Set<Classification>([
+  'brilliant',
+  'great',
+  'best',
+  'mistake',
+  'blunder',
+]);
 
 function sameUci(a: string | null | undefined, b: string | null | undefined): boolean {
   if (!a || !b) return false;
@@ -96,6 +154,45 @@ function playMoveFeedbackSound(san: string): void {
   }
 }
 
+function isBetterEval(candidate: PositionEval, current: PositionEval | undefined): boolean {
+  if (!current) return true;
+  if (candidate.terminal && !current.terminal) return true;
+  if (candidate.depth > current.depth) return true;
+  if (candidate.depth === current.depth && candidate.lines.length >= current.lines.length) {
+    return true;
+  }
+  return false;
+}
+
+function buildVariationClassification(
+  move: VariationMove,
+  beforeEval: PositionEval,
+  afterEval: PositionEval,
+  prevMove?: { to: string; captured: boolean },
+  prevClass?: Classification,
+): { plyInput: PlyInput; plyResult: PlyResult; openingName?: string } {
+  const openingAtPly = lookupOpeningByFen(move.fenAfter);
+  const isBook = move.moveNumber <= 15 && openingAtPly !== null;
+
+  const plyInput: PlyInput = {
+    fenBefore: move.fenBefore,
+    playedUci: move.uci,
+    before: beforeEval,
+    after: afterEval,
+    isBook,
+    moveNumber: move.moveNumber,
+    ...(prevMove ? { prevMove } : {}),
+    ...(prevClass ? { prevClass } : {}),
+  };
+
+  const plyResult = classifyPly(plyInput);
+  return {
+    plyInput,
+    plyResult,
+    openingName: openingAtPly?.name,
+  };
+}
+
 export function ReviewPage() {
   const { id: rawId } = useParams<{ id?: string }>();
   const gameId = rawId ? decodeURIComponent(rawId) : undefined;
@@ -114,15 +211,45 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
   const [analysis, setAnalysis] = useState<AnalysisRecord | null | undefined>(undefined);
   const [queueSnap, setQueueSnap] = useState<QueueSnapshot>(() => analysisQueue.getSnapshot());
 
-  // Summary shown first once analysis is ready (SPEC §6.3)
+  // Summary shown first once analysis is ready
   const [view, setView] = useState<'summary' | 'review'>('summary');
   const [plyIndex, setPlyIndex] = useState<number>(0);
   const [orientationOverride, setOrientationOverride] = useState<PlayerColor | null>(null);
   const [showBest, setShowBest] = useState<boolean>(false);
   const [retry, setRetry] = useState<RetryState>(INITIAL_RETRY);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+
+  // Free analysis & live engine state
+  const [variation, setVariation] = useState<VariationState | null>(null);
+  const [engineLinesEnabled, setEngineLinesEnabled] = useState<boolean>(false);
+  const [liveState, setLiveState] = useState<{
+    fen: string;
+    eval: PositionEval | null;
+    done: boolean;
+  } | null>(null);
 
   const retryAbortRef = useRef<AbortController | null>(null);
+  const beforeEvalAbortRef = useRef<AbortController | null>(null);
   const movesListRef = useRef<HTMLDivElement | null>(null);
+  const liveEngineRef = useRef<LiveStockfishEngine | null>(null);
+  const evalByFenRef = useRef<Map<string, PositionEval>>(new Map());
+
+  // Seed eval cache map whenever game analysis loads
+  useEffect(() => {
+    if (!analysis) return;
+    const map = evalByFenRef.current;
+    if (isBetterEval(analysis.initialEval, map.get(analysis.initialFen))) {
+      map.set(analysis.initialFen, analysis.initialEval);
+    }
+    for (const m of analysis.moves) {
+      if (isBetterEval(m.input.before, map.get(m.fenBefore))) {
+        map.set(m.fenBefore, m.input.before);
+      }
+      if (isBetterEval(m.input.after, map.get(m.fenAfter))) {
+        map.set(m.fenAfter, m.input.after);
+      }
+    }
+  }, [analysis]);
 
   // If /review without :id, redirect to latest ready game if any
   useEffect(() => {
@@ -169,11 +296,19 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
     return analysisQueue.subscribe(setQueueSnap);
   }, []);
 
-  // Terminate quick check worker on unmount
+  // Terminate live worker & quickCheck worker when leaving Review
   useEffect(() => {
+    const onBeforeUnload = () => {
+      liveEngineRef.current?.terminate();
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
     return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
       retryAbortRef.current?.abort();
+      beforeEvalAbortRef.current?.abort();
       quickCheckEngine.terminate();
+      liveEngineRef.current?.terminate();
+      liveEngineRef.current = null;
     };
   }, []);
 
@@ -183,6 +318,9 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
   const currentMove: AnalysedMoveRecord | null =
     clampedPly >= 0 ? (moves[clampedPly] ?? null) : null;
 
+  const activeVariationMove: VariationMove | null =
+    variation && variation.cursor >= 0 ? (variation.moves[variation.cursor] ?? null) : null;
+
   const orientation: PlayerColor = orientationOverride ?? game?.playerColor ?? 'white';
 
   const cancelRetry = useCallback(() => {
@@ -191,9 +329,18 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
     setRetry(INITIAL_RETRY);
   }, []);
 
+  const exitVariation = useCallback(() => {
+    beforeEvalAbortRef.current?.abort();
+    setVariation(null);
+    setShowBest(false);
+    setIsPlaying(false);
+  }, []);
+
   const goToPly = useCallback(
     (nextPly: number, withSound = true) => {
       cancelRetry();
+      beforeEvalAbortRef.current?.abort();
+      setVariation(null);
       setShowBest(false);
       const bounded =
         moves.length === 0 ? -1 : Math.max(-1, Math.min(moves.length - 1, nextPly));
@@ -206,8 +353,23 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
     [cancelRetry, moves],
   );
 
+  const stepVariation = useCallback((nextCursor: number, withSound = true) => {
+    setIsPlaying(false);
+    setShowBest(false);
+    setVariation((prev) => {
+      if (!prev) return null;
+      const bounded = Math.max(-1, Math.min(prev.moves.length - 1, nextCursor));
+      if (withSound && bounded >= 0 && bounded !== prev.cursor) {
+        const m = prev.moves[bounded];
+        if (m) playMoveFeedbackSound(m.san);
+      }
+      return { ...prev, cursor: bounded };
+    });
+  }, []);
+
   const toggleRetry = useCallback(() => {
-    if (!currentMove) return;
+    if (!currentMove || variation) return;
+    setIsPlaying(false);
     if (retry.active) {
       cancelRetry();
       return;
@@ -218,7 +380,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
       checking: false,
       status: 'idle',
     });
-  }, [cancelRetry, currentMove, retry.active]);
+  }, [cancelRetry, currentMove, retry.active, variation]);
 
   const toggleFlip = useCallback(() => {
     setOrientationOverride((prev) => {
@@ -227,21 +389,193 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
     });
   }, [game?.playerColor]);
 
+  const toggleAutoplay = useCallback(() => {
+    if (retry.active) cancelRetry();
+    if (variation) {
+      if (variation.cursor >= variation.moves.length - 1) {
+        setIsPlaying(false);
+        return;
+      }
+      setIsPlaying((prev) => !prev);
+      return;
+    }
+    if (moves.length === 0) return;
+    setIsPlaying((prev) => {
+      if (!prev && clampedPly >= moves.length - 1) {
+        goToPly(0, true);
+      }
+      return !prev;
+    });
+  }, [cancelRetry, clampedPly, goToPly, moves.length, retry.active, variation]);
+
+  // Autoplay timer (1.2 s per move)
+  useEffect(() => {
+    if (!isPlaying || view !== 'review' || retry.active || !analysis) return;
+
+    const timerId = window.setTimeout(() => {
+      if (variation) {
+        if (variation.cursor < variation.moves.length - 1) {
+          setVariation((prev) => {
+            if (!prev) return null;
+            const next = prev.cursor + 1;
+            const m = prev.moves[next];
+            if (m) playMoveFeedbackSound(m.san);
+            return { ...prev, cursor: next };
+          });
+        } else {
+          setIsPlaying(false);
+        }
+      } else if (clampedPly < moves.length - 1) {
+        const nextPly = clampedPly + 1;
+        setPlyIndex(nextPly);
+        const move = moves[nextPly];
+        if (move) playMoveFeedbackSound(move.san);
+      } else {
+        setIsPlaying(false);
+      }
+    }, AUTOPLAY_INTERVAL_MS);
+
+    return () => window.clearTimeout(timerId);
+  }, [analysis, clampedPly, isPlaying, moves, retry.active, variation, view]);
+
   // Auto-scroll active move into view in move list
   useEffect(() => {
-    if (view !== 'review' || clampedPly < 0) return;
+    if (view !== 'review' || variation || clampedPly < 0) return;
     const btn = movesListRef.current?.querySelector<HTMLButtonElement>(
       `[data-ply="${clampedPly}"]`,
     );
     btn?.scrollIntoView({ block: 'nearest' });
-  }, [clampedPly, view]);
+  }, [clampedPly, variation, view]);
 
-  // Keyboard shortcuts (SPEC §6.3): ←/→, Home/End, b, r, f
+  // Compute current board FEN (game, retry, or variation)
+  const boardFen = useMemo(() => {
+    if (!analysis) return '';
+    if (retry.active && currentMove) {
+      return retry.displayFen ?? currentMove.input.fenBefore;
+    }
+    if (variation) {
+      if (activeVariationMove) return activeVariationMove.fenAfter;
+      return variation.branchFen;
+    }
+    return currentMove ? currentMove.fenAfter : analysis.initialFen;
+  }, [activeVariationMove, analysis, currentMove, retry.active, retry.displayFen, variation]);
+
+  // Separate live Stockfish worker for variations and optional Engine lines toggle
+  const inVariation = variation !== null;
+  const shouldRunLiveEngine =
+    view === 'review' &&
+    Boolean(analysis) &&
+    Boolean(boardFen) &&
+    !retry.active &&
+    (inVariation || engineLinesEnabled);
+
+  useEffect(() => {
+    if (!shouldRunLiveEngine || !boardFen) {
+      liveEngineRef.current?.stop();
+      return;
+    }
+
+    if (!liveEngineRef.current) {
+      liveEngineRef.current = new LiveStockfishEngine();
+    }
+
+    const targetFen = boardFen;
+
+    liveEngineRef.current.start(targetFen, {
+      threads: engineThreads,
+      multiPv: LIVE_MULTI_PV,
+      maxDepth: LIVE_MAX_DEPTH,
+      maxTimeMs: LIVE_MAX_TIME_MS,
+      onUpdate: (evalSnap, isFinal) => {
+        if (isBetterEval(evalSnap, evalByFenRef.current.get(targetFen))) {
+          evalByFenRef.current.set(targetFen, evalSnap);
+        }
+        setLiveState({ fen: targetFen, eval: evalSnap, done: isFinal });
+
+        // Classify any variation move whose fenAfter matches this live evaluation
+        setVariation((prev) => {
+          if (!prev) return prev;
+          let changed = false;
+          const nextMoves = prev.moves.map((vm, idx) => {
+            if (vm.fenAfter !== targetFen) return vm;
+
+            const prevGameMove =
+              prev.branchPly >= 0 ? moves[prev.branchPly] : undefined;
+            const prevVarMove = idx > 0 ? prev.moves[idx - 1] : undefined;
+            const beforeEval =
+              vm.beforeEval ??
+              evalByFenRef.current.get(vm.fenBefore) ??
+              (idx === 0
+                ? prevGameMove?.input.after ?? analysis?.initialEval ?? null
+                : prevVarMove?.afterEval ?? null);
+
+            const readyToClassify =
+              Boolean(beforeEval) &&
+              (Boolean(evalSnap.terminal) ||
+                evalSnap.depth >= MIN_CLASSIFY_DEPTH ||
+                isFinal);
+
+            if (!readyToClassify || !beforeEval) {
+              changed = true;
+              return { ...vm, beforeEval, afterEval: evalSnap };
+            }
+
+            const prevMoveMeta =
+              idx > 0 && prevVarMove
+                ? { to: prevVarMove.to, captured: prevVarMove.captured }
+                : prevGameMove
+                  ? {
+                      to: prevGameMove.uci.slice(2, 4),
+                      captured: prevGameMove.san.includes('x'),
+                    }
+                  : undefined;
+
+            const prevClass =
+              idx > 0
+                ? prevVarMove?.plyResult?.cls
+                : prevGameMove?.classification;
+
+            const classified = buildVariationClassification(
+              vm,
+              beforeEval,
+              evalSnap,
+              prevMoveMeta,
+              prevClass,
+            );
+
+            changed = true;
+            return {
+              ...vm,
+              beforeEval,
+              afterEval: evalSnap,
+              plyInput: classified.plyInput,
+              plyResult: classified.plyResult,
+              openingName: classified.openingName,
+            };
+          });
+
+          return changed ? { ...prev, moves: nextMoves } : prev;
+        });
+      },
+    });
+
+    return () => {
+      liveEngineRef.current?.stop();
+    };
+  }, [analysis, boardFen, engineThreads, moves, shouldRunLiveEngine]);
+
+  const liveEval: PositionEval | null =
+    shouldRunLiveEngine && liveState && liveState.fen === boardFen ? liveState.eval : null;
+  const liveSearching: boolean =
+    shouldRunLiveEngine && !(liveState && liveState.fen === boardFen && liveState.done);
+
+  // Keyboard shortcuts on window (never broken by clicking board or panel buttons)
   useEffect(() => {
     if (view !== 'review' || !analysis) return;
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -254,21 +588,53 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
       }
 
       switch (event.key) {
+        case 'Escape':
+          if (variation) {
+            event.preventDefault();
+            exitVariation();
+          } else if (retry.active) {
+            event.preventDefault();
+            cancelRetry();
+          } else if (isPlaying) {
+            event.preventDefault();
+            setIsPlaying(false);
+          }
+          break;
         case 'ArrowLeft':
           event.preventDefault();
-          goToPly(clampedPly - 1);
+          setIsPlaying(false);
+          if (variation) {
+            stepVariation(variation.cursor - 1);
+          } else {
+            goToPly(clampedPly - 1);
+          }
           break;
         case 'ArrowRight':
           event.preventDefault();
-          goToPly(clampedPly + 1);
+          setIsPlaying(false);
+          if (variation) {
+            stepVariation(variation.cursor + 1);
+          } else {
+            goToPly(clampedPly + 1);
+          }
           break;
         case 'Home':
           event.preventDefault();
-          goToPly(-1, false);
+          setIsPlaying(false);
+          if (variation) {
+            stepVariation(-1, false);
+          } else {
+            goToPly(-1, false);
+          }
           break;
         case 'End':
           event.preventDefault();
-          goToPly(moves.length - 1, false);
+          setIsPlaying(false);
+          if (variation) {
+            stepVariation(variation.moves.length - 1, false);
+          } else {
+            goToPly(moves.length - 1, false);
+          }
           break;
         case 'b':
         case 'B':
@@ -277,8 +643,10 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
           break;
         case 'r':
         case 'R':
-          event.preventDefault();
-          toggleRetry();
+          if (!variation) {
+            event.preventDefault();
+            toggleRetry();
+          }
           break;
         case 'f':
         case 'F':
@@ -290,10 +658,24 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [analysis, clampedPly, goToPly, moves.length, toggleFlip, toggleRetry, view]);
+  }, [
+    analysis,
+    cancelRetry,
+    clampedPly,
+    exitVariation,
+    goToPly,
+    isPlaying,
+    moves.length,
+    retry.active,
+    stepVariation,
+    toggleFlip,
+    toggleRetry,
+    variation,
+    view,
+  ]);
 
-  // Live coach explanation re-computed whenever language or move changes
-  const explanation = useMemo(() => {
+  // Live coach explanation (game move OR active variation move)
+  const gameExplanation = useMemo(() => {
     if (!currentMove || !analysis) return null;
     return explain(
       currentMove.input,
@@ -303,26 +685,294 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
     );
   }, [analysis, currentMove, lang]);
 
-  // Legal moves callback for Retry mode
-  const getRetryLegalMoves = useCallback(
+  const variationExplanation = useMemo(() => {
+    if (!activeVariationMove?.plyInput || !activeVariationMove?.plyResult) return null;
+    return explain(
+      activeVariationMove.plyInput,
+      activeVariationMove.plyResult,
+      lang,
+      activeVariationMove.openingName,
+    );
+  }, [activeVariationMove, lang]);
+
+  // Legal moves callback (always interactive: Retry or Free Analysis)
+  const getBoardLegalMoves = useCallback(
     (square: Square): LegalMoveTarget[] => {
-      if (!retry.active || !currentMove) return [];
-      const chess = new Chess(currentMove.input.fenBefore);
-      const legal = chess.moves({ square, verbose: true });
-      const seen = new Map<Square, LegalMoveTarget>();
-      for (const m of legal) {
-        const to = m.to as Square;
-        if (!seen.has(to)) {
-          seen.set(to, {
-            to,
-            capture: Boolean(m.captured),
-            promotion: Boolean(m.promotion),
-          });
+      if (!boardFen) return [];
+      try {
+        const chess = new Chess(boardFen);
+        const legal = chess.moves({ square, verbose: true });
+        const seen = new Map<Square, LegalMoveTarget>();
+        for (const m of legal) {
+          const to = m.to as Square;
+          if (!seen.has(to)) {
+            seen.set(to, {
+              to,
+              capture: Boolean(m.captured),
+              promotion: Boolean(m.promotion),
+            });
+          }
         }
+        return [...seen.values()];
+      } catch {
+        return [];
       }
-      return [...seen.values()];
     },
-    [currentMove, retry.active],
+    [boardFen],
+  );
+
+  // Free analysis move handler (board drag/click OR clicking an engine line)
+  const handleFreeMove = useCallback(
+    (from: Square, to: Square, promotion?: PromotionPiece) => {
+      if (!analysis || !boardFen) return;
+      setIsPlaying(false);
+      setShowBest(false);
+
+      const chess = new Chess(boardFen);
+      const moveNumber = chess.moveNumber();
+      const turn = chess.turn();
+      let applied;
+      try {
+        applied = chess.move({ from, to, ...(promotion ? { promotion } : {}) });
+      } catch {
+        return;
+      }
+      if (!applied) return;
+
+      const uci = `${applied.from}${applied.to}${applied.promotion ?? ''}`;
+      const fenAfter = chess.fen();
+      const color: PlayerColor = turn === 'w' ? 'white' : 'black';
+
+      // Case 1: Normal game mode — if move matches next game move, advance main line!
+      if (!variation) {
+        const nextGameMove = moves[clampedPly + 1];
+        if (nextGameMove && sameUci(uci, nextGameMove.uci)) {
+          goToPly(clampedPly + 1, true);
+          return;
+        }
+
+        playMoveFeedbackSound(applied.san);
+
+        const branchEval =
+          evalByFenRef.current.get(boardFen) ??
+          (currentMove ? currentMove.input.after : analysis.initialEval);
+
+        const cachedAfter = evalByFenRef.current.get(fenAfter) ?? null;
+
+        const baseMove: VariationMove = {
+          index: 0,
+          moveNumber,
+          color,
+          san: applied.san,
+          uci,
+          from: applied.from as Square,
+          to: applied.to as Square,
+          captured: Boolean(applied.captured),
+          fenBefore: boardFen,
+          fenAfter,
+          beforeEval: branchEval,
+          afterEval: cachedAfter,
+          plyInput: null,
+          plyResult: null,
+        };
+
+        if (branchEval && cachedAfter && (cachedAfter.terminal || cachedAfter.depth >= MIN_CLASSIFY_DEPTH)) {
+          const prevMoveMeta = currentMove
+            ? {
+                to: currentMove.uci.slice(2, 4),
+                captured: currentMove.san.includes('x'),
+              }
+            : undefined;
+          const classified = buildVariationClassification(
+            baseMove,
+            branchEval,
+            cachedAfter,
+            prevMoveMeta,
+            currentMove?.classification,
+          );
+          baseMove.plyInput = classified.plyInput;
+          baseMove.plyResult = classified.plyResult;
+          baseMove.openingName = classified.openingName;
+        }
+
+        setVariation({
+          branchPly: clampedPly,
+          branchFen: boardFen,
+          moves: [baseMove],
+          cursor: 0,
+        });
+        return;
+      }
+
+      // Case 2: Already in a variation
+      const nextExisting = variation.moves[variation.cursor + 1];
+      if (nextExisting && sameUci(uci, nextExisting.uci)) {
+        stepVariation(variation.cursor + 1, true);
+        return;
+      }
+
+      playMoveFeedbackSound(applied.san);
+
+      // Truncate any future moves when branching earlier in the variation
+      const prefix = variation.moves.slice(0, variation.cursor + 1);
+      const prevVarMove = prefix[prefix.length - 1];
+      const prevGameMove =
+        variation.branchPly >= 0 ? moves[variation.branchPly] : undefined;
+
+      const knownBeforeEval =
+        evalByFenRef.current.get(boardFen) ??
+        (prevVarMove?.afterEval ??
+          (variation.cursor === -1
+            ? prevGameMove?.input.after ?? analysis.initialEval
+            : null));
+
+      const cachedAfter = evalByFenRef.current.get(fenAfter) ?? null;
+      const newIndex = prefix.length;
+
+      const newMove: VariationMove = {
+        index: newIndex,
+        moveNumber,
+        color,
+        san: applied.san,
+        uci,
+        from: applied.from as Square,
+        to: applied.to as Square,
+        captured: Boolean(applied.captured),
+        fenBefore: boardFen,
+        fenAfter,
+        beforeEval: knownBeforeEval,
+        afterEval: cachedAfter,
+        plyInput: null,
+        plyResult: null,
+      };
+
+      if (
+        knownBeforeEval &&
+        cachedAfter &&
+        (cachedAfter.terminal || cachedAfter.depth >= MIN_CLASSIFY_DEPTH)
+      ) {
+        const prevMoveMeta = prevVarMove
+          ? { to: prevVarMove.to, captured: prevVarMove.captured }
+          : prevGameMove
+            ? {
+                to: prevGameMove.uci.slice(2, 4),
+                captured: prevGameMove.san.includes('x'),
+              }
+            : undefined;
+        const prevClass = prevVarMove
+          ? prevVarMove.plyResult?.cls
+          : prevGameMove?.classification;
+        const classified = buildVariationClassification(
+          newMove,
+          knownBeforeEval,
+          cachedAfter,
+          prevMoveMeta,
+          prevClass,
+        );
+        newMove.plyInput = classified.plyInput;
+        newMove.plyResult = classified.plyResult;
+        newMove.openingName = classified.openingName;
+      }
+
+      setVariation({
+        ...variation,
+        moves: [...prefix, newMove],
+        cursor: newIndex,
+      });
+
+      // If user played fast before the previous position had any eval, quickly evaluate fenBefore
+      if (!knownBeforeEval) {
+        beforeEvalAbortRef.current?.abort();
+        const controller = new AbortController();
+        beforeEvalAbortRef.current = controller;
+        const missingFen = boardFen;
+        void quickCheckEngine
+          .evaluate(missingFen, {
+            depth: Math.min(12, engineDepth),
+            threads: engineThreads,
+            multiPv: 2,
+            useCache: true,
+            signal: controller.signal,
+          })
+          .then((pe) => {
+            if (controller.signal.aborted) return;
+            if (isBetterEval(pe, evalByFenRef.current.get(missingFen))) {
+              evalByFenRef.current.set(missingFen, pe);
+            }
+            setVariation((prev) => {
+              if (!prev) return prev;
+              let updated = false;
+              const nextMoves = prev.moves.map((vm, idx) => {
+                if (vm.fenBefore !== missingFen || vm.beforeEval) return vm;
+                updated = true;
+                if (
+                  vm.afterEval &&
+                  (vm.afterEval.terminal || vm.afterEval.depth >= MIN_CLASSIFY_DEPTH)
+                ) {
+                  const prevVm = idx > 0 ? prev.moves[idx - 1] : undefined;
+                  const prevGm =
+                    prev.branchPly >= 0 ? moves[prev.branchPly] : undefined;
+                  const prevMoveMeta = prevVm
+                    ? { to: prevVm.to, captured: prevVm.captured }
+                    : prevGm
+                      ? {
+                          to: prevGm.uci.slice(2, 4),
+                          captured: prevGm.san.includes('x'),
+                        }
+                      : undefined;
+                  const prevClass = prevVm
+                    ? prevVm.plyResult?.cls
+                    : prevGm?.classification;
+                  const classified = buildVariationClassification(
+                    vm,
+                    pe,
+                    vm.afterEval,
+                    prevMoveMeta,
+                    prevClass,
+                  );
+                  return {
+                    ...vm,
+                    beforeEval: pe,
+                    plyInput: classified.plyInput,
+                    plyResult: classified.plyResult,
+                    openingName: classified.openingName,
+                  };
+                }
+                return { ...vm, beforeEval: pe };
+              });
+              return updated ? { ...prev, moves: nextMoves } : prev;
+            });
+          })
+          .catch(() => {
+            // Ignore aborted quick-check
+          });
+      }
+    },
+    [
+      analysis,
+      boardFen,
+      clampedPly,
+      currentMove,
+      engineDepth,
+      engineThreads,
+      goToPly,
+      moves,
+      stepVariation,
+      variation,
+    ],
+  );
+
+  // Clicking an engine PV line plays its first move on the board
+  const handlePlayEngineUci = useCallback(
+    (uci: string) => {
+      if (uci.length < 4) return;
+      const from = uci.slice(0, 2) as Square;
+      const to = uci.slice(2, 4) as Square;
+      const promo =
+        uci.length >= 5 ? (uci[4] as PromotionPiece) : undefined;
+      handleFreeMove(from, to, promo);
+    },
+    [handleFreeMove],
   );
 
   // Handle player move in Retry mode
@@ -562,7 +1212,9 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
         onStartReview={() => {
           setView('review');
           setPlyIndex(moves.length > 0 ? 0 : -1);
+          setVariation(null);
           setShowBest(false);
+          setIsPlaying(false);
           cancelRetry();
         }}
         onReanalyse={() => {
@@ -573,19 +1225,24 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
   }
 
   // --- Interactive Review View ---
-  const boardFen = (() => {
-    if (retry.active && currentMove) {
-      return retry.displayFen ?? currentMove.input.fenBefore;
-    }
-    return currentMove ? currentMove.fenAfter : analysis.initialFen;
-  })();
+  const storedEval = currentMove ? currentMove.input.after : analysis.initialEval;
 
-  const displayedEval = (() => {
+  const displayedEval: PositionEval | null = (() => {
     if (retry.active && currentMove) {
       return currentMove.input.before;
     }
-    return currentMove ? currentMove.input.after : analysis.initialEval;
+    if (variation) {
+      if (liveEval && liveEval.fen === boardFen) return liveEval;
+      if (activeVariationMove?.afterEval) return activeVariationMove.afterEval;
+      return storedEval;
+    }
+    if (engineLinesEnabled && liveEval && liveEval.fen === boardFen && liveEval.depth >= storedEval.depth) {
+      return liveEval;
+    }
+    return storedEval;
   })();
+
+  const evalChip = formatPositionEvalChip(displayedEval);
 
   const lastMoveHighlight = (() => {
     if (retry.active) {
@@ -593,12 +1250,49 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
       const prevMove = clampedPly > 0 ? moves[clampedPly - 1] : null;
       return prevMove ? uciToSquares(prevMove.uci) : null;
     }
+    if (variation) {
+      if (activeVariationMove) {
+        return { from: activeVariationMove.from, to: activeVariationMove.to };
+      }
+      return currentMove ? uciToSquares(currentMove.uci) : null;
+    }
     return currentMove ? uciToSquares(currentMove.uci) : null;
   })();
 
   const checkSquare = findCheckedKingSquare(boardFen);
 
   const arrows: BoardArrow[] = (() => {
+    // Variation arrows
+    if (variation) {
+      const list: BoardArrow[] = [];
+      if (activeVariationMove) {
+        list.push({
+          from: activeVariationMove.from,
+          to: activeVariationMove.to,
+          variant: 'played',
+        });
+        const bestUci = activeVariationMove.plyResult?.bestUci;
+        const best = uciToSquares(bestUci);
+        const cls = activeVariationMove.plyResult?.cls;
+        const bestDiffers = best !== null && !sameUci(bestUci, activeVariationMove.uci);
+        const notBest =
+          cls !== undefined &&
+          cls !== 'best' &&
+          cls !== 'brilliant' &&
+          cls !== 'great' &&
+          cls !== 'book';
+        if ((showBest || notBest) && bestDiffers && best) {
+          list.push({ from: best.from, to: best.to, variant: 'best' });
+        } else if (showBest && best) {
+          list.push({ from: best.from, to: best.to, variant: 'best' });
+        }
+      } else if (showBest && liveEval?.lines[0]) {
+        const best = uciToSquares(liveEval.lines[0].uci);
+        if (best) list.push({ from: best.from, to: best.to, variant: 'best' });
+      }
+      return list;
+    }
+
     if (!currentMove) return [];
     const list: BoardArrow[] = [];
     const played = uciToSquares(currentMove.uci);
@@ -617,7 +1311,6 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
       list.push({ from: played.from, to: played.to, variant: 'played' });
     }
 
-    // Best move arrow (accent): shown when "Show best" is active OR when the played move was not Best/Book/Great/Brilliant
     const moveWasNotBest =
       currentMove.classification !== 'best' &&
       currentMove.classification !== 'brilliant' &&
@@ -627,7 +1320,6 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
     if ((showBest || moveWasNotBest) && bestDiffers && best) {
       list.push({ from: best.from, to: best.to, variant: 'best' });
     } else if (showBest && best && !bestDiffers) {
-      // Even when played === best, let "Show best" draw the accent arrow clearly
       list.push({ from: best.from, to: best.to, variant: 'best' });
     }
 
@@ -635,7 +1327,16 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
   })();
 
   const boardBadge = (() => {
-    if (retry.active || !currentMove) return null;
+    if (retry.active) return null;
+    if (variation) {
+      if (!activeVariationMove?.plyResult) return null;
+      return {
+        square: activeVariationMove.to,
+        classification: activeVariationMove.plyResult.cls,
+        animateKey: `var-${variation.branchPly}-${activeVariationMove.index}-${activeVariationMove.uci}-${activeVariationMove.plyResult.cls}`,
+      };
+    }
+    if (!currentMove) return null;
     const sq = uciToSquares(currentMove.uci);
     if (!sq) return null;
     return {
@@ -645,14 +1346,54 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
     };
   })();
 
+  const boardInteractive = retry.active
+    ? !retry.checking && retry.status !== 'success'
+    : true;
+
+  const boardMovableColor: PlayerColor | 'none' = retry.active
+    ? currentMove?.color ?? 'none'
+    : sideToMove(boardFen) === 'w'
+      ? 'white'
+      : 'black';
+
   const topPlayer =
     orientation === 'white'
-      ? { name: game.blackUsername, rating: game.blackRating, acc: analysis.blackAccuracy, color: 'black' as const }
-      : { name: game.whiteUsername, rating: game.whiteRating, acc: analysis.whiteAccuracy, color: 'white' as const };
+      ? {
+          name: game.blackUsername,
+          rating: game.blackRating,
+          acc: analysis.blackAccuracy,
+          color: 'black' as const,
+        }
+      : {
+          name: game.whiteUsername,
+          rating: game.whiteRating,
+          acc: analysis.whiteAccuracy,
+          color: 'white' as const,
+        };
   const bottomPlayer =
     orientation === 'white'
-      ? { name: game.whiteUsername, rating: game.whiteRating, acc: analysis.whiteAccuracy, color: 'white' as const }
-      : { name: game.blackUsername, rating: game.blackRating, acc: analysis.blackAccuracy, color: 'black' as const };
+      ? {
+          name: game.whiteUsername,
+          rating: game.whiteRating,
+          acc: analysis.whiteAccuracy,
+          color: 'white' as const,
+        }
+      : {
+          name: game.blackUsername,
+          rating: game.blackRating,
+          acc: analysis.blackAccuracy,
+          color: 'black' as const,
+        };
+
+  const canStepPrev = variation ? variation.cursor > -1 : clampedPly > -1;
+  const canStepNext = variation
+    ? variation.cursor < variation.moves.length - 1
+    : clampedPly < moves.length - 1;
+
+  const branchMoveNumber =
+    variation && variation.branchPly >= 0
+      ? moves[variation.branchPly]?.moveNumber ?? 1
+      : 1;
 
   return (
     <div className="review-page">
@@ -679,6 +1420,8 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
             className="btn btn-sm"
             onClick={() => {
               cancelRetry();
+              setVariation(null);
+              setIsPlaying(false);
               setView('summary');
             }}
           >
@@ -697,7 +1440,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
         </div>
       </div>
 
-      {/* Main layout: Eval bar + Board on left, Coach + Graph + Move list on right */}
+      {/* Main layout: Eval bar + Board on left, Premium Review panel on right */}
       <div className="review-workspace">
         <div className="review-board-area">
           <div className="review-eval-col">
@@ -733,15 +1476,15 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
               <Board
                 fen={boardFen}
                 orientation={orientation}
-                interactive={retry.active && !retry.checking && retry.status !== 'success'}
-                movableColor={retry.active && currentMove ? currentMove.color : 'none'}
-                getLegalMoves={retry.active ? getRetryLegalMoves : undefined}
+                interactive={boardInteractive}
+                movableColor={boardMovableColor}
+                getLegalMoves={getBoardLegalMoves}
                 lastMove={lastMoveHighlight}
                 checkSquare={checkSquare}
                 arrows={arrows}
                 badge={boardBadge}
                 boardTheme={boardTheme}
-                onMove={handleRetryMove}
+                onMove={retry.active ? handleRetryMove : handleFreeMove}
               />
             </div>
 
@@ -771,11 +1514,102 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
           </div>
         </div>
 
-        {/* Right panel: Coach -> Eval graph -> Move list */}
+        {/* Right panel order: Coach bubble -> Full-width Next -> [Variation + Engine lines] -> Move list -> Eval graph -> Playback bar */}
         <aside className="review-panel">
-          {/* 1. Coach panel */}
+          {/* 1. Coach bubble */}
           <section className="coach-card" aria-live="polite">
-            {currentMove && explanation ? (
+            {variation ? (
+              <>
+                {activeVariationMove && activeVariationMove.plyResult && variationExplanation ? (
+                  <>
+                    <div className="coach-card__head">
+                      <ClassBadge
+                        key={`coach-var-${activeVariationMove.index}-${activeVariationMove.plyResult.cls}`}
+                        classification={activeVariationMove.plyResult.cls}
+                        size="summary"
+                        animate
+                      />
+                      <div className="coach-card__titles">
+                        <h2 className="coach-card__headline">
+                          {variationExplanation.headline}
+                        </h2>
+                        <span className="coach-card__ply-meta font-mono">
+                          {activeVariationMove.moveNumber}
+                          {activeVariationMove.color === 'white' ? '.' : '…'}{' '}
+                          <FigurineSan
+                            san={activeVariationMove.san}
+                            color={activeVariationMove.color === 'white' ? 'w' : 'b'}
+                          />
+                        </span>
+                      </div>
+                      <span className={`eval-chip eval-chip--${evalChip.side} font-mono`}>
+                        {evalChip.text}
+                      </span>
+                    </div>
+
+                    <div className="coach-card__body">
+                      {variationExplanation.sentences.map((s, i) => (
+                        <p key={i} className="coach-card__serif">
+                          {s}
+                        </p>
+                      ))}
+                    </div>
+                  </>
+                ) : activeVariationMove ? (
+                  <>
+                    <div className="coach-card__head">
+                      <div className="coach-card__titles">
+                        <h2 className="coach-card__headline">
+                          {activeVariationMove.moveNumber}
+                          {activeVariationMove.color === 'white' ? '.' : '…'}{' '}
+                          <FigurineSan
+                            san={activeVariationMove.san}
+                            color={activeVariationMove.color === 'white' ? 'w' : 'b'}
+                          />
+                        </h2>
+                        <span className="coach-card__ply-meta">
+                          {t('review.variation.analysing')}
+                        </span>
+                      </div>
+                      <span className={`eval-chip eval-chip--${evalChip.side} font-mono`}>
+                        {evalChip.text}
+                      </span>
+                    </div>
+                  </>
+                ) : (
+                  <div className="coach-card__head">
+                    <div className="coach-card__titles">
+                      <h2 className="coach-card__headline">{t('review.variation.title')}</h2>
+                      <p className="coach-card__serif">{t('review.variation.atBranch')}</p>
+                    </div>
+                    <span className={`eval-chip eval-chip--${evalChip.side} font-mono`}>
+                      {evalChip.text}
+                    </span>
+                  </div>
+                )}
+
+                <div className="coach-card__actions">
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={exitVariation}
+                  >
+                    <Undo2 size={14} strokeWidth={1.5} />
+                    <span>{t('review.btn.backToGame')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={showBest ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'}
+                    onClick={() => setShowBest((prev) => !prev)}
+                  >
+                    <Compass size={14} strokeWidth={1.5} />
+                    <span>
+                      {showBest ? t('review.btn.hideBest') : t('review.btn.showBest')}
+                    </span>
+                  </button>
+                </div>
+              </>
+            ) : currentMove && gameExplanation ? (
               <>
                 <div className="coach-card__head">
                   <ClassBadge
@@ -785,12 +1619,19 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
                     animate
                   />
                   <div className="coach-card__titles">
-                    <h2 className="coach-card__headline">{explanation.headline}</h2>
+                    <h2 className="coach-card__headline">{gameExplanation.headline}</h2>
                     <span className="coach-card__ply-meta font-mono">
                       {currentMove.moveNumber}
-                      {currentMove.color === 'white' ? '.' : '…'} {currentMove.san}
+                      {currentMove.color === 'white' ? '.' : '…'}{' '}
+                      <FigurineSan
+                        san={currentMove.san}
+                        color={currentMove.color === 'white' ? 'w' : 'b'}
+                      />
                     </span>
                   </div>
+                  <span className={`eval-chip eval-chip--${evalChip.side} font-mono`}>
+                    {evalChip.text}
+                  </span>
                 </div>
 
                 {retry.active ? (
@@ -827,7 +1668,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
                   </div>
                 ) : (
                   <div className="coach-card__body">
-                    {explanation.sentences.map((s, i) => (
+                    {gameExplanation.sentences.map((s, i) => (
                       <p key={i} className="coach-card__serif">
                         {s}
                       </p>
@@ -860,46 +1701,132 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
 
                   <button
                     type="button"
-                    className="btn btn-sm btn-primary coach-btn--next"
-                    disabled={clampedPly >= moves.length - 1}
-                    onClick={() => goToPly(clampedPly + 1)}
+                    className={
+                      engineLinesEnabled ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'
+                    }
+                    onClick={() => setEngineLinesEnabled((prev) => !prev)}
+                    aria-pressed={engineLinesEnabled}
                   >
-                    <span>{t('review.btn.next')}</span>
-                    <ChevronRight size={14} strokeWidth={1.75} />
+                    <Cpu size={14} strokeWidth={1.5} />
+                    <span>{t('review.btn.engineLines')}</span>
                   </button>
                 </div>
               </>
             ) : (
               <div className="coach-card__start">
-                <h2 className="coach-card__headline">{t('review.openingPosition')}</h2>
+                <div className="coach-card__head">
+                  <div className="coach-card__titles">
+                    <h2 className="coach-card__headline">{t('review.openingPosition')}</h2>
+                  </div>
+                  <span className={`eval-chip eval-chip--${evalChip.side} font-mono`}>
+                    {evalChip.text}
+                  </span>
+                </div>
                 <p className="coach-card__serif">{t('review.openingHint')}</p>
                 <div className="coach-card__actions">
                   <button
                     type="button"
-                    className="btn btn-sm btn-primary"
-                    disabled={moves.length === 0}
-                    onClick={() => goToPly(0)}
+                    className={
+                      engineLinesEnabled ? 'btn btn-sm coach-btn--active' : 'btn btn-sm'
+                    }
+                    onClick={() => setEngineLinesEnabled((prev) => !prev)}
+                    aria-pressed={engineLinesEnabled}
                   >
-                    <span>{t('review.btn.next')}</span>
-                    <ChevronRight size={14} strokeWidth={1.75} />
+                    <Cpu size={14} strokeWidth={1.5} />
+                    <span>{t('review.btn.engineLines')}</span>
                   </button>
                 </div>
               </div>
             )}
           </section>
 
-          {/* 2. Eval graph */}
-          <section className="review-graph-section">
-            <EvalGraph
-              winsWhite={analysis.winsWhite}
-              moves={moves}
-              currentPly={clampedPly}
-              onSelectPly={(p) => goToPly(p, false)}
-              ariaLabel={t('review.graph.label')}
-            />
-          </section>
+          {/* 2. Full-width primary 'Next' button */}
+          <button
+            type="button"
+            className="btn btn-primary review-next-btn"
+            disabled={!canStepNext}
+            onClick={() => {
+              setIsPlaying(false);
+              if (variation) {
+                stepVariation(variation.cursor + 1);
+              } else {
+                goToPly(clampedPly + 1);
+              }
+            }}
+          >
+            <span>{t('review.btn.next')}</span>
+            <ChevronRight size={16} strokeWidth={2} />
+          </button>
 
-          {/* 3. Move list */}
+          {/* Variation strip (shown while in a variation) */}
+          {variation && (
+            <section className="variation-card" aria-label={t('review.variation.title')}>
+              <div className="variation-card__header">
+                <div className="variation-card__title-group">
+                  <GitBranch size={13} strokeWidth={1.75} />
+                  <span className="variation-card__title">{t('review.variation.title')}</span>
+                  <span className="variation-card__branch font-mono">
+                    {t('review.variation.branchFrom', { move: branchMoveNumber })}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="variation-card__back"
+                  onClick={exitVariation}
+                >
+                  <Undo2 size={12} strokeWidth={1.75} />
+                  <span>{t('review.btn.backToGame')}</span>
+                </button>
+              </div>
+
+              <div className="variation-card__moves font-mono">
+                {variation.moves.map((vm, idx) => {
+                  const showNum = idx === 0 || vm.color === 'white';
+                  const active = variation.cursor === idx;
+                  const cls = vm.plyResult?.cls;
+                  const sanColorClass =
+                    cls && COLORED_SAN_CLASSES.has(cls) ? `move-san--${cls}` : '';
+                  return (
+                    <button
+                      key={`${vm.index}-${vm.uci}`}
+                      type="button"
+                      className={
+                        active
+                          ? 'variation-move variation-move--active'
+                          : 'variation-move'
+                      }
+                      onClick={() => stepVariation(idx)}
+                    >
+                      {showNum && (
+                        <span className="variation-move__num">
+                          {vm.moveNumber}
+                          {vm.color === 'white' ? '.' : '…'}
+                        </span>
+                      )}
+                      {cls && <ClassBadge classification={cls} size="list" />}
+                      <FigurineSan
+                        san={vm.san}
+                        color={vm.color === 'white' ? 'w' : 'b'}
+                        className={sanColorClass}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Live MultiPV 3 Engine lines (always in variation, optional in normal positions) */}
+          {(variation !== null || engineLinesEnabled) && !retry.active && (
+            <EngineLinesPanel
+              fen={boardFen}
+              positionEval={liveEval && liveEval.fen === boardFen ? liveEval : null}
+              searching={liveSearching}
+              onPlayUci={handlePlayEngineUci}
+            />
+          )}
+
+          {/* 3. Move list in FIGURINE notation (badge before move, coloured SAN for key classes) */}
           <section className="review-moves-section" aria-label={t('review.moves.label')}>
             <div ref={movesListRef} className="review-moves-list">
               {moveRows.map((row) => (
@@ -911,14 +1838,27 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
                       data-ply={row.white.ply}
                       type="button"
                       className={
-                        clampedPly === row.white.ply
+                        !variation && clampedPly === row.white.ply
                           ? 'move-cell move-cell--active font-mono'
-                          : 'move-cell font-mono'
+                          : variation && variation.branchPly === row.white.ply
+                            ? 'move-cell move-cell--branch font-mono'
+                            : 'move-cell font-mono'
                       }
-                      onClick={() => goToPly(row.white!.ply)}
+                      onClick={() => {
+                        setIsPlaying(false);
+                        goToPly(row.white!.ply);
+                      }}
                     >
-                      <span className="move-cell__san">{row.white.san}</span>
                       <ClassBadge classification={row.white.classification} size="list" />
+                      <FigurineSan
+                        san={row.white.san}
+                        color="w"
+                        className={
+                          COLORED_SAN_CLASSES.has(row.white.classification)
+                            ? `move-cell__san move-san--${row.white.classification}`
+                            : 'move-cell__san'
+                        }
+                      />
                     </button>
                   ) : (
                     <span className="move-cell move-cell--empty font-mono">…</span>
@@ -929,14 +1869,27 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
                       data-ply={row.black.ply}
                       type="button"
                       className={
-                        clampedPly === row.black.ply
+                        !variation && clampedPly === row.black.ply
                           ? 'move-cell move-cell--active font-mono'
-                          : 'move-cell font-mono'
+                          : variation && variation.branchPly === row.black.ply
+                            ? 'move-cell move-cell--branch font-mono'
+                            : 'move-cell font-mono'
                       }
-                      onClick={() => goToPly(row.black!.ply)}
+                      onClick={() => {
+                        setIsPlaying(false);
+                        goToPly(row.black!.ply);
+                      }}
                     >
-                      <span className="move-cell__san">{row.black.san}</span>
                       <ClassBadge classification={row.black.classification} size="list" />
+                      <FigurineSan
+                        san={row.black.san}
+                        color="b"
+                        className={
+                          COLORED_SAN_CLASSES.has(row.black.classification)
+                            ? `move-cell__san move-san--${row.black.classification}`
+                            : 'move-cell__san'
+                        }
+                      />
                     </button>
                   ) : (
                     <span className="move-cell move-cell--empty" />
@@ -944,53 +1897,113 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
                 </div>
               ))}
             </div>
+          </section>
 
-            {/* Playback nav + keyboard hints */}
-            <div className="review-nav-footer">
-              <div className="review-nav-controls">
-                <button
-                  type="button"
-                  className="btn btn-sm review-nav-btn"
-                  disabled={clampedPly <= -1}
-                  onClick={() => goToPly(-1, false)}
-                  aria-label={t('review.btn.first')}
-                  title={t('review.btn.first')}
-                >
-                  <ChevronFirst size={16} strokeWidth={1.5} />
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm review-nav-btn"
-                  disabled={clampedPly <= -1}
-                  onClick={() => goToPly(clampedPly - 1)}
-                  aria-label={t('review.btn.prev')}
-                  title={t('review.btn.prev')}
-                >
-                  <ChevronLeft size={16} strokeWidth={1.5} />
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm review-nav-btn"
-                  disabled={clampedPly >= moves.length - 1}
-                  onClick={() => goToPly(clampedPly + 1)}
-                  aria-label={t('review.btn.next')}
-                  title={t('review.btn.next')}
-                >
-                  <ChevronRight size={16} strokeWidth={1.5} />
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-sm review-nav-btn"
-                  disabled={clampedPly >= moves.length - 1}
-                  onClick={() => goToPly(moves.length - 1, false)}
-                  aria-label={t('review.btn.last')}
-                  title={t('review.btn.last')}
-                >
-                  <ChevronLast size={16} strokeWidth={1.5} />
-                </button>
-              </div>
-              <p className="review-shortcuts font-mono">{t('review.shortcuts')}</p>
+          {/* 4. Eval graph */}
+          <section className="review-graph-section">
+            <EvalGraph
+              winsWhite={analysis.winsWhite}
+              moves={moves}
+              currentPly={clampedPly}
+              onSelectPly={(p) => {
+                setIsPlaying(false);
+                goToPly(p, false);
+              }}
+              ariaLabel={t('review.graph.label')}
+            />
+          </section>
+
+          {/* 5. Playback bar: first / prev / play-pause (1.2 s) / next / last */}
+          <section className="review-playback" aria-label="Playback controls">
+            <div className="review-nav-controls">
+              <button
+                type="button"
+                className="btn btn-sm review-nav-btn"
+                disabled={!canStepPrev}
+                onClick={() => {
+                  setIsPlaying(false);
+                  if (variation) {
+                    stepVariation(-1, false);
+                  } else {
+                    goToPly(-1, false);
+                  }
+                }}
+                aria-label={t('review.btn.first')}
+                title={t('review.btn.first')}
+              >
+                <ChevronFirst size={16} strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm review-nav-btn"
+                disabled={!canStepPrev}
+                onClick={() => {
+                  setIsPlaying(false);
+                  if (variation) {
+                    stepVariation(variation.cursor - 1);
+                  } else {
+                    goToPly(clampedPly - 1);
+                  }
+                }}
+                aria-label={t('review.btn.prev')}
+                title={t('review.btn.prev')}
+              >
+                <ChevronLeft size={16} strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                className={
+                  isPlaying
+                    ? 'btn btn-sm review-nav-btn coach-btn--active'
+                    : 'btn btn-sm review-nav-btn'
+                }
+                disabled={moves.length === 0 && !variation}
+                onClick={toggleAutoplay}
+                aria-label={isPlaying ? t('review.btn.pause') : t('review.btn.play')}
+                title={isPlaying ? t('review.btn.pause') : t('review.btn.play')}
+              >
+                {isPlaying ? (
+                  <Pause size={15} strokeWidth={1.75} />
+                ) : (
+                  <Play size={15} strokeWidth={1.75} />
+                )}
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm review-nav-btn"
+                disabled={!canStepNext}
+                onClick={() => {
+                  setIsPlaying(false);
+                  if (variation) {
+                    stepVariation(variation.cursor + 1);
+                  } else {
+                    goToPly(clampedPly + 1);
+                  }
+                }}
+                aria-label={t('review.btn.next')}
+                title={t('review.btn.next')}
+              >
+                <ChevronRight size={16} strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm review-nav-btn"
+                disabled={!canStepNext}
+                onClick={() => {
+                  setIsPlaying(false);
+                  if (variation) {
+                    stepVariation(variation.moves.length - 1, false);
+                  } else {
+                    goToPly(moves.length - 1, false);
+                  }
+                }}
+                aria-label={t('review.btn.last')}
+                title={t('review.btn.last')}
+              >
+                <ChevronLast size={16} strokeWidth={1.5} />
+              </button>
             </div>
+            <p className="review-shortcuts font-mono">{t('review.shortcuts')}</p>
           </section>
         </aside>
       </div>

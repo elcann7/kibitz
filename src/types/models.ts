@@ -154,6 +154,16 @@ export interface SettingsRecord {
   puzzleRating: number;
   puzzleRd: number;
   puzzleVol?: number;
+  /** User's target rating goal (default: rapid rounded up to next 100 + 200, or 1200 when unknown). */
+  targetRating?: number;
+  /** True once the user explicitly edits targetRating in Settings. */
+  targetRatingExplicit?: boolean;
+  /** Latest known chess.com rapid rating from /pub/player/{u}/stats. */
+  chessComRapidRating?: number;
+  /** Latest known chess.com blitz rating from /pub/player/{u}/stats. */
+  chessComBlitzRating?: number;
+  /** Lowercased username for which initial puzzle rating was seeded from chess.com stats. */
+  puzzleRatingInitializedFor?: string;
   lastSyncAt?: number;
   lastSyncEtag?: string;
   /** Map of chess.com archive URL -> ETag header for conditional GETs. */

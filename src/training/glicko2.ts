@@ -1,10 +1,10 @@
 /**
- * Glicko-2 rating system for Outpost puzzle ratings.
+ * Glicko-2 rating system for Kibitz puzzle ratings.
  * Implements Mark Glickman's Glicko-2 specification (2013/2022) with
  * single-puzzle period updates against opponent RD = 75.
  */
 
-export const DEFAULT_PUZZLE_RATING = 600;
+export const DEFAULT_PUZZLE_RATING = 1200;
 export const DEFAULT_PUZZLE_RD = 350;
 export const DEFAULT_PUZZLE_VOL = 0.06;
 export const PUZZLE_OPPONENT_RD = 75;

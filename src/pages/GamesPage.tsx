@@ -48,6 +48,7 @@ export function GamesPage() {
   const syncState = useAppStore((s) => s.syncState);
   const syncError = useAppStore((s) => s.syncError);
   const setSyncStatus = useAppStore((s) => s.setSyncStatus);
+  const hydrate = useAppStore((s) => s.hydrate);
 
   const [games, setGames] = useState<GameRecord[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -86,6 +87,7 @@ export function GamesPage() {
     setSyncStatus('checking', undefined, null);
     try {
       await syncChessComGames(trimmed);
+      await hydrate();
       setSyncStatus('idle', Date.now(), null);
     } catch (err) {
       if (err instanceof ChessComApiError) {

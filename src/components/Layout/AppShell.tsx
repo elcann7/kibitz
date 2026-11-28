@@ -33,7 +33,7 @@ const PRIMARY_NAV: readonly NavItem[] = [
   { to: '/progress', labelKey: 'nav.progress', icon: TrendingUp },
 ];
 
-function OutpostMark() {
+function KibitzMark() {
   return (
     <svg
       className="sidebar__mark"
@@ -91,7 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile compact utility topbar */}
       <header className="mobile-topbar">
         <NavLink to="/" className="sidebar__brand">
-          <OutpostMark />
+          <KibitzMark />
           <span className="sidebar__wordmark">{t('app.name')}</span>
         </NavLink>
         <div className="mobile-topbar__actions">
@@ -136,7 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         <div className="sidebar__header">
           <NavLink to="/" className="sidebar__brand" title={t('app.name')}>
-            <OutpostMark />
+            <KibitzMark />
             {!collapsed && <span className="sidebar__wordmark">{t('app.name')}</span>}
           </NavLink>
           {!collapsed && (

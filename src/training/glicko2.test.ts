@@ -15,7 +15,7 @@ const starter: GlickoPlayer = {
 
 describe('Glicko-2 puzzle rating', () => {
   it('increases rating and lowers RD on a win', () => {
-    const res = updatePuzzleRating(starter, 600, true);
+    const res = updatePuzzleRating(starter, 1200, true);
     expect(res.rating).toBeGreaterThan(starter.rating);
     expect(res.delta).toBeGreaterThan(0);
     expect(res.rd).toBeLessThan(starter.rd);
@@ -24,7 +24,7 @@ describe('Glicko-2 puzzle rating', () => {
   });
 
   it('decreases rating and lowers RD on a loss', () => {
-    const res = updatePuzzleRating(starter, 600, false);
+    const res = updatePuzzleRating(starter, 1200, false);
     expect(res.rating).toBeLessThan(starter.rating);
     expect(res.delta).toBeLessThan(0);
     expect(res.rd).toBeLessThan(starter.rd);

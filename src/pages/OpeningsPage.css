@@ -114,13 +114,18 @@
   color: var(--text);
 }
 
-.course-row__side {
+.course-row__side,
+.course-row__level {
   font-size: var(--text-sm);
   color: var(--muted);
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
   padding: 1px var(--space-2);
   white-space: nowrap;
+}
+
+.course-row__level {
+  background-color: var(--surface-2);
 }
 
 .course-row__stats {
