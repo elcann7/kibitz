@@ -8,7 +8,7 @@
  * descriptions and Lichess' win% model, tuned so a ~600-1500 player sees
  * meaningful labels rather than noise.
  */
-import { Chess, type Square } from 'chess.js';
+import { Chess, type PieceSymbol, type Square } from 'chess.js';
 import { VALUE, hangingPieces, materialBalance, playLine, see, tryMove, uciToMove } from '../coach/board-utils';
 import { forColor, positionWinWhite, sideToMove, winWhite } from './winprob';
 import type { Classification, PlyInput, PlyResult } from './types';
@@ -42,12 +42,17 @@ export const T = {
 
 /** Did the played move offer material? Checked statically and along the engine line. */
 export function isSacrifice(fenBefore: string, playedUci: string, afterPv: string[]): boolean {
+  return sacrificedPiece(fenBefore, playedUci, afterPv) !== null;
+}
+
+/** The piece the played move offers (see isSacrifice), or null when it is not a sacrifice. */
+export function sacrificedPiece(fenBefore: string, playedUci: string, afterPv: string[]): PieceSymbol | null {
   const chess = new Chess(fenBefore);
   const mover = sideToMove(fenBefore);
   const move = tryMove(chess, playedUci);
-  if (!move) return false;
+  if (!move) return null;
   // Promotions and checkmates are never counted as sacrifices.
-  if (move.promotion || chess.isCheckmate()) return false;
+  if (move.promotion || chess.isCheckmate()) return null;
   const fenAfter = chess.fen();
   const captured = move.captured ? VALUE[move.captured] : 0;
 
@@ -56,28 +61,34 @@ export function isSacrifice(fenBefore: string, playedUci: string, afterPv: strin
   if (movedValue >= 3) {
     const opp = new Chess(fenAfter);
     const gain = see(opp, move.to as Square);
-    if (gain - captured >= T.SAC_MIN_MATERIAL) return true;
+    if (gain - captured >= T.SAC_MIN_MATERIAL) return move.piece;
   }
 
   // 2) The move leaves another piece en prise that was not en prise before
   //    (e.g. ignoring a threat to play a stronger move).
-  const hangingBefore = new Set(hangingPieces(fenBefore, mover).map((h) => h.square));
+  const hangingBeforeList = hangingPieces(fenBefore, mover);
+  const hangingBefore = new Set(hangingBeforeList.map((h) => h.square));
   for (const h of hangingPieces(fenAfter, mover)) {
     if (h.square === move.to) continue;
-    if (VALUE[h.piece] >= 3 && h.gain >= T.SAC_MIN_MATERIAL + captured && !hangingBefore.has(h.square)) return true;
+    if (VALUE[h.piece] >= 3 && h.gain >= T.SAC_MIN_MATERIAL + captured && !hangingBefore.has(h.square)) return h.piece;
   }
 
   // 3) Along the engine's best line the mover is down material after the
-  //    opponent's reply and the mover's next move.
+  //    opponent's reply and the mover's next move. Material that was already
+  //    en prise before the move does not count: saving part of it (e.g. a king
+  //    move that defends a hanging rook, so the opponent only wins the exchange)
+  //    is damage control, not a sacrifice.
   if (afterPv.length >= 1) {
     const base = materialBalance(new Chess(fenBefore), mover);
     const { chess: c, moves } = playLine(fenAfter, afterPv, 2);
-    if (moves.length >= 1 && !c.isCheckmate()) {
+    const first = moves[0];
+    if (first?.captured && !c.isCheckmate()) {
       const now = materialBalance(c, mover);
-      if (base - now >= T.SAC_MIN_MATERIAL && moves[0]?.captured) return true;
+      const alreadyEnPrise = hangingBeforeList.reduce((m, h) => Math.max(m, h.gain), 0);
+      if (base - now - alreadyEnPrise >= T.SAC_MIN_MATERIAL) return first.captured;
     }
   }
-  return false;
+  return null;
 }
 
 function isRecapture(playedUci: string, prev: PlyInput['prevMove']): boolean {

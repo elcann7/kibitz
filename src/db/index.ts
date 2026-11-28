@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { RepertoirePosition } from '../training/repertoire';
 import { DEFAULT_PIECE_SET, normalizePieceSet } from '../data/pieceSets';
+import { reclassifyAnalysis } from '../engine/reclassify';
 import { pgnTimestampFromText } from '../services/pgn';
 import type {
   AnalysisRecord,
@@ -124,6 +125,30 @@ export class OutpostDB extends Dexie {
           .toCollection()
           .modify((g: GameRecord) => {
             if (g.id.startsWith('pgn-')) g.endTime = pgnTimestampFromText(g.pgn);
+          }),
+      );
+
+    // Version 8: a king move that only saves part of an already hanging piece was labelled a
+    // "sacrifice" (and Brilliant). Re-label stored analyses with the fixed rules (no engine work).
+    this.version(8)
+      .stores({
+        games: 'id, endTime, status, timeClass, openingEco, importedAt, source',
+        analyses: 'gameId, createdAt',
+        evalCache: 'fen, depth, updatedAt',
+        puzzleProgress: 'id, source, gameId, rating, *themes, nextDueAt, lastAttemptAt',
+        srsCards: 'id, kind, refId, courseId, lineId, dueAt',
+        settings: 'id',
+        dailyActivity: 'date, updatedAt',
+        themeProgress: 'theme, updatedAt',
+        repertoire: 'id, updatedAt',
+        lessonProgress: 'id, updatedAt',
+      })
+      .upgrade((tx) =>
+        tx
+          .table('analyses')
+          .toCollection()
+          .modify((a: AnalysisRecord, ref: { value: AnalysisRecord }) => {
+            ref.value = reclassifyAnalysis(a);
           }),
       );
   }

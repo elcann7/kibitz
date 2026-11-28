@@ -72,6 +72,24 @@ describe('classification', () => {
     expect(r.cls).toBe('brilliant');
   });
 
+  it('a king move that saves part of a hanging rook is not a sacrifice (31.Kf1 Bxg1 Kxg1)', () => {
+    // 30...Re8+: the g1-rook already hangs to Bc5. 31.Kf1 defends it, so Black only wins
+    // the exchange. That is damage control, not a king "sacrifice".
+    const fen = '4r3/5p2/7k/p1b2B2/2p2N1P/2P5/PP5P/R3K1R1 w - - 0 31';
+    const after = play(fen, 'e1f1');
+    const r = classifyPly(
+      ply({
+        fenBefore: fen,
+        playedUci: 'e1f1',
+        moveNumber: 31,
+        before: pe(fen, [['e1f1', cp(250), ['e1f1', 'c5g1', 'f1g1']], ['e1d1', cp(150)]]),
+        after: pe(after, [['c5g1', cp(-250), ['c5g1', 'f1g1']]]),
+      }),
+    );
+    expect(r.isSacrifice).toBe(false);
+    expect(r.cls).not.toBe('brilliant');
+  });
+
   it('a move that mates is Best, not Great', () => {
     const fen = fenAfterPgn('1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6');
     const after = play(fen, 'h5f7');

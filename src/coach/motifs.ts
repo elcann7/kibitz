@@ -4,6 +4,7 @@
  */
 import { Chess, type PieceSymbol, type Square } from 'chess.js';
 import type { Color, PlyInput, PlyResult } from '../engine/types';
+import { sacrificedPiece } from '../engine/classify';
 import { VALUE, attackedTargets, hangingPieces, materialBalance, opposite, playLine, see, tryMove } from './board-utils';
 
 export type Motif =
@@ -106,7 +107,9 @@ export function detectMotifs(input: PlyInput, res: PlyResult): Motif[] {
 
   if (res.cls === 'brilliant' || res.isSacrifice) {
     const m = mateIn(input.after.lines[0]?.score, mover);
-    out.push({ kind: 'sacrifice', piece: played.piece, leadsToMate: m });
+    // Name the piece actually offered (a king move can leave a rook en prise; the king is never "sacrificed").
+    const offered = sacrificedPiece(input.fenBefore, input.playedUci, input.after.lines[0]?.pv ?? []) ?? played.piece;
+    out.push({ kind: 'sacrifice', piece: offered, leadsToMate: m });
   }
   if (res.cls === 'great' && res.onlyMove) out.push({ kind: 'onlyMove' });
   if (good) return out;
