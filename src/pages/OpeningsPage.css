@@ -411,3 +411,43 @@
     flex: 1;
   }
 }
+
+/* Personal repertoire entry */
+.repertoire-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.repertoire-entry:hover {
+  background: var(--surface-2);
+}
+.repertoire-entry__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.repertoire-entry__title {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 600;
+}
+.repertoire-entry__sub {
+  color: var(--muted);
+  font-size: 14px;
+}
+.repertoire-entry__cta {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent);
+}

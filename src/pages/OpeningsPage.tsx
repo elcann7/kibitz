@@ -1,15 +1,26 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ChevronRight, Target } from 'lucide-react';
 import type { Course } from '../data/courses/schema';
 import { useI18n } from '../i18n/useI18n';
 import { COURSES, getCourseLevelKey } from '../training/courses';
 import { useOpeningsProgress } from '../training/openingsProgress';
+import { dueRepertoire } from '../training/repertoire';
 import './OpeningsPage.css';
 
 type SideFilter = 'all' | 'w' | 'b';
 
 export function OpeningsPage() {
+  const [repertoireDue, setRepertoireDue] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    void dueRepertoire().then((d) => {
+      if (!cancelled) setRepertoireDue(d.length);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const { t, lang } = useI18n();
   const navigate = useNavigate();
   const { summary } = useOpeningsProgress();
@@ -125,6 +136,15 @@ export function OpeningsPage() {
           )}
         </div>
       </header>
+
+      {/* Personal repertoire from the user's own games */}
+      <button type="button" className="repertoire-entry" onClick={() => navigate('/openings/mine')}>
+        <span className="repertoire-entry__text">
+          <span className="repertoire-entry__title">{t('repertoire.card.title')}</span>
+          <span className="repertoire-entry__sub">{t('repertoire.card.text')}</span>
+        </span>
+        <span className="repertoire-entry__cta">{t('repertoire.card.open', { due: repertoireDue })}</span>
+      </button>
 
       {/* Side filter */}
       <div className="openings-toolbar">

@@ -34,7 +34,7 @@ export function puzzleSrsCardId(puzzleId: string): string {
 
 export interface CreateSrsCardInput {
   id: string;
-  kind: 'opening' | 'puzzle';
+  kind: 'opening' | 'puzzle' | 'repertoire';
   refId: string;
   courseId?: string;
   lineId?: string;

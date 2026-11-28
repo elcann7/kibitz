@@ -16,6 +16,7 @@ import { ProgressPage } from './pages/ProgressPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { useChessComPoller, useLichessSync } from './services/useChessComSync';
 import { useAppStore } from './store/useAppStore';
+import { RepertoirePage } from './pages/RepertoirePage';
 import { backfillPersonalPuzzles } from './training/personalPuzzles';
 
 export function App() {
@@ -50,6 +51,7 @@ export function App() {
           <Route path="/puzzles" element={<PuzzlesPage />} />
           <Route path="/openings" element={<OpeningsPage />} />
           <Route path="/openings/drill" element={<OpeningsGlobalDrillPage />} />
+          <Route path="/openings/mine" element={<RepertoirePage />} />
           <Route path="/openings/:courseId" element={<OpeningCoursePage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/settings" element={<SettingsPage />} />

@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
+import type { RepertoirePosition } from '../training/repertoire';
 import { DEFAULT_PIECE_SET, normalizePieceSet } from '../data/pieceSets';
 import type {
   AnalysisRecord,
@@ -22,6 +23,7 @@ export class OutpostDB extends Dexie {
   settings!: EntityTable<SettingsRecord, 'id'>;
   dailyActivity!: EntityTable<DailyActivityRecord, 'date'>;
   themeProgress!: EntityTable<ThemeProgressRecord, 'theme'>;
+  repertoire!: EntityTable<RepertoirePosition, 'id'>;
 
   constructor(name = 'outpost-db') {
     super(name);
@@ -71,6 +73,19 @@ export class OutpostDB extends Dexie {
       settings: 'id',
       dailyActivity: 'date, updatedAt',
       themeProgress: 'theme, updatedAt',
+    });
+
+    // Version 5: personal repertoire positions extracted from the user's own games.
+    this.version(5).stores({
+      games: 'id, endTime, status, timeClass, openingEco, importedAt, source',
+      analyses: 'gameId, createdAt',
+      evalCache: 'fen, depth, updatedAt',
+      puzzleProgress: 'id, source, gameId, rating, *themes, nextDueAt, lastAttemptAt',
+      srsCards: 'id, kind, refId, courseId, lineId, dueAt',
+      settings: 'id',
+      dailyActivity: 'date, updatedAt',
+      themeProgress: 'theme, updatedAt',
+      repertoire: 'id, updatedAt',
     });
   }
 }

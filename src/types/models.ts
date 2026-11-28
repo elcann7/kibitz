@@ -157,7 +157,7 @@ export interface ThemeProgressRecord {
 
 export interface SrsCardRecord {
   id: string;
-  kind: 'opening' | 'puzzle';
+  kind: 'opening' | 'puzzle' | 'repertoire';
   refId: string;
   courseId?: string;
   lineId?: string;
