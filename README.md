@@ -1,5 +1,7 @@
 # Kibitz
 
+**Live:** https://kibitz-two.vercel.app
+
 Local-first chess **game review and learning** app for players of all levels. Connect your chess.com username (or paste any PGN), run Stockfish 19 analysis locally in your browser, explore free variations with live MultiPV lines, turn your own mistakes into spaced-repetition puzzles, drill validated opening courses, and track real progress from your analysed games.
 
 > *A kibitzer is the onlooker who comments on a game — which is what Kibitz does.*
@@ -28,6 +30,7 @@ No backend server, no accounts, no paid APIs. Everything lives in your browser's
 | Openings | Progress |
 | --- | --- |
 | ![Openings](docs/screens/openings.png) | ![Progress](docs/screens/progress.png) |
+| ![Play vs bots](docs/screens/play.png) | ![Analysis board](docs/screens/analysis.png) |
 
 ## Run locally
 

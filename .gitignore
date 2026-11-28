@@ -5,3 +5,5 @@ public/stockfish
 *.zst
 .agy-*.log
 .puzzles.log
+
+.vercel

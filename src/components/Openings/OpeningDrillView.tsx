@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Lightbulb, Repeat, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, Lightbulb, Repeat, RotateCcw } from 'lucide-react';
+import { Chess } from 'chess.js';
+import { explainWrongMove } from '../../coach/wrongMove';
+import { quickCheckEngine } from '../../engine/stockfish';
 import type { Course, CourseChapter, CourseLine } from '../../data/courses/schema';
 import { playSound } from '../../audio/sounds';
 import { useAppStore } from '../../store/useAppStore';
@@ -23,6 +26,22 @@ import { formatSrsInterval, recordOpeningDrillSrs } from '../../training/srs';
 import { recordOpeningActivity } from '../../training/activity';
 import type { PlayerColor } from '../../types/models';
 import './OpeningTrainer.css';
+
+interface Refutation {
+  wrongFrom: Square;
+  wrongTo: Square;
+  fenAfterWrong: string;
+  /** thinking: engine running; explained: text ready; reply: opponent reply shown on the board */
+  stage: 'thinking' | 'explained' | 'reply';
+  replyUci: string | null;
+  fenAfterReply: string | null;
+  headline: string | null;
+  sentences: string[];
+  playable: boolean;
+}
+
+const evaluateQuick = (fen: string, opts: { depth: number; multiPv: number }) =>
+  quickCheckEngine.evaluate(fen, { depth: opts.depth, multiPv: opts.multiPv, threads: 1, useCache: true });
 
 export interface DrillQueueItem {
   course: Course;
@@ -164,6 +183,12 @@ function OpeningDrillLine({
   const [hintSquare, setHintSquare] = useState<Square | null>(null);
   const [completedInterval, setCompletedInterval] = useState<string | null>(null);
   const [finished, setFinished] = useState<boolean>(false);
+  /**
+   * A wrong move is played on the board, the engine shows how the opponent punishes it,
+   * and the coach explains why; the user then retries from the position before the move.
+   */
+  const [refutation, setRefutation] = useState<Refutation | null>(null);
+  const refutationReqRef = useRef(0);
 
   const recordedRef = useRef<boolean>(false);
   const hadMistakeRef = useRef<boolean>(false);
@@ -244,10 +269,19 @@ function OpeningDrillLine({
   }, [finishLine, finished, plyCursor, plies, userSideColor]);
 
   const boardFen = lastPlayedPly ? lastPlayedPly.fenAfter : computed.initialFen;
-  const checkSquare = useMemo(() => findCheckedKingSquare(boardFen), [boardFen]);
-  const lastMove = lastPlayedPly
-    ? { from: lastPlayedPly.from, to: lastPlayedPly.to }
-    : null;
+  const displayFen = refutation
+    ? refutation.stage === 'reply' && refutation.fenAfterReply
+      ? refutation.fenAfterReply
+      : refutation.fenAfterWrong
+    : boardFen;
+  const checkSquare = useMemo(() => findCheckedKingSquare(displayFen), [displayFen]);
+  const lastMove = refutation
+    ? refutation.stage === 'reply' && refutation.replyUci
+      ? { from: refutation.replyUci.slice(0, 2) as Square, to: refutation.replyUci.slice(2, 4) as Square }
+      : { from: refutation.wrongFrom, to: refutation.wrongTo }
+    : lastPlayedPly
+      ? { from: lastPlayedPly.from, to: lastPlayedPly.to }
+      : null;
 
   const getLegalMoves = useCallback(
     (square: Square): LegalMoveTarget[] => {
@@ -269,12 +303,60 @@ function OpeningDrillLine({
         hadMistakeRef.current = true;
         setHadMistake(true);
         setHintSquare(null);
-        setWrongExpectedSan(currentExpectedPly.san);
-        setWrongArrow({
-          from: currentExpectedPly.from,
-          to: currentExpectedPly.to,
-          variant: 'best',
+        setWrongArrow(null);
+        setWrongExpectedSan(null);
+
+        const fenBefore = boardFen;
+        const after = new Chess(fenBefore);
+        try {
+          after.move({ from, to, promotion: promotion ?? 'q' });
+        } catch {
+          return;
+        }
+        const reqId = ++refutationReqRef.current;
+        setRefutation({
+          wrongFrom: from,
+          wrongTo: to,
+          fenAfterWrong: after.fen(),
+          stage: 'thinking',
+          replyUci: null,
+          fenAfterReply: null,
+          headline: null,
+          sentences: [],
+          playable: false,
         });
+
+        void explainWrongMove(fenBefore, playedUci, lang, evaluateQuick, { depth: 12 })
+          .then((fb) => {
+            if (refutationReqRef.current !== reqId) return;
+            const base: Refutation = {
+              wrongFrom: from,
+              wrongTo: to,
+              fenAfterWrong: fb.fenAfterWrong,
+              stage: 'explained',
+              replyUci: fb.replyUci,
+              fenAfterReply: fb.fenAfterReply,
+              headline: fb.explanation.headline,
+              sentences: fb.explanation.sentences,
+              playable: fb.playable,
+            };
+            setRefutation(base);
+            // Then play the opponent's punishing reply on the board.
+            if (fb.fenAfterReply && !fb.playable) {
+              window.setTimeout(
+                () => {
+                  if (refutationReqRef.current !== reqId) return;
+                  setRefutation({ ...base, stage: 'reply' });
+                  playSound('move');
+                },
+                prefersReducedMotion() ? 0 : 700,
+              );
+            }
+          })
+          .catch(() => {
+            if (refutationReqRef.current !== reqId) return;
+            setRefutation((r) => (r ? { ...r, stage: 'explained' } : r));
+          });
         return;
       }
 
@@ -297,7 +379,7 @@ function OpeningDrillLine({
         finishLine();
       }
     },
-    [currentExpectedPly, finishLine, isUserTurn, plyCursor, plies.length],
+    [boardFen, currentExpectedPly, finishLine, isUserTurn, lang, plyCursor, plies.length],
   );
 
   const handleHint = useCallback(() => {
@@ -306,6 +388,19 @@ function OpeningDrillLine({
     setUsedHint(true);
     setHintSquare(currentExpectedPly.from);
   }, [currentExpectedPly, isUserTurn]);
+
+  const retryMove = useCallback(() => {
+    refutationReqRef.current++;
+    setRefutation(null);
+  }, []);
+
+  const showCourseMove = useCallback(() => {
+    if (!currentExpectedPly) return;
+    refutationReqRef.current++;
+    setRefutation(null);
+    setWrongExpectedSan(currentExpectedPly.san);
+    setWrongArrow({ from: currentExpectedPly.from, to: currentExpectedPly.to, variant: 'best' });
+  }, [currentExpectedPly]);
 
   const toggleFlip = useCallback(() => {
     setOrientationOverride((prev) => {
@@ -340,7 +435,8 @@ function OpeningDrillLine({
         case 'r':
         case 'R':
           event.preventDefault();
-          onRetryLine();
+          if (refutation) retryMove();
+          else onRetryLine();
           break;
         case 'f':
         case 'F':
@@ -360,9 +456,21 @@ function OpeningDrillLine({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [finished, handleHint, isUserTurn, onNextLine, onRetryLine, toggleFlip]);
+  }, [finished, handleHint, isUserTurn, onNextLine, onRetryLine, refutation, retryMove, toggleFlip]);
 
-  const arrows: BoardArrow[] = wrongArrow ? [wrongArrow] : [];
+  const arrows: BoardArrow[] = refutation
+    ? refutation.stage === 'explained' && refutation.replyUci && !refutation.playable
+      ? [
+          {
+            from: refutation.replyUci.slice(0, 2) as Square,
+            to: refutation.replyUci.slice(2, 4) as Square,
+            variant: 'played',
+          },
+        ]
+      : []
+    : wrongArrow
+      ? [wrongArrow]
+      : [];
 
   // Show the note for the expected move when wrong, or for the last played move when correct
   const contextNote = useMemo(() => {
@@ -380,6 +488,7 @@ function OpeningDrillLine({
   const lineFailed = hadMistake || usedHint;
 
   const bubbleTone: CoachBubbleTone = (() => {
+    if (refutation) return refutation.playable ? 'neutral' : 'blunder';
     if (finished && !lineFailed) return 'success';
     if (wrongArrow || (finished && lineFailed)) return 'blunder';
     return 'neutral';
@@ -444,10 +553,10 @@ function OpeningDrillLine({
         <div className="trainer-board-col">
           <div className="trainer-board-frame">
             <Board
-              fen={boardFen}
+              fen={displayFen}
               orientation={orientation}
-              interactive={isUserTurn}
-              movableColor={isUserTurn ? userPlayerColor : 'none'}
+              interactive={isUserTurn && !refutation}
+              movableColor={isUserTurn && !refutation ? userPlayerColor : 'none'}
               getLegalMoves={getLegalMoves}
               lastMove={lastMove}
               checkSquare={checkSquare}
@@ -500,14 +609,45 @@ function OpeningDrillLine({
             </div>
 
             <CoachBubble tone={bubbleTone}>
-              <p className="coach-bubble__serif">{statusHeadline}</p>
-              {contextNote && (
-                <p className="coach-bubble__sub coach-bubble__sub--serif">{contextNote}</p>
+              {refutation ? (
+                <>
+                  <p className="coach-bubble__serif">
+                    {refutation.headline ?? t('openings.drill.thinking')}
+                  </p>
+                  {refutation.sentences.map((sentence) => (
+                    <p key={sentence} className="coach-bubble__sub coach-bubble__sub--serif">
+                      {sentence}
+                    </p>
+                  ))}
+                  {refutation.playable && currentExpectedPly && (
+                    <p className="coach-bubble__sub coach-bubble__sub--serif">
+                      {t('openings.drill.playableButCourse', { san: currentExpectedPly.san })}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="coach-bubble__serif">{statusHeadline}</p>
+                  {contextNote && (
+                    <p className="coach-bubble__sub coach-bubble__sub--serif">{contextNote}</p>
+                  )}
+                </>
               )}
             </CoachBubble>
 
             <div className="trainer-drill-actions">
-              {!finished ? (
+              {refutation ? (
+                <>
+                  <button type="button" className="btn btn-sm btn-primary" onClick={retryMove}>
+                    <RotateCcw size={14} strokeWidth={1.75} />
+                    <span>{t('openings.drill.retryMove')}</span>
+                  </button>
+                  <button type="button" className="btn btn-sm" onClick={showCourseMove}>
+                    <Eye size={14} strokeWidth={1.5} />
+                    <span>{t('openings.drill.showCourseMove')}</span>
+                  </button>
+                </>
+              ) : !finished ? (
                 <>
                   <button
                     type="button"

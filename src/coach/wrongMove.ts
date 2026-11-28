@@ -16,6 +16,12 @@ export interface WrongMoveFeedback {
   explanation: Explanation;
   /** True when the move is objectively fine (e.g. a playable alternative to the course move). */
   playable: boolean;
+  /** Position after the user's move. */
+  fenAfterWrong: string;
+  /** The opponent's best reply (UCI), i.e. how the mistake is punished; null if the game ended. */
+  replyUci: string | null;
+  /** Position after that reply, for showing it on the board. */
+  fenAfterReply: string | null;
 }
 
 /**
@@ -41,5 +47,16 @@ export async function explainWrongMove(
   const result = classifyPly(input);
   const explanation = explain(input, result, lang);
   const playable = result.cls === 'best' || result.cls === 'excellent' || result.cls === 'good' || result.cls === 'great' || result.cls === 'brilliant';
-  return { result, explanation, playable };
+  const replyUci = after.lines[0]?.uci ?? null;
+  let fenAfterReply: string | null = null;
+  if (replyUci) {
+    const r = new Chess(fenAfter);
+    try {
+      r.move({ from: replyUci.slice(0, 2), to: replyUci.slice(2, 4), promotion: replyUci[4] });
+      fenAfterReply = r.fen();
+    } catch {
+      fenAfterReply = null;
+    }
+  }
+  return { result, explanation, playable, fenAfterWrong: fenAfter, replyUci: fenAfterReply ? replyUci : null, fenAfterReply };
 }
