@@ -13,11 +13,14 @@ No backend server, no accounts, no paid APIs. Everything lives in your browser's
 ## Features
 
 - **Today (`/`)**: daily training checklist in order — new games since your last visit with Review buttons, 10 daily rating-adapted puzzles, due opening drill cards, and due personal mistake puzzles, plus a per-day activity streak and a chess.com rapid rating goal bar.
-- **Games (`/games`)**: automatic polling of finished chess.com archive games (serial requests, `ETag`/`If-None-Match`, 429 backoff, Page Visibility API), Paste-PGN import preserving `%clk` timestamps, and an on-demand Stockfish 19 analysis queue (existing backlog stays manual; auto-analyse queues only new games finished after connecting).
+- **Games (`/games`)**: chess.com and (optionally) Lichess accounts; automatic polling of finished chess.com archive games (serial requests, `ETag`/`If-None-Match`, 429 backoff, Page Visibility API), Paste-PGN import preserving `%clk` timestamps, and an on-demand Stockfish 19 analysis queue (existing backlog stays manual; auto-analyse queues only new games finished after connecting).
 - **Analysis (`/analysis`)**: standalone offline study board for both sides — start position or pasted FEN/PGN, undo/redo, flip, board annotations, live MultiPV-3 Stockfish 19 lines in figurine SAN, eval bar, and immediate best-move arrows.
 - **Review (`/review/:id`)**: move-by-move classification (`Brilliant` … `Blunder`), clickable evaluation graph, figurine SAN move list, rule-based AZ/EN coach explanations (`src/coach/motifs.ts` + `src/coach/explain.ts`), `Show best` and interactive `Retry`, plus free variation analysis powered by a dedicated live MultiPV-3 Stockfish Web Worker.
 - **Puzzles (`/puzzles`)**: 44.9k Lichess puzzles across ratings `400–2699` (lazy-loaded per rating bucket), Glicko-2 puzzle rating, 70+ tactical themes, and personal mistake puzzles extracted automatically from your analysed games with SM-2 spaced repetition.
-- **Openings (`/openings`)**: 5 engine-validated opening courses (Opening Principles, Italian Game for White, `1.e4 e5` for Black, Queen's Gambit Declined for Black, and Gambits & Trap Refutations) with interactive **Learn** and Chessable-style **Drill** modes backed by SM-2 SRS.
+- **Openings (`/openings`)**: 9 engine-validated courses, 102 lines, for White and Black (Italian, 1.e4 e5, Caro-Kann incl. the Alien Gambit, QGD, gambits for both sides, 27 classic traps) with **Learn** and Chessable-style **Drill** modes backed by SM-2. A wrong move is played out on the board, the engine shows the punishing reply and the coach explains why, then you retry.
+- **From your games (`/openings/mine`)**: your personal repertoire. Every opening position (moves 1-15) where you made an Inaccuracy, Mistake or Blunder becomes a card with the engine's better move as the answer; the same position across games merges.
+- **Lessons (`/lessons`)**: 24 opening lessons (key ideas, main line, YouTube search, 125 challenges), 8 tactics lessons (48 challenges) and 30 endgame drills played against a strong defender (mate, promotion, win or hold the draw).
+- **Play (`/play`)**: 13 original bots from 250 to full-strength Stockfish 19, with human-looking mistakes at low levels and an optional coach that warns after mistakes and lets you take back.
 - **Progress (`/progress`)**: SVG rating history line chart with target-rating line and time-class selector, phase-by-phase mistake/blunder rates, White/Black and per-time-control accuracy, recurring tactical motif detection, hung pieces per game, time-trouble errors (`< 10%` initial clock left), opening results table, and top-2 weekly focus links.
 - **Bilingual (AZ + EN)** & **Dark / Light themes**: full Azerbaijani and English UI with self-hosted IBM Plex Sans, IBM Plex Mono, and Source Serif 4 fonts; standard chess terminology stays English across both languages.
 
@@ -31,6 +34,7 @@ No backend server, no accounts, no paid APIs. Everything lives in your browser's
 | --- | --- |
 | ![Openings](docs/screens/openings.png) | ![Progress](docs/screens/progress.png) |
 | ![Play vs bots](docs/screens/play.png) | ![Analysis board](docs/screens/analysis.png) |
+| ![Lessons](docs/screens/lessons.png) | |
 
 ## Run locally
 

@@ -17,7 +17,7 @@ import { switchAndSyncAccount } from '../services/syncCoordinator';
 import type { BoardTheme, EngineDepth } from '../types/models';
 import './SettingsPage.css';
 
-const BOARD_THEMES: readonly BoardTheme[] = ['green', 'blue', 'olive', 'walnut', 'slate'];
+const BOARD_THEMES: readonly BoardTheme[] = ['cafe', 'green', 'blue', 'olive', 'walnut', 'slate'];
 const PIECE_PREVIEW_CODES: readonly PieceCode[] = ['wK', 'wQ', 'wR', 'wB', 'wN', 'bK', 'bQ', 'bN'];
 const ENGINE_DEPTHS: readonly EngineDepth[] = [14, 16, 18, 20];
 const SOUND_TESTS: ReadonlyArray<{ effect: SoundEffect; labelKey: 'settings.sound.move' | 'settings.sound.capture' | 'settings.sound.check' | 'settings.sound.success' | 'settings.sound.fail' }> = [

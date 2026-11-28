@@ -561,3 +561,80 @@
     display: none;
   }
 }
+
+
+/* ---- Kibitz scoresheet: the move list is a tournament score sheet ---- */
+.review-moves-section {
+  background-color: var(--paper);
+  border-color: var(--paper-rule);
+  color: var(--paper-ink);
+}
+.scoresheet-head {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr);
+  padding: 8px var(--space-2) 6px;
+  border-bottom: 2px solid var(--paper-ink);
+  font-family: var(--font-serif);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--paper-ink);
+}
+.scoresheet-head span:first-child {
+  text-align: right;
+  padding-right: 10px;
+  color: var(--paper-muted);
+}
+.review-moves-list {
+  padding: 0 var(--space-2);
+  gap: 0;
+  max-height: 320px;
+}
+.review-moves-list .move-row {
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  border-bottom: 1px solid var(--paper-rule);
+}
+.review-moves-list .move-row__num {
+  color: var(--paper-muted);
+  border-right: 1px solid var(--paper-rule);
+  padding-right: 10px;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.review-moves-list .move-cell {
+  color: var(--paper-ink);
+  border-radius: 0;
+  height: 30px;
+}
+.review-moves-list .move-cell + .move-cell {
+  border-left: 1px solid var(--paper-rule);
+}
+.review-moves-list .move-cell:hover {
+  background-color: rgba(34, 32, 28, 0.06);
+}
+.review-moves-list .move-cell--active {
+  background-color: var(--paper-active);
+  outline: none;
+}
+.review-moves-list .move-cell--branch {
+  background-color: var(--paper-active);
+  outline: 1px dashed var(--paper-ink);
+}
+.review-moves-list .move-cell--empty {
+  color: var(--paper-muted);
+}
+/* On paper the badge carries the class; SAN stays ink for contrast. */
+.review-moves-list .move-cell__san,
+.review-moves-list [class*='move-san--'] {
+  color: var(--paper-ink);
+}
+.review-moves-list .move-san--brilliant,
+.review-moves-list .move-san--great,
+.review-moves-list .move-san--blunder,
+.review-moves-list .move-san--mistake {
+  font-weight: 700;
+}

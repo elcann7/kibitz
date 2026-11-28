@@ -108,6 +108,11 @@ export const az: Translations = {
 
   // Today screen (SPEC §6.1)
   'today.title': 'Bu gün',
+  'today.mistake.title': 'Ən baha başa gələn gedişin',
+  'today.mistake.empty': 'Bir oyun təhlil et; ən böyük səhvin daha yaxşı gedişlə birlikdə burada görünəcək.',
+  'today.mistake.vs': 'Son təhlil olunan oyun: {opponent} · {opening}',
+  'today.mistake.verdict': '{n}-ci gediş: {san}. Daha yaxşısı {best} idi (sarı ox).',
+  'today.mistake.open': 'Təhlili aç',
   'today.streakDays': '{count} gün ardıcıl',
   'today.streakZero': 'Bu gün seriyaya başla',
   'today.sessionProgress': '{done} / {total} edildi',
@@ -240,6 +245,8 @@ export const az: Translations = {
   'review.retry.fail': '{san} {loss}% şans itirir. Yenidən yoxla və ya ən yaxşını göstər.',
   'review.graph.label': 'Qiymətləndirmə qrafiki',
   'review.moves.label': 'Gedişlər',
+  'review.scoresheet.white': 'Ağlar',
+  'review.scoresheet.black': 'Qaralar',
   'review.shortcuts': '←/→ gedişlər · Esc qayıt · B ən yaxşı · R sına · F çevir',
   'review.depthTag': 'Dərinlik {depth}',
 
@@ -503,6 +510,7 @@ export const az: Translations = {
   'settings.theme.dark': 'Tünd',
   'settings.theme.light': 'İşıqlı',
   'settings.boardTheme.label': 'Taxta teması',
+  'settings.boardTheme.cafe': 'Kafe',
   'settings.boardTheme.green': 'Green',
   'settings.boardTheme.blue': 'Blue',
   'settings.boardTheme.olive': 'Olive',

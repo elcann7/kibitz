@@ -1874,6 +1874,11 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
 
           {/* 3. Move list in FIGURINE notation (badge before move, coloured SAN for key classes) */}
           <section className="review-moves-section" aria-label={t('review.moves.label')}>
+            <div className="scoresheet-head" aria-hidden="true">
+              <span>#</span>
+              <span>{t('review.scoresheet.white')}</span>
+              <span>{t('review.scoresheet.black')}</span>
+            </div>
             <div ref={movesListRef} className="review-moves-list">
               {moveRows.map((row) => (
                 <div key={row.moveNumber} className="move-row">

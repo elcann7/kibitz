@@ -4,7 +4,7 @@ export type Language = 'az' | 'en';
 
 export type ThemeMode = 'dark' | 'light';
 
-export type BoardTheme = 'green' | 'blue' | 'olive' | 'walnut' | 'slate';
+export type BoardTheme = 'cafe' | 'green' | 'blue' | 'olive' | 'walnut' | 'slate';
 
 export type PieceSet =
   | 'cburnett'

@@ -31,6 +31,7 @@ import type {
   PuzzleProgressRecord,
   SrsCardRecord,
 } from '../types/models';
+import { BiggestMistakeCard } from '../components/Today/BiggestMistakeCard';
 import './TodayPage.css';
 
 const MAX_INLINE_NEW_GAMES = 5;
@@ -254,6 +255,8 @@ export function TodayPage() {
       </section>
 
       {/* Daily session vertical checklist */}
+      <div className="today-layout">
+      <div className="today-main">
       <ol className="today-checklist">
         {/* 1. New games since last visit */}
         <li
@@ -605,6 +608,11 @@ export function TodayPage() {
           </div>
         </li>
       </ol>
+      </div>
+      <aside className="today-aside">
+        <BiggestMistakeCard />
+      </aside>
+      </div>
     </div>
   );
 }

@@ -135,7 +135,7 @@ export function createDefaultSettings(): SettingsRecord {
     language: 'az',
     theme: detectSystemTheme(),
     themeExplicit: false,
-    boardTheme: 'green',
+    boardTheme: 'cafe',
     pieceSet: DEFAULT_PIECE_SET,
     soundEnabled: true,
     soundVolume: 0.4,

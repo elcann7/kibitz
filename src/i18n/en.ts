@@ -106,6 +106,11 @@ export const en = {
 
   // Today screen (SPEC §6.1)
   'today.title': 'Today',
+  'today.mistake.title': 'Your costliest move',
+  'today.mistake.empty': 'Analyse a game and your biggest mistake will show up here, with the better move.',
+  'today.mistake.vs': 'Latest analysed game vs {opponent} · {opening}',
+  'today.mistake.verdict': 'Move {n}: {san}. Better was {best} (accent arrow).',
+  'today.mistake.open': 'Open the review',
   'today.streakDays': '{count}-day streak',
   'today.streakZero': 'Start your streak today',
   'today.sessionProgress': '{done} / {total} done',
@@ -238,6 +243,8 @@ export const en = {
   'review.retry.fail': '{san} loses {loss}% win chance. Try again or show best.',
   'review.graph.label': 'Evaluation graph',
   'review.moves.label': 'Moves',
+  'review.scoresheet.white': 'White',
+  'review.scoresheet.black': 'Black',
   'review.shortcuts': '←/→ moves · Esc back · B best · R retry · F flip',
   'review.depthTag': 'Depth {depth}',
 
@@ -501,6 +508,7 @@ export const en = {
   'settings.theme.dark': 'Dark',
   'settings.theme.light': 'Light',
   'settings.boardTheme.label': 'Board theme',
+  'settings.boardTheme.cafe': 'Café',
   'settings.boardTheme.green': 'Green',
   'settings.boardTheme.blue': 'Blue',
   'settings.boardTheme.olive': 'Olive',

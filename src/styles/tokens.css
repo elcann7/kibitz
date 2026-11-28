@@ -15,11 +15,11 @@
   --accent-fg: #1e1d1b;
   --accent-subtle: rgba(217, 164, 65, 0.14);
 
-  /* Primary action green (#FFFFFF on #467721 = 5.36:1, on #4E8126 = 4.67:1) */
-  --primary: #467721;
-  --primary-hover: #4e8126;
-  --primary-edge: #2e5114;
-  --primary-fg: #ffffff;
+  /* One accent: brass. Primary actions use it with dark text (#1E1D1B on #D9A441 = 7.5:1). */
+  --primary: #d9a441;
+  --primary-hover: #e3b254;
+  --primary-edge: #8e6a24;
+  --primary-fg: #1e1d1b;
 
   /* Tactile secondary button surfaces (#ECE8E1 on #35332F = 10.1:1, on #3F3C37 = 8.7:1) */
   --btn-secondary-bg: #35332f;
@@ -27,6 +27,12 @@
   --btn-secondary-edge: #151412;
 
   /* Coach speech bubble (light paper surface + dark ink, 15.1:1 contrast) */
+  /* Scoresheet paper (ink on paper; #22201C on #F3EEE3 = 14.6:1, muted #6E665A = 5.2:1) */
+  --paper: #f3eee3;
+  --paper-ink: #22201c;
+  --paper-muted: #6e665a;
+  --paper-rule: #ddd3c1;
+  --paper-active: rgba(217, 164, 65, 0.32);
   --coach-bubble-bg: #f6f2ea;
   --coach-bubble-surface-2: #eae3d5;
   --coach-bubble-border: #dcd3c2;
@@ -35,14 +41,14 @@
 
   /* Sidebar active pill & calm section icon colours (all >= 6:1 on dark surface) */
   --nav-pill-bg: #35332f;
-  --nav-today: #e0a948;
-  --nav-play: #9cb0c4;
-  --nav-games: #6ea0e0;
-  --nav-analysis: #4bb3a7;
-  --nav-puzzles: #e08b4b;
-  --nav-openings: #7bb05a;
-  --nav-lessons: #58b4ca;
-  --nav-progress: #a68ce0;
+  --nav-today: var(--accent);
+  --nav-play: var(--accent);
+  --nav-games: var(--accent);
+  --nav-analysis: var(--accent);
+  --nav-puzzles: var(--accent);
+  --nav-openings: var(--accent);
+  --nav-lessons: var(--accent);
+  --nav-progress: var(--accent);
 
   --danger: #dd4c42;
   --danger-fg: #1e1d1b;
@@ -153,10 +159,10 @@
   --accent-fg: #ffffff;
   --accent-subtle: rgba(138, 95, 18, 0.12);
 
-  /* Primary green (#FFFFFF on #467721 = 5.36:1, on #3B661B = 6.45:1) */
-  --primary: #467721;
-  --primary-hover: #3b661b;
-  --primary-edge: #2d5014;
+  /* One accent: brass (#FFFFFF on #8A5F12 = 5.1:1). */
+  --primary: #8a5f12;
+  --primary-hover: #7a540f;
+  --primary-edge: #573c0a;
   --primary-fg: #ffffff;
 
   /* Tactile secondary button surfaces (#1F1D1A on #FFFFFF = 16.6:1, on #F4EFE7 = 14.4:1) */
@@ -165,6 +171,12 @@
   --btn-secondary-edge: #ccc3b5;
 
   /* Coach speech bubble on light UI */
+  /* Scoresheet paper (ink on paper; #22201C on #F3EEE3 = 14.6:1, muted #6E665A = 5.2:1) */
+  --paper: #f3eee3;
+  --paper-ink: #22201c;
+  --paper-muted: #6e665a;
+  --paper-rule: #ddd3c1;
+  --paper-active: rgba(217, 164, 65, 0.32);
   --coach-bubble-bg: #ffffff;
   --coach-bubble-surface-2: #f1ece3;
   --coach-bubble-border: #d5cdc0;
@@ -173,20 +185,25 @@
 
   /* Sidebar active pill & calm section icon colours (all >= 4.6:1 on light pill #E8E1D6) */
   --nav-pill-bg: #e8e1d6;
-  --nav-today: #966510;
-  --nav-play: #4c5d6e;
-  --nav-games: #2d60a3;
-  --nav-analysis: #1b756d;
-  --nav-puzzles: #ad5516;
-  --nav-openings: #3a7022;
-  --nav-lessons: #196f87;
-  --nav-progress: #6545ab;
+  --nav-today: var(--accent);
+  --nav-play: var(--accent);
+  --nav-games: var(--accent);
+  --nav-analysis: var(--accent);
+  --nav-puzzles: var(--accent);
+  --nav-openings: var(--accent);
+  --nav-lessons: var(--accent);
+  --nav-progress: var(--accent);
 
   --backdrop: rgba(31, 29, 26, 0.44);
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23666056' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 }
 
 /* Board themes (same in both dark and light UI themes) */
+[data-board-theme='cafe'] {
+  --board-light: #eadbc0;
+  --board-dark: #a97d5d;
+}
+
 [data-board-theme='green'] {
   --board-light: #eeeed2;
   --board-dark: #769656;

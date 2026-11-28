@@ -35,7 +35,7 @@ const CLASS_CSS_VAR: Record<Classification, string> = {
 };
 
 const WIDTH = 360;
-const HEIGHT = 88;
+const HEIGHT = 140;
 const PAD_X = 6;
 const PAD_Y = 6;
 

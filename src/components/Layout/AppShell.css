@@ -150,7 +150,11 @@
 }
 
 .sidebar__icon--colored {
-  color: var(--nav-color, var(--accent));
+  color: var(--muted);
+}
+
+.sidebar__link:hover .sidebar__icon--colored {
+  color: var(--text);
 }
 
 .sidebar__link--active .sidebar__icon {

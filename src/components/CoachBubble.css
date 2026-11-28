@@ -200,3 +200,28 @@
     padding: var(--space-3);
   }
 }
+
+
+/* ---- Kibitz: the coach writes margin notes on the scoresheet ---- */
+.coach-bubble__box {
+  background-color: var(--paper);
+  color: var(--paper-ink);
+  border: 1px solid var(--paper-rule);
+  border-left: 4px solid var(--paper-ink);
+  border-radius: 4px;
+}
+.coach-bubble__tail {
+  display: none;
+}
+.coach-bubble__box--success {
+  border-color: var(--paper-rule);
+  border-left-color: var(--success);
+}
+.coach-bubble__box--mistake {
+  border-color: var(--paper-rule);
+  border-left-color: var(--class-mistake);
+}
+.coach-bubble__box--blunder {
+  border-color: var(--paper-rule);
+  border-left-color: var(--class-blunder);
+}
