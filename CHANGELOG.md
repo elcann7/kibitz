@@ -1,5 +1,9 @@
 # Changelog
 
+## Username in the Sign-Up Form (2026-11-30)
+
+- Sign-up asks for the username, the email and the password in one form (the username used to come on a second screen, which looked like accounts had no username). A taken username is refused before the account is created (`username_available`).
+
 ## Phone Feel & Password Reset (2026-11-30)
 
 - **Feels like an app on phones, not a shrunk desktop page:** form fields are 16 px on phones (iOS zoomed into the 14 px fields and stayed zoomed), body text is 15 px instead of 14 px, buttons no longer stay highlighted after a tap (hover colours only on devices with a mouse), no double-tap zoom delay on controls, a new page starts at the top, the browser bars take the app background colour.

@@ -41,7 +41,7 @@ interface OnlineState {
   signUp(username: string, password: string): Promise<void>;
   signIn(username: string, password: string): Promise<void>;
   signInWithGoogle(): Promise<void>;
-  signUpWithEmail(email: string, password: string): Promise<void>;
+  signUpWithEmail(email: string, password: string, username: string): Promise<void>;
   requestPasswordReset(email: string): Promise<void>;
   setNewPassword(password: string): Promise<void>;
   claimUsername(username: string): Promise<void>;
@@ -329,13 +329,22 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
       if (error) throw toOnlineError(error);
     },
 
-    async signUpWithEmail(email, password) {
+    async signUpWithEmail(email, password, username) {
       const clean = email.trim().toLowerCase();
+      const name = username.trim();
       // The internal address of old username accounts cannot be registered by hand.
       if (clean.endsWith('@players.kibitz.invalid')) throw new OnlineError('online.err.email');
+      // Check the username first so a taken name does not leave an account without one.
+      const free = await rpc<boolean>('username_available', { p_username: name });
+      if (!free) throw new OnlineError('online.err.taken');
       const { data, error } = await supabase().auth.signUp({ email: clean, password });
       if (error) throw toOnlineError(error);
       if (!data.session || !data.user) throw new OnlineError('online.err.generic');
+      try {
+        await rpc('claim_username', { p_username: name });
+      } catch {
+        // Taken in the meantime: the account asks for another name on the next screen.
+      }
       await enterSession(data.user.id);
     },
 

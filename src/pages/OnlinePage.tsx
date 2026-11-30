@@ -76,6 +76,7 @@ function AuthCard() {
   const googleEnabled = useOnlineStore((s) => s.googleEnabled);
   const [mode, setMode] = useState<'signin' | 'signup'>('signup');
   const [identifier, setIdentifier] = useState('');
+  const [newUsername, setNewUsername] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState<'google' | 'form' | 'reset' | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -112,13 +113,14 @@ function AuthCard() {
     e.preventDefault();
     setError(null);
     const id = identifier.trim();
+    if (mode === 'signup' && !USERNAME_RE.test(newUsername.trim())) return setError(t('online.err.username'));
     if (mode === 'signup' && !EMAIL_RE.test(id)) return setError(t('online.err.email'));
     if (mode === 'signin' && !id.includes('@') && !USERNAME_RE.test(id)) return setError(t('online.err.email'));
     if (password.length < 6) return setError(t('online.err.password'));
     setBusy('form');
     try {
       const store = useOnlineStore.getState();
-      if (mode === 'signup') await store.signUpWithEmail(id, password);
+      if (mode === 'signup') await store.signUpWithEmail(id, password, newUsername);
       else await store.signIn(id, password);
     } catch (err) {
       setError(errorText(err));
@@ -157,6 +159,20 @@ function AuthCard() {
         ))}
       </div>
       <form className="online-auth__form" onSubmit={(e) => void submit(e)}>
+        {mode === 'signup' && (
+          <label className="online-field">
+            <span>{t('online.auth.usernamePublic')}</span>
+            <input
+              className="input"
+              value={newUsername}
+              onChange={(e) => setNewUsername(e.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={20}
+            />
+          </label>
+        )}
         <label className="online-field">
           <span>{t(mode === 'signup' ? 'online.auth.email' : 'online.auth.emailOrUsername')}</span>
           <input
@@ -165,7 +181,7 @@ function AuthCard() {
             inputMode="email"
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
-            autoComplete={mode === 'signup' ? 'email' : 'username'}
+            autoComplete="email"
             autoCapitalize="none"
             spellCheck={false}
             maxLength={120}
