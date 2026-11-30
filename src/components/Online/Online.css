@@ -126,6 +126,51 @@
   color: var(--muted);
 }
 
+.online-prompt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.online-prompt__actions .btn {
+  height: 44px;
+}
+
+.account-profile__rows > div:first-child {
+  padding-top: 0;
+}
+
+.account-profile__rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.account-profile__rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.account-profile__rows dt {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.account-profile__rows dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.account-page .online-card {
+  max-width: 480px;
+}
+
 .online-link-btn {
   appearance: none;
   border: 0;

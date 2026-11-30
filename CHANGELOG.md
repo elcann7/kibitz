@@ -1,5 +1,10 @@
 # Changelog
 
+## Account Page (2026-11-30)
+
+- The account has its own page, **/account**, opened from an account button in the header (phones) and the sidebar (desktop): sign in, create an account, profile (username, email, linked chess.com account), change password, sign out. The button shows the username's initial once signed in.
+- The Friends page no longer hosts the sign-up form; signed-out players see a short prompt with **Sign in** / **Create account** that open /account and come back to Friends afterwards. Google sign-in and password-reset links return to /account.
+
 ## Username in the Sign-Up Form (2026-11-30)
 
 - Sign-up asks for the username, the email and the password in one form (the username used to come on a second screen, which looked like accounts had no username). A taken username is refused before the account is created (`username_available`).

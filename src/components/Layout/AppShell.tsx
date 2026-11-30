@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ComponentType, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, LayoutGrid, Loader2, Moon, Sun } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LayoutGrid, Loader2, Moon, Sun, UserRound } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { useI18n } from '../../i18n/useI18n';
 import type { TranslationKey } from '../../i18n';
@@ -17,7 +17,7 @@ import {
   TodayNavIcon,
   type NavIconProps,
 } from './NavIcons';
-import { onlineConfigured } from '../../online/config';
+import { ACCOUNT_EVENT, onlineConfigured, readAccountName } from '../../online/config';
 import { DB_STUCK_EVENT } from '../../db';
 import './AppShell.css';
 
@@ -52,6 +52,32 @@ const MOBILE_MORE = [...PRIMARY_NAV.filter((item) => !TAB_PATHS.has(item.to)), S
 
 function isUnder(pathname: string, to: string): boolean {
   return pathname === to || pathname.startsWith(`${to}/`);
+}
+
+/** The signed-in username (or null), kept in step with sign-in and sign-out. */
+function useAccountName(): string | null {
+  const [name, setName] = useState<string | null>(() => readAccountName());
+  useEffect(() => {
+    const on = () => setName(readAccountName());
+    window.addEventListener(ACCOUNT_EVENT, on);
+    window.addEventListener('storage', on);
+    return () => {
+      window.removeEventListener(ACCOUNT_EVENT, on);
+      window.removeEventListener('storage', on);
+    };
+  }, []);
+  return name;
+}
+
+/** Header account button: the initial of the signed-in username, or a person icon. */
+function AccountAvatar({ name, size = 16 }: { name: string | null; size?: number }) {
+  return name ? (
+    <span className="account-avatar" aria-hidden="true">
+      {name.slice(0, 1).toUpperCase()}
+    </span>
+  ) : (
+    <UserRound size={size} strokeWidth={1.75} />
+  );
 }
 
 /** Shown when the local database cannot open, so an empty Kibitz is not mistaken for lost data. */
@@ -174,6 +200,7 @@ export function KibitzMark({ className = 'sidebar__mark' }: { className?: string
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const accountName = useAccountName();
   const { t, lang, toggleLanguage } = useI18n();
   const theme = useAppStore((s) => s.settings.theme);
   const toggleTheme = useAppStore((s) => s.toggleTheme);
@@ -213,6 +240,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="sidebar__wordmark">{t('app.name')}</span>
         </NavLink>
         <div className="mobile-topbar__actions">
+          {onlineConfigured && (
+            <NavLink
+              to="/account"
+              aria-label={accountName ? `${t('nav.account')}: ${accountName}` : t('nav.signIn')}
+              className={({ isActive }) =>
+                isActive ? 'mobile-topbar__btn mobile-topbar__btn--active' : 'mobile-topbar__btn'
+              }
+            >
+              <AccountAvatar name={accountName} />
+            </NavLink>
+          )}
           <button
             type="button"
             className="mobile-topbar__btn"
@@ -306,6 +344,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="sidebar__footer">
+            {onlineConfigured && (
+              <NavLink
+                to="/account"
+                title={collapsed ? (accountName ?? t('nav.signIn')) : undefined}
+                style={{ '--nav-color': 'var(--muted)' } as CSSProperties}
+                className={({ isActive }) =>
+                  isActive ? 'sidebar__link sidebar__link--active' : 'sidebar__link'
+                }
+              >
+                <span className="sidebar__icon">
+                  <AccountAvatar name={accountName} size={20} />
+                </span>
+                {!collapsed && <span className="sidebar__label">{accountName ?? t('nav.signIn')}</span>}
+              </NavLink>
+            )}
             <NavLink
               to="/settings"
               title={collapsed ? t('nav.settings') : undefined}

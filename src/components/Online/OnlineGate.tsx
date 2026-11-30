@@ -11,7 +11,8 @@ const OnlineBridge = lazy(() => import('./OnlineBridge'));
 export function OnlineGate() {
   const { pathname } = useLocation();
   const [enabled, setEnabled] = useState(false);
-  const wanted = onlineConfigured && (hasStoredSession() || pathname.startsWith('/online'));
+  const wanted =
+    onlineConfigured && (hasStoredSession() || pathname.startsWith('/online') || pathname.startsWith('/account'));
   if (wanted && !enabled) setEnabled(true);
   if (!enabled) return null;
   return (

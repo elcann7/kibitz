@@ -12,3 +12,28 @@ export function hasStoredSession(): boolean {
     return false;
   }
 }
+
+/**
+ * The signed-in username, cached so the header can show the account without loading the
+ * Supabase library. Updated by the online store; ACCOUNT_EVENT tells the header to re-read it.
+ */
+const ACCOUNT_KEY = 'kibitz:account';
+export const ACCOUNT_EVENT = 'kibitz:account';
+
+export function readAccountName(): string | null {
+  try {
+    return localStorage.getItem(ACCOUNT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function rememberAccountName(name: string | null): void {
+  try {
+    if (name) localStorage.setItem(ACCOUNT_KEY, name);
+    else localStorage.removeItem(ACCOUNT_KEY);
+  } catch {
+    // private mode: the header just shows the generic account icon
+  }
+  window.dispatchEvent(new Event(ACCOUNT_EVENT));
+}

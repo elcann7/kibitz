@@ -7,7 +7,7 @@ import { create } from 'zustand';
 import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 import type { TranslationKey } from '../i18n';
 import { loginEmail, supabase, usernameToEmail } from './client';
-import { SUPABASE_KEY, SUPABASE_URL } from './config';
+import { SUPABASE_KEY, SUPABASE_URL, rememberAccountName } from './config';
 import { useAppStore } from '../store/useAppStore';
 import { switchAndSyncAccount } from '../services/syncCoordinator';
 import {
@@ -256,6 +256,7 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
       return;
     }
     set({ status: 'signedIn', me, names: { ...get().names, [me.id]: me.username } });
+    rememberAccountName(me.username);
     subscribe(userId);
     void syncChesscomUsername(userId).catch(() => {});
   }
@@ -288,6 +289,7 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
             unsubscribe();
             stopUsernameWatch?.();
             stopUsernameWatch = null;
+            rememberAccountName(null);
             set({ status: 'signedOut', me: null, friendships: [], challenges: [], games: [], onlineIds: [] });
           } else if (event === 'PASSWORD_RECOVERY') {
             set({ status: 'recovery' });
@@ -324,7 +326,7 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
     async signInWithGoogle() {
       const { error } = await supabase().auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: `${window.location.origin}/online` },
+        options: { redirectTo: `${window.location.origin}/account` },
       });
       if (error) throw toOnlineError(error);
     },
@@ -350,7 +352,7 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
 
     async requestPasswordReset(email) {
       const { error } = await supabase().auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-        redirectTo: `${window.location.origin}/online?${RESET_PARAM}=1`,
+        redirectTo: `${window.location.origin}/account?${RESET_PARAM}=1`,
       });
       if (error) throw toOnlineError(error);
     },
@@ -358,7 +360,7 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
     async setNewPassword(password) {
       const { data, error } = await supabase().auth.updateUser({ password });
       if (error) throw toOnlineError(error);
-      window.history.replaceState(null, '', '/online');
+      window.history.replaceState(null, '', '/account');
       await enterSession(data.user.id);
     },
 

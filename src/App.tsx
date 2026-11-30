@@ -25,6 +25,7 @@ import { OnlineGate } from './components/Online/OnlineGate';
 
 // Online play pulls in the Supabase client, so it loads only when opened.
 const OnlinePage = lazy(() => import('./pages/OnlinePage').then((m) => ({ default: m.OnlinePage })));
+const AccountPage = lazy(() => import('./pages/AccountPage').then((m) => ({ default: m.AccountPage })));
 const OnlineGamePage = lazy(() => import('./pages/OnlineGamePage').then((m) => ({ default: m.OnlineGamePage })));
 
 export function App() {
@@ -55,6 +56,7 @@ export function App() {
           <Route path="/play" element={<PlayPage />} />
           <Route path="/online" element={<Suspense fallback={null}><OnlinePage /></Suspense>} />
           <Route path="/online/game/:id" element={<Suspense fallback={null}><OnlineGamePage /></Suspense>} />
+          <Route path="/account" element={<Suspense fallback={null}><AccountPage /></Suspense>} />
           <Route path="/games" element={<GamesPage />} />
           <Route path="/analysis" element={<AnalysisPage />} />
           <Route path="/review" element={<ReviewPage />} />
