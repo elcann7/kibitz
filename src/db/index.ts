@@ -164,6 +164,19 @@ export class OutpostDB extends Dexie {
             ref.value = reclassifyAnalysis(a);
           }),
       );
+
+    // v10: a piece given up for less (e.g. a bishop for two pawns) counts as a sacrifice,
+    // so such moves can be Brilliant. Stored engine scores are reused.
+    this.version(10)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('analyses')
+          .toCollection()
+          .modify((a: AnalysisRecord, ref: { value: AnalysisRecord }) => {
+            ref.value = reclassifyAnalysis(a);
+          }),
+      );
   }
 }
 

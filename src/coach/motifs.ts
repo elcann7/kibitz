@@ -105,7 +105,8 @@ export function detectMotifs(input: PlyInput, res: PlyResult): Motif[] {
 
   const good = res.cls !== 'inaccuracy' && res.cls !== 'mistake' && res.cls !== 'miss' && res.cls !== 'blunder';
 
-  if (res.cls === 'brilliant' || res.isSacrifice) {
+  // "The engine confirms it works" is only true when the sacrifice keeps a good position.
+  if (res.cls === 'brilliant' || (res.isSacrifice && good && res.winAfter >= 50)) {
     const m = mateIn(input.after.lines[0]?.score, mover);
     // Name the piece actually offered (a king move can leave a rook en prise; the king is never "sacrificed").
     const offered = sacrificedPiece(input.fenBefore, input.playedUci, input.after.lines[0]?.pv ?? []) ?? played.piece;

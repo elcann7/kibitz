@@ -3,7 +3,7 @@ import { lookupOpeningByFen } from '../data/openings';
 import { parsePgnGame } from '../services/pgn';
 import { syncPersonalPuzzlesForAnalysis } from '../training/personalPuzzles';
 import { gameAccuracy } from './accuracy';
-import { classifyPly, gamePhase } from './classify';
+import { T, classifyPly, gamePhase, sacrificedPiece } from './classify';
 import { analysisEngine, type StockfishEngine } from './stockfish';
 import { positionWinWhite } from './winprob';
 import type { Classification, PlyInput, PositionEval } from './types';
@@ -36,6 +36,44 @@ export interface AnalyseGameOptions {
   engine?: StockfishEngine;
   signal?: AbortSignal;
   onProgress?: (percent: number, donePositions: number, totalPositions: number) => void;
+}
+
+/** Extra depth for re-checking sacrifices (depth 16 often cannot see why a sacrifice works yet). */
+const SAC_RECHECK_EXTRA_DEPTH = 6;
+const SAC_RECHECK_MAX_DEPTH = 24;
+
+/**
+ * A sacrifice that scores slightly below the engine move at the normal depth is often the
+ * best move at a greater depth (chess.com's Brilliant moves are typically like this). Those
+ * few positions are searched again, deeper, before the moves are classified.
+ */
+async function recheckSacrifices(
+  plies: ReturnType<typeof parsePgnGame>['plies'],
+  evals: PositionEval[],
+  engine: StockfishEngine,
+  options: AnalyseGameOptions,
+): Promise<void> {
+  const depth = Math.min(SAC_RECHECK_MAX_DEPTH, options.depth + SAC_RECHECK_EXTRA_DEPTH);
+  if (depth <= options.depth) return;
+  for (let i = 0; i < plies.length; i += 1) {
+    const ply = plies[i]!;
+    const before = evals[i]!;
+    const after = evals[i + 1]!;
+    const quick = classifyPly({ fenBefore: ply.fenBefore, playedUci: ply.uci, before, after, isBook: false, moveNumber: ply.moveNumber });
+    if (quick.cls === 'best' || quick.cls === 'brilliant' || quick.cls === 'great') continue;
+    if (quick.loss <= T.BRILLIANT_MAX_LOSS || quick.loss > T.SAC_RECHECK_MAX_LOSS) continue;
+    if (quick.winBefore >= T.BRILLIANT_MAX_WIN_BEFORE) continue;
+    if (!sacrificedPiece(ply.fenBefore, ply.uci, after.lines[0]?.pv ?? [])) continue;
+    if (options.signal?.aborted) throw new DOMException('Analysis cancelled', 'AbortError');
+    const opts = { depth, threads: effectiveThreads(options.threads ?? 1), multiPv: 2, useCache: true, signal: options.signal };
+    try {
+      if (before.depth < depth) evals[i] = await engine.evaluate(before.fen, opts);
+      if (after.depth < depth && !after.terminal) evals[i + 1] = await engine.evaluate(after.fen, opts);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') throw err;
+      // A failed re-check keeps the normal-depth evaluation.
+    }
+  }
 }
 
 /**
@@ -79,6 +117,8 @@ export async function analyseGame(
     const pct = Math.min(99, Math.round(((i + 1) / totalPositions) * 100));
     options.onProgress?.(pct, i + 1, totalPositions);
   }
+
+  await recheckSacrifices(parsed.plies, evals, engine, options);
 
   const winsWhite = evals.map((pe) => positionWinWhite(pe));
   const acc = gameAccuracy(winsWhite, parsed.firstMover);

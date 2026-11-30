@@ -560,6 +560,33 @@
   .review-shortcuts {
     display: none;
   }
+
+  /* Phones: the move controls stay under the thumb, just above the tab bar, instead of
+     sitting below the move list and the graph. The ▶ button replaces the big Next button. */
+  .review-page {
+    padding-bottom: 64px;
+  }
+
+  .review-playback {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--mobile-tabbar-height) + env(safe-area-inset-bottom, 0px));
+    z-index: 25;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    padding: 6px var(--space-3);
+    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.18);
+  }
+
+  .review-nav-btn {
+    min-height: 42px;
+  }
+
+  .review-next-btn {
+    display: none;
+  }
 }
 
 

@@ -652,6 +652,7 @@ export const az: Translations = {
 
   // Online play with friends
   'nav.online': 'Dostlar',
+  'nav.more': 'Daha çox',
   'online.title': 'Dostla oyna',
   'online.subtitle': 'Dostlarını username ilə əlavə et və onları oyuna çağır: adi başlanğıcdan və ya özün qurduğun mövqedən.',
   'online.notConfigured': 'Kibitz-in bu nüsxəsində onlayn oyun qurulmayıb.',

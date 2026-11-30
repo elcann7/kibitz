@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ComponentType, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Loader2, Moon, Sun } from 'lucide-react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, LayoutGrid, Loader2, Moon, Sun } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { useI18n } from '../../i18n/useI18n';
 import type { TranslationKey } from '../../i18n';
@@ -42,6 +42,92 @@ const ALL_NAV: readonly NavItem[] = [
 
 // "Friends" appears only when this build is connected to the online backend.
 const PRIMARY_NAV = ALL_NAV.filter((item) => item.to !== '/online' || onlineConfigured);
+
+/** Phones show these as tabs; every other section sits behind "More". */
+const TAB_PATHS: ReadonlySet<string> = new Set(['/', '/play', '/online', '/games']);
+const SETTINGS_ITEM: NavItem = { to: '/settings', labelKey: 'nav.settings', icon: SettingsNavIcon, colorVar: 'var(--muted)' };
+const MOBILE_TABS = PRIMARY_NAV.filter((item) => TAB_PATHS.has(item.to));
+const MOBILE_MORE = [...PRIMARY_NAV.filter((item) => !TAB_PATHS.has(item.to)), SETTINGS_ITEM];
+
+function isUnder(pathname: string, to: string): boolean {
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
+
+/** Phone navigation: four tabs and a "More" sheet (nine tabs did not fit a phone's width). */
+function MobileTabbar() {
+  const { t } = useI18n();
+  const { pathname } = useLocation();
+  // The sheet belongs to the page it was opened on, so navigating closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const moreActive = MOBILE_MORE.some((item) => isUnder(pathname, item.to));
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenOn(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  return (
+    <>
+      {open && (
+        <>
+          <div className="mobile-more__backdrop" onClick={() => setOpenOn(null)} aria-hidden="true" />
+          <div className="mobile-more" id="mobile-more" role="dialog" aria-label={t('nav.more')}>
+            {MOBILE_MORE.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  style={{ '--nav-color': item.colorVar } as CSSProperties}
+                  className={isUnder(pathname, item.to) ? 'mobile-more__item mobile-more__item--active' : 'mobile-more__item'}
+                  onClick={() => setOpenOn(null)}
+                >
+                  <Icon size={22} className="mobile-more__icon" />
+                  <span>{t(item.labelKey)}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      <nav className="mobile-tabbar" aria-label="Mobile navigation">
+        {MOBILE_TABS.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              style={{ '--nav-color': item.colorVar } as CSSProperties}
+              className={({ isActive }) =>
+                isActive && !open ? 'mobile-tabbar__item mobile-tabbar__item--active' : 'mobile-tabbar__item'
+              }
+            >
+              <Icon size={21} className="mobile-tabbar__icon" />
+              <span className="mobile-tabbar__label">{t(item.labelKey)}</span>
+            </NavLink>
+          );
+        })}
+        <button
+          type="button"
+          className={open || moreActive ? 'mobile-tabbar__item mobile-tabbar__item--active' : 'mobile-tabbar__item'}
+          aria-expanded={open}
+          aria-controls="mobile-more"
+          onClick={() => setOpenOn(open ? null : pathname)}
+        >
+          <LayoutGrid size={21} strokeWidth={1.9} className="mobile-tabbar__icon mobile-tabbar__icon--more" />
+          <span className="mobile-tabbar__label">{t('nav.more')}</span>
+        </button>
+      </nav>
+    </>
+  );
+}
 
 export function KibitzMark({ className = 'sidebar__mark' }: { className?: string }) {
   return (
@@ -266,28 +352,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="shell__main">{children}</main>
 
       {/* Mobile bottom tab bar */}
-      <nav className="mobile-tabbar" aria-label="Mobile navigation">
-        {PRIMARY_NAV.map((item) => {
-          const Icon = item.icon;
-          const label = t(item.labelKey);
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              style={{ '--nav-color': item.colorVar } as CSSProperties}
-              className={({ isActive }) =>
-                isActive
-                  ? 'mobile-tabbar__item mobile-tabbar__item--active'
-                  : 'mobile-tabbar__item'
-              }
-            >
-              <Icon size={19} className="mobile-tabbar__icon" />
-              <span className="mobile-tabbar__label">{label}</span>
-            </NavLink>
-          );
-        })}
-      </nav>
+      <MobileTabbar />
     </div>
   );
 }

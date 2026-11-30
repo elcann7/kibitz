@@ -650,6 +650,7 @@ export const en = {
 
   // Online play with friends
   'nav.online': 'Friends',
+  'nav.more': 'More',
   'online.title': 'Play a friend',
   'online.subtitle': 'Add friends by username and challenge them to a game, from the normal start or a position you set up.',
   'online.notConfigured': 'Online play is not set up on this copy of Kibitz.',

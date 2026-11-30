@@ -1,5 +1,12 @@
 # Changelog
 
+## Brilliant Sacrifices & Phone Navigation (2026-11-30)
+
+- **Brilliant moves:** a minor or major piece given up for less (e.g. `15...Bxh3! gxh3 Qxh3`, a bishop for two pawns) now counts as a sacrifice, so these moves can be Brilliant, as on chess.com. Games analysed earlier are relabelled on load (DB v10, stored engine scores reused).
+- **Deeper re-check:** when a sacrifice scores 2–10 win% below the engine move at the normal depth, both positions are searched again 6 plies deeper before classification.
+- **Coach text:** "the engine confirms the sacrifice works" is only said when the position after it is still good.
+- **Phones:** the bottom bar shows Today, Play, Friends, Games and **More** (a sheet with Analysis, Puzzles, Openings, Lessons, Progress and Settings) instead of nine squeezed tabs; in Review the move buttons stay fixed above the bar; bot-game buttons no longer wrap.
+
 ## Online Play With Friends & Mate-Distance Grading (2026-11-29)
 
 ### Built

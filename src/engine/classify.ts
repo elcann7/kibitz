@@ -28,6 +28,13 @@ export const T = {
   BRILLIANT_MIN_WIN_AFTER: 50,
   /** Sacrifice: net material the opponent can win (pawn units). */
   SAC_MIN_MATERIAL: 2,
+  /**
+   * Sacrifice of the moved piece itself: a minor or major piece given up for less
+   * (e.g. Bxh3 gxh3 Qxh3, a bishop for two pawns) counts, as on chess.com.
+   */
+  SAC_PIECE_MIN: 1,
+  /** Analysis re-checks a near-best sacrifice at a greater depth when it lost at most this much. */
+  SAC_RECHECK_MAX_LOSS: 10,
   /** Great: second-best move is at least this much worse. */
   GREAT_GAP: 15,
   /** Great: the position after must still be playable. */
@@ -67,7 +74,7 @@ export function sacrificedPiece(fenBefore: string, playedUci: string, afterPv: s
   if (movedValue >= 3) {
     const opp = new Chess(fenAfter);
     const gain = see(opp, move.to as Square);
-    if (gain - captured >= T.SAC_MIN_MATERIAL) return move.piece;
+    if (gain - captured >= T.SAC_PIECE_MIN) return move.piece;
   }
 
   // 2) The move leaves another piece en prise that was not en prise before

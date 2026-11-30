@@ -694,4 +694,24 @@
   .play-shortcuts {
     display: none;
   }
+
+  /* Game buttons stay on one line on a phone ("Offer draw" used to wrap). */
+  .play-actions-grid {
+    display: flex;
+    gap: 6px;
+  }
+
+  .play-actions-grid .btn {
+    flex: 1 1 auto;
+    white-space: nowrap;
+    padding-left: 6px;
+    padding-right: 6px;
+    gap: 5px;
+    font-size: 13px;
+    min-width: 0;
+  }
+
+  .play-actions-grid .btn svg {
+    flex-shrink: 0;
+  }
 }

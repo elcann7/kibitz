@@ -407,17 +407,86 @@
   }
 
   .mobile-tabbar__item {
+    appearance: none;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 3px;
     color: var(--muted);
-    font-size: 9.5px;
-    letter-spacing: -0.01em;
+    font-size: 11px;
     font-weight: 600;
     min-width: 0;
-    padding: 4px 1px;
+    padding: 4px 2px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-tabbar__icon--more {
+    color: var(--muted);
+  }
+
+  .mobile-tabbar__item--active .mobile-tabbar__icon--more {
+    color: var(--text);
+  }
+
+  /* "More" sheet: the sections that are not tabs */
+  .mobile-more__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 28;
+    background-color: rgba(0, 0, 0, 0.45);
+  }
+
+  .mobile-more {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--mobile-tabbar-height) + env(safe-area-inset-bottom, 0px));
+    z-index: 29;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-4) var(--space-5);
+    background-color: var(--surface);
+    border-top: 1px solid var(--line);
+    border-radius: 16px 16px 0 0;
+    animation: mobile-more-in 160ms ease-out;
+  }
+
+  .mobile-more__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 76px;
+    padding: var(--space-3) var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    background-color: var(--bg);
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .mobile-more__item--active {
+    border-color: var(--accent);
+  }
+
+  .mobile-more__icon {
+    color: var(--nav-color, var(--muted));
+  }
+
+  @keyframes mobile-more-in {
+    from {
+      transform: translateY(12px);
+      opacity: 0;
+    }
   }
 
   .mobile-tabbar__icon {
@@ -446,6 +515,10 @@
 @media (prefers-reduced-motion: reduce) {
   .sidebar {
     transition: none;
+  }
+
+  .mobile-more {
+    animation: none;
   }
 
   .sidebar__spinner {
