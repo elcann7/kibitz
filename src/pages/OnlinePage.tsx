@@ -4,7 +4,7 @@ import { Check, Loader2, LogOut, Send, Swords, UserPlus, X } from 'lucide-react'
 import { useI18n } from '../i18n/useI18n';
 import type { TranslationKey } from '../i18n';
 import { onlineConfigured } from '../online/config';
-import { USERNAME_RE } from '../online/client';
+import { EMAIL_RE, USERNAME_RE } from '../online/client';
 import { OnlineError, freshPending, useOnlineStore } from '../online/store';
 import { TIME_CONTROLS, formatTimeControl } from '../online/clock';
 import { STANDARD_FEN, checkStartPosition } from '../online/position';
@@ -63,48 +63,116 @@ function GoogleMark() {
   );
 }
 
+/**
+ * New accounts: Google (when switched on) or an email such as Gmail plus a password; the
+ * username friends see is chosen right after. Older username + password accounts sign in
+ * through the same form (no "@" means a username).
+ */
 function AuthCard() {
-  const googleEnabled = useOnlineStore((s) => s.googleEnabled);
-  return googleEnabled ? <GoogleAuthCard /> : <PasswordAuthCard initialMode="signup" allowSignup />;
-}
-
-/** New accounts come from Google; older username + password accounts can still sign in. */
-function GoogleAuthCard() {
   const { t } = useI18n();
   const errorText = useErrorText();
-  const [busy, setBusy] = useState(false);
+  const googleEnabled = useOnlineStore((s) => s.googleEnabled);
+  const [mode, setMode] = useState<'signin' | 'signup'>('signup');
+  const [identifier, setIdentifier] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState<'google' | 'form' | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [legacy, setLegacy] = useState(false);
-
-  if (legacy) return <PasswordAuthCard initialMode="signin" allowSignup={false} onBack={() => setLegacy(false)} />;
 
   const google = async () => {
     setError(null);
-    setBusy(true);
+    setBusy('google');
     try {
       await useOnlineStore.getState().signInWithGoogle();
     } catch (err) {
       setError(errorText(err));
-      setBusy(false);
+      setBusy(null);
+    }
+  };
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const id = identifier.trim();
+    if (mode === 'signup' && !EMAIL_RE.test(id)) return setError(t('online.err.email'));
+    if (mode === 'signin' && !id.includes('@') && !USERNAME_RE.test(id)) return setError(t('online.err.email'));
+    if (password.length < 6) return setError(t('online.err.password'));
+    setBusy('form');
+    try {
+      const store = useOnlineStore.getState();
+      if (mode === 'signup') await store.signUpWithEmail(id, password);
+      else await store.signIn(id, password);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(null);
     }
   };
 
   return (
     <section className="online-card online-auth">
       <h2 className="online-card__title">{t('online.auth.googleTitle')}</h2>
-      <p className="online-auth__note">{t('online.auth.googleNote')}</p>
-      <button type="button" className="btn online-google-btn" onClick={() => void google()} disabled={busy}>
-        {busy ? <Loader2 size={16} className="games-spin" /> : <GoogleMark />}
-        <span>{t('online.auth.google')}</span>
-      </button>
-      {error && (
-        <p className="online-error" role="alert">
-          {error}
-        </p>
+      {googleEnabled && (
+        <>
+          <button type="button" className="btn online-google-btn" onClick={() => void google()} disabled={busy !== null}>
+            {busy === 'google' ? <Loader2 size={16} className="games-spin" /> : <GoogleMark />}
+            <span>{t('online.auth.google')}</span>
+          </button>
+          <p className="online-auth__or">{t('online.auth.orEmail')}</p>
+        </>
       )}
-      <button type="button" className="online-link-btn" onClick={() => setLegacy(true)}>
-        {t('online.auth.legacy')}
-      </button>
+      <div className="play-segmented play-segmented--fit" role="tablist">
+        {(['signup', 'signin'] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={mode === m}
+            className={mode === m ? 'play-seg-btn play-seg-btn--active' : 'play-seg-btn'}
+            onClick={() => {
+              setMode(m);
+              setError(null);
+            }}
+          >
+            {t(m === 'signup' ? 'online.auth.signup' : 'online.auth.signin')}
+          </button>
+        ))}
+      </div>
+      <form className="online-auth__form" onSubmit={(e) => void submit(e)}>
+        <label className="online-field">
+          <span>{t(mode === 'signup' ? 'online.auth.email' : 'online.auth.emailOrUsername')}</span>
+          <input
+            className="input"
+            type={mode === 'signup' ? 'email' : 'text'}
+            inputMode="email"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            autoComplete={mode === 'signup' ? 'email' : 'username'}
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={120}
+          />
+        </label>
+        <label className="online-field">
+          <span>{t('online.auth.password')}</span>
+          <input
+            className="input"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+          />
+        </label>
+        {error && (
+          <p className="online-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="btn btn-primary" disabled={busy !== null}>
+          {busy === 'form' && <Loader2 size={15} className="games-spin" />}
+          <span>{t(mode === 'signup' ? 'online.auth.create' : 'online.auth.signin')}</span>
+        </button>
+      </form>
+      <p className="online-auth__note">{t('online.auth.emailNote')}</p>
     </section>
   );
 }
@@ -162,107 +230,6 @@ function UsernameCard() {
       <button type="button" className="online-link-btn" onClick={() => void useOnlineStore.getState().signOut()}>
         {t('online.signOut')}
       </button>
-    </section>
-  );
-}
-
-function PasswordAuthCard({
-  initialMode,
-  allowSignup,
-  onBack,
-}: {
-  initialMode: 'signin' | 'signup';
-  allowSignup: boolean;
-  onBack?: () => void;
-}) {
-  const { t } = useI18n();
-  const errorText = useErrorText();
-  const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    if (!USERNAME_RE.test(username.trim())) return setError(t('online.err.username'));
-    if (password.length < 6) return setError(t('online.err.password'));
-    setBusy(true);
-    try {
-      const store = useOnlineStore.getState();
-      if (mode === 'signup') await store.signUp(username.trim(), password);
-      else await store.signIn(username.trim(), password);
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <section className="online-card online-auth">
-      {allowSignup ? (
-      <div className="play-segmented" role="tablist">
-        {(['signup', 'signin'] as const).map((m) => (
-          <button
-            key={m}
-            type="button"
-            role="tab"
-            aria-selected={mode === m}
-            className={mode === m ? 'play-seg-btn play-seg-btn--active' : 'play-seg-btn'}
-            onClick={() => {
-              setMode(m);
-              setError(null);
-            }}
-          >
-            {t(m === 'signup' ? 'online.auth.signup' : 'online.auth.signin')}
-          </button>
-        ))}
-      </div>
-      ) : (
-        <h2 className="online-card__title">{t('online.auth.legacyTitle')}</h2>
-      )}
-      <form className="online-auth__form" onSubmit={(e) => void submit(e)}>
-        <label className="online-field">
-          <span>{t('online.auth.username')}</span>
-          <input
-            className="input"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            maxLength={20}
-          />
-        </label>
-        <label className="online-field">
-          <span>{t('online.auth.password')}</span>
-          <input
-            className="input"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-          />
-        </label>
-        {error && (
-          <p className="online-error" role="alert">
-            {error}
-          </p>
-        )}
-        <button type="submit" className="btn btn-primary" disabled={busy}>
-          {busy && <Loader2 size={15} className="games-spin" />}
-          <span>{t(mode === 'signup' ? 'online.auth.create' : 'online.auth.signin')}</span>
-        </button>
-      </form>
-      <p className="online-auth__note">{t('online.auth.note')}</p>
-      {mode === 'signup' && <p className="online-auth__note">{t('online.auth.noEmail')}</p>}
-      {onBack && (
-        <button type="button" className="online-link-btn" onClick={onBack}>
-          {t('online.auth.back')}
-        </button>
-      )}
     </section>
   );
 }

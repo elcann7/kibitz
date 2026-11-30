@@ -119,6 +119,13 @@
   background-color: #f6f6f6;
 }
 
+.online-auth__or {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
 .online-link-btn {
   appearance: none;
   border: 0;

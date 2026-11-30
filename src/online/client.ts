@@ -26,3 +26,12 @@ export function usernameToEmail(username: string): string {
 }
 
 export const USERNAME_RE = /^[A-Za-z0-9_]{3,20}$/;
+
+/** Loose email shape check; the server has the final say. */
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/** Sign-in accepts an email, or the username of an account made before email sign-up. */
+export function loginEmail(identifier: string): string {
+  const id = identifier.trim();
+  return id.includes('@') ? id.toLowerCase() : usernameToEmail(id);
+}

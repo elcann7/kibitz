@@ -167,6 +167,7 @@ export const az: Translations = {
 
   // Account switching
   'account.notFound': 'chess.com hesabı tapılmadı',
+  'account.timeout': 'chess.com vaxtında cavab vermədi. İnterneti yoxla və yenidən cəhd et.',
   'account.recentLabel': 'Son hesablar',
   'account.switchTo': '{username} hesabına keç',
   'games.col.date': 'Tarix',
@@ -677,6 +678,12 @@ export const az: Translations = {
   'online.err.tooMany': 'Çox açıq sorğu var. Bəzilərinə cavab gəlsin, sonra yenə yoxla.',
   'online.err.network': 'Serverə qoşulmaq olmadı. İnterneti yoxla.',
   'online.err.generic': 'Nəsə alınmadı. Yenidən cəhd et.',
+  'online.auth.orEmail': 'və ya email ilə',
+  'online.auth.email': 'Email (Gmail və ya başqa)',
+  'online.auth.emailOrUsername': 'Email (və ya köhnə username)',
+  'online.auth.emailNote': 'Email yalnız giriş üçündür: dostların emailini yox, indi seçəcəyin username-i görür. Qoşduğun chess.com hesabı da hesabında saxlanır, ona görə istənilən telefonda və ya kompüterdə geri gəlir.',
+  'online.err.email': 'Düzgün email yaz.',
+  'online.err.emailTaken': 'Bu emaillə hesab artıq var. "Daxil ol" bölməsindən gir.',
   'online.auth.googleTitle': 'Dostlarla oynamaq üçün daxil ol',
   'online.auth.googleNote': 'Google hesabınla daxil ol. Dostların emailini görmür, yalnız indi seçəcəyin username-i görür. Qoşduğun chess.com hesabı da hesabında saxlanır, ona görə istənilən telefonda və ya kompüterdə geri gəlir.',
   'online.auth.google': 'Google ilə davam et',

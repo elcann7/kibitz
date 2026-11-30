@@ -127,6 +127,8 @@ export function GamesPage() {
     if (syncError === '429') {
       return t('games.error429');
     }
+    if (syncError === 'timeout-db') return t('db.stuck');
+    if (syncError === 'timeout-network' || syncError === 'timeout-sync') return t('account.timeout');
     return t('games.errorGeneric');
   })();
 

@@ -2,6 +2,18 @@ import { loadSettings, saveSettingsPatch } from '../db';
 import { useAppStore } from '../store/useAppStore';
 import { addRecentUsername } from './accountGames';
 import { ChessComApiError, syncChessComGames, type SyncResult } from './chesscom';
+import { DB_STUCK_EVENT } from '../db';
+import { DB_STEP_MS, StepTimeoutError, withTimeout } from './timeouts';
+
+/** The whole import (two archive months, saving, ratings) must finish within this. */
+const SYNC_TOTAL_MS = 90_000;
+
+function timeoutOutcome(err: StepTimeoutError): AccountSyncOutcome {
+  if (err.step === 'db') window.dispatchEvent(new Event(DB_STUCK_EVENT));
+  const code = `timeout-${err.step}`;
+  useAppStore.getState().setSyncStatus('error', undefined, code);
+  return { ok: false, error: code };
+}
 
 export interface AccountSyncOutcome {
   ok: boolean;
@@ -62,19 +74,23 @@ export async function syncAccountNow(
   setSyncStatus('checking', undefined, null);
 
   try {
-    const res = await syncChessComGames(cleaned, {
-      forceFullInitial: options?.forceFullInitial,
-      signal: controller.signal,
-    });
+    const res = await withTimeout(
+      syncChessComGames(cleaned, {
+        forceFullInitial: options?.forceFullInitial,
+        signal: controller.signal,
+      }),
+      SYNC_TOTAL_MS,
+      'sync',
+    );
 
     if (seq !== syncSeq || controller.signal.aborted) {
       return { ok: false, aborted: true };
     }
 
     // Record valid username in recentUsernames
-    const currentSettings = await loadSettings();
+    const currentSettings = await withTimeout(loadSettings(), DB_STEP_MS, 'db');
     const nextRecent = addRecentUsername(currentSettings.recentUsernames, cleaned);
-    await saveSettingsPatch({ recentUsernames: nextRecent });
+    await withTimeout(saveSettingsPatch({ recentUsernames: nextRecent }), DB_STEP_MS, 'db');
 
     lastSuccess = { username: cleaned.toLowerCase(), at: Date.now() };
     await hydrate();
@@ -85,6 +101,11 @@ export async function syncAccountNow(
 
     return { ok: true, result: res };
   } catch (err) {
+    if (err instanceof StepTimeoutError) {
+      controller.abort();
+      return timeoutOutcome(err);
+    }
+
     if (seq !== syncSeq || controller.signal.aborted) {
       return { ok: false, aborted: true };
     }
@@ -150,7 +171,8 @@ export async function switchAndSyncAccount(
   }
 
   // Persist username & clear stale cached ratings from the previous account immediately
-  await store.updateSettings({
+  try {
+    await withTimeout(store.updateSettings({
     username: cleaned,
     ...(changedAccount
       ? {
@@ -162,7 +184,11 @@ export async function switchAndSyncAccount(
           chessComStatsUsername: undefined,
         }
       : {}),
-  });
+    }), DB_STEP_MS, 'db');
+  } catch (err) {
+    if (err instanceof StepTimeoutError) return timeoutOutcome(err);
+    throw err;
+  }
 
   // Immediately sync the new account (forceFullInitial fetches current + previous month)
   return syncAccountNow(cleaned, { forceFullInitial: true });

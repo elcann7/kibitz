@@ -40,7 +40,9 @@ export function ConnectAccountForm({
         return;
       }
       if (!outcome.ok) {
-        setErrorText(t('games.errorGeneric'));
+        if (outcome.error === 'timeout-db') setErrorText(t('db.stuck'));
+        else if (outcome.error === 'timeout-network' || outcome.error === 'timeout-sync') setErrorText(t('account.timeout'));
+        else setErrorText(`${t('games.errorGeneric')} (${outcome.error ?? outcome.status ?? '?'})`);
         return;
       }
       void requestPersistentStorage();

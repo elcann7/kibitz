@@ -165,6 +165,7 @@ export const en = {
 
   // Account switching
   'account.notFound': 'chess.com account not found',
+  'account.timeout': 'chess.com did not answer in time. Check the connection and try again.',
   'account.recentLabel': 'Recent accounts',
   'account.switchTo': 'Switch to {username}',
   'games.col.date': 'Date',
@@ -675,6 +676,12 @@ export const en = {
   'online.err.tooMany': 'Too many open requests. Wait until some are answered.',
   'online.err.network': 'Could not reach the server. Check your connection.',
   'online.err.generic': 'Something went wrong. Try again.',
+  'online.auth.orEmail': 'or with email',
+  'online.auth.email': 'Email (Gmail or any other)',
+  'online.auth.emailOrUsername': 'Email (or your old username)',
+  'online.auth.emailNote': 'Your email is only for signing in: friends see the username you choose next, never the email. Your linked chess.com account is saved with it, so it comes back on any phone or computer.',
+  'online.err.email': 'Enter a valid email address.',
+  'online.err.emailTaken': 'An account with this email already exists. Sign in instead.',
   'online.auth.googleTitle': 'Sign in to play friends',
   'online.auth.googleNote': 'Use your Google account. Your friends see only the username you choose next, never your email. Your linked chess.com account is saved with it, so it comes back on any phone or computer.',
   'online.auth.google': 'Continue with Google',

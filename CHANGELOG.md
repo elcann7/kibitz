@@ -1,5 +1,10 @@
 # Changelog
 
+## Email Sign-Up & No More Endless "Checking" (2026-11-30)
+
+- **Email accounts:** friends' accounts are created with an email (Gmail or any other) and a password, then a username is chosen; Google sign-in appears above it once enabled. Old username accounts sign in through the same form. An email that is already registered gets a clear message.
+- **Connecting chess.com never spins forever:** chess.com requests give up after 20 s, each database step after 10 s, the whole import after 90 s; the form then says what failed (no answer from chess.com, or the local database could not open) instead of staying on "Checking…".
+
 ## Google Sign-In & Account-Linked chess.com Username (2026-11-30)
 
 - **Google sign-in** for playing friends (shown once the Google provider is enabled in Supabase): after the first sign-in the player picks the username friends add them by (`claim_username`). Friends never see the email. Older username + password accounts can still sign in; new accounts are no longer created from a username and password alone.

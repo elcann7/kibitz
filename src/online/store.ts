@@ -6,7 +6,7 @@
 import { create } from 'zustand';
 import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 import type { TranslationKey } from '../i18n';
-import { supabase, usernameToEmail } from './client';
+import { loginEmail, supabase, usernameToEmail } from './client';
 import { SUPABASE_KEY, SUPABASE_URL } from './config';
 import { useAppStore } from '../store/useAppStore';
 import { switchAndSyncAccount } from '../services/syncCoordinator';
@@ -41,6 +41,7 @@ interface OnlineState {
   signUp(username: string, password: string): Promise<void>;
   signIn(username: string, password: string): Promise<void>;
   signInWithGoogle(): Promise<void>;
+  signUpWithEmail(email: string, password: string): Promise<void>;
   claimUsername(username: string): Promise<void>;
   signOut(): Promise<void>;
   refresh(): Promise<void>;
@@ -66,7 +67,9 @@ export class OnlineError extends Error {
 function toOnlineError(e: unknown): OnlineError {
   if (e instanceof OnlineError) return e;
   const msg = (e as { message?: string } | null)?.message ?? String(e);
+  if (/user already registered/i.test(msg)) return new OnlineError('online.err.emailTaken');
   if (/already registered|already exists|duplicate key|username_taken/i.test(msg)) return new OnlineError('online.err.taken');
+  if (/invalid.*email|email.*invalid/i.test(msg)) return new OnlineError('online.err.email');
   if (/bad_username/i.test(msg)) return new OnlineError('online.err.badUsername');
   if (/invalid login credentials/i.test(msg)) return new OnlineError('online.err.badLogin');
   if (/user not found/i.test(msg)) return new OnlineError('online.err.userNotFound');
@@ -300,7 +303,7 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
 
     async signIn(username, password) {
       const { data, error } = await supabase().auth.signInWithPassword({
-        email: usernameToEmail(username),
+        email: loginEmail(username),
         password,
       });
       if (error) throw toOnlineError(error);
@@ -313,6 +316,16 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
         options: { redirectTo: `${window.location.origin}/online` },
       });
       if (error) throw toOnlineError(error);
+    },
+
+    async signUpWithEmail(email, password) {
+      const clean = email.trim().toLowerCase();
+      // The internal address of old username accounts cannot be registered by hand.
+      if (clean.endsWith('@players.kibitz.invalid')) throw new OnlineError('online.err.email');
+      const { data, error } = await supabase().auth.signUp({ email: clean, password });
+      if (error) throw toOnlineError(error);
+      if (!data.session || !data.user) throw new OnlineError('online.err.generic');
+      await enterSession(data.user.id);
     },
 
     async claimUsername(username) {

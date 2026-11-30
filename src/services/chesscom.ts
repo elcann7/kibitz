@@ -1,3 +1,4 @@
+import { DB_STEP_MS, fetchWithTimeout, withTimeout } from './timeouts';
 import { db, loadSettings, saveSettingsPatch } from '../db';
 import { analysisQueue } from '../engine/analysisQueue';
 import { parsePgnGame, inferTimeClass } from './pgn';
@@ -331,7 +332,7 @@ async function fetchJsonConditional<T>(
 
   let res: Response;
   try {
-    res = await fetch(url, {
+    res = await fetchWithTimeout(url, {
       method: 'GET',
       headers,
       signal,
@@ -341,7 +342,7 @@ async function fetchJsonConditional<T>(
     // Access-Control-Allow-Headers only lists Origin. Retry once as a simple CORS request.
     if (sendWithConditional && !signal?.aborted) {
       corsBlocksIfNoneMatch = true;
-      res = await fetch(url, {
+      res = await fetchWithTimeout(url, {
         method: 'GET',
         headers: { Accept: 'application/json' },
         signal,
@@ -393,7 +394,7 @@ export async function syncChessComGames(
     return { importedCount: 0, queuedIds: [], totalChecked: 0, notModified: true };
   }
 
-  const settings = await loadSettings();
+  const settings = await withTimeout(loadSettings(), DB_STEP_MS, 'db');
   const now = Date.now();
   const etags: Record<string, string> = { ...(settings.archiveEtags ?? {}) };
   const isFirstImport =
@@ -463,7 +464,7 @@ export async function syncChessComGames(
   rawGames.sort((a, b) => (b.end_time ?? 0) - (a.end_time ?? 0));
   const capped = rawGames.slice(0, MAX_GAMES_PER_IMPORT);
 
-  const existingIds = new Set(await db.games.toCollection().primaryKeys());
+  const existingIds = new Set(await withTimeout(db.games.toCollection().primaryKeys(), DB_STEP_MS, 'db'));
   const newRecords: GameRecord[] = [];
   const autoQueueIds: string[] = [];
 
@@ -491,7 +492,7 @@ export async function syncChessComGames(
   }
 
   if (newRecords.length > 0) {
-    await db.games.bulkPut(newRecords);
+    await withTimeout(db.games.bulkPut(newRecords), DB_STEP_MS, 'db');
   }
 
   await saveSettingsPatch({
