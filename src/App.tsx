@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { reclassifyStoredAnalyses } from './engine/reclassifyStored';
 import { AppShell } from './components/Layout/AppShell';
 import { TodayPage } from './pages/TodayPage';
 import { PlayPage } from './pages/PlayPage';
@@ -42,6 +43,13 @@ export function App() {
     if (!initialized) return;
     void backfillPersonalPuzzles(username);
   }, [initialized, username]);
+
+  // Re-label analyses made under older classification rules, in the background.
+  useEffect(() => {
+    if (!initialized) return;
+    const timer = window.setTimeout(() => void reclassifyStoredAnalyses(), 2000);
+    return () => window.clearTimeout(timer);
+  }, [initialized]);
 
   useChessComPoller();
 

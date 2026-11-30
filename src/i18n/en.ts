@@ -652,7 +652,7 @@ export const en = {
   // Online play with friends
   'nav.online': 'Friends',
   'nav.more': 'More',
-  'db.stuck': 'Kibitz cannot open its saved data, usually because an older Kibitz tab is still open. Close the other Kibitz tabs and reload. Your games and account are not lost.',
+  'db.stuck': 'Kibitz cannot open its saved data right now. Reload the page; if it keeps happening, close other Kibitz tabs. Your games and account are not lost.',
   'db.reload': 'Reload',
   'online.title': 'Play a friend',
   'online.subtitle': 'Add friends by username and challenge them to a game, from the normal start or a position you set up.',

@@ -4,6 +4,7 @@ import { parsePgnGame } from '../services/pgn';
 import { syncPersonalPuzzlesForAnalysis } from '../training/personalPuzzles';
 import { gameAccuracy } from './accuracy';
 import { T, classifyPly, gamePhase, sacrificedPiece } from './classify';
+import { CLASSIFY_RULES_VERSION } from './reclassify';
 import { analysisEngine, type StockfishEngine } from './stockfish';
 import { positionWinWhite } from './winprob';
 import type { Classification, PlyInput, PositionEval } from './types';
@@ -191,6 +192,7 @@ export async function analyseGame(
     openingName: parsed.opening?.name ?? game.openingName,
     moves,
     createdAt: Date.now(),
+    rulesVersion: CLASSIFY_RULES_VERSION,
   };
 
   const playerAcc = game.playerColor === 'white' ? acc.white : acc.black;

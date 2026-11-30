@@ -1,5 +1,10 @@
 # Changelog
 
+## Database Opens at Once (2026-11-30)
+
+- **Cause of "Kibitz cannot open its saved data" on phones:** database upgrades 8–10 re-labelled every stored analysis while the database was held closed. On a phone-speed CPU with 200 analysed games the database took 37 s to open (measured), the app showed the stuck notice and connecting chess.com timed out; a reload restarted the upgrade.
+- Upgrades are schema-only now. Analyses carry `rulesVersion`; older ones are re-labelled in the background after start, one game per idle moment (200 games: ~54 s at phone speed, slowest frame 118 ms), and the game open in Review is updated immediately. Same simulation after the fix: games visible in 3 s, no notice.
+
 ## Account Page (2026-11-30)
 
 - The account has its own page, **/account**, opened from an account button in the header (phones) and the sidebar (desktop): sign in, create an account, profile (username, email, linked chess.com account), change password, sign out. The button shows the username's initial once signed in.

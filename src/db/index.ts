@@ -1,7 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { RepertoirePosition } from '../training/repertoire';
 import { DEFAULT_PIECE_SET, normalizePieceSet } from '../data/pieceSets';
-import { reclassifyAnalysis } from '../engine/reclassify';
 import { pgnTimestampFromText } from '../services/pgn';
 import type {
   AnalysisRecord,
@@ -128,8 +127,9 @@ export class OutpostDB extends Dexie {
           }),
       );
 
-    // Version 8: a king move that only saves part of an already hanging piece was labelled a
-    // "sacrifice" (and Brilliant). Re-label stored analyses with the fixed rules (no engine work).
+    // Versions 8-10 used to re-label every stored analysis inside the upgrade, which kept the
+    // database closed for 20+ s on phones with many analysed games. They are schema-only now;
+    // re-labelling runs in the background after start (engine/reclassifyStored.ts).
     this.version(8)
       .stores({
         games: 'id, endTime, status, timeClass, openingEco, importedAt, source',
@@ -142,41 +142,13 @@ export class OutpostDB extends Dexie {
         themeProgress: 'theme, updatedAt',
         repertoire: 'id, updatedAt',
         lessonProgress: 'id, updatedAt',
-      })
-      .upgrade((tx) =>
-        tx
-          .table('analyses')
-          .toCollection()
-          .modify((a: AnalysisRecord, ref: { value: AnalysisRecord }) => {
-            ref.value = reclassifyAnalysis(a);
-          }),
-      );
+      });
 
-    // v9: mate-distance grading (a move that lets a mate in 7 become mate in 1 is no longer
-    // "Best"). Stored engine scores are reused; nothing is re-analysed.
     this.version(9)
-      .stores({})
-      .upgrade((tx) =>
-        tx
-          .table('analyses')
-          .toCollection()
-          .modify((a: AnalysisRecord, ref: { value: AnalysisRecord }) => {
-            ref.value = reclassifyAnalysis(a);
-          }),
-      );
+      .stores({});
 
-    // v10: a piece given up for less (e.g. a bishop for two pawns) counts as a sacrifice,
-    // so such moves can be Brilliant. Stored engine scores are reused.
     this.version(10)
-      .stores({})
-      .upgrade((tx) =>
-        tx
-          .table('analyses')
-          .toCollection()
-          .modify((a: AnalysisRecord, ref: { value: AnalysisRecord }) => {
-            ref.value = reclassifyAnalysis(a);
-          }),
-      );
+      .stores({});
   }
 }
 

@@ -105,6 +105,8 @@ export interface AnalysisRecord {
   openingName?: string;
   moves: AnalysedMoveRecord[];
   createdAt: number;
+  /** classifyPly() rules the labels were made with (missing = before versioning). */
+  rulesVersion?: number;
 }
 
 export interface EvalCacheRecord {

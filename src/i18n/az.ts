@@ -654,7 +654,7 @@ export const az: Translations = {
   // Online play with friends
   'nav.online': 'Dostlar',
   'nav.more': 'Daha çox',
-  'db.stuck': 'Kibitz saxlanmış məlumatları aça bilmir. Adətən səbəb köhnə Kibitz vərəqinin açıq qalmasıdır. Digər Kibitz vərəqlərini bağla və səhifəni yenilə. Oyunların və hesabın itməyib.',
+  'db.stuck': 'Kibitz saxlanmış məlumatları hazırda aça bilmir. Səhifəni yenilə; təkrarlanarsa digər Kibitz vərəqlərini bağla. Oyunların və hesabın itməyib.',
   'db.reload': 'Yenilə',
   'online.title': 'Dostla oyna',
   'online.subtitle': 'Dostlarını username ilə əlavə et və onları oyuna çağır: adi başlanğıcdan və ya özün qurduğun mövqedən.',

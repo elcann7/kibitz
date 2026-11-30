@@ -1,3 +1,4 @@
+import { upToDate } from '../engine/reclassifyStored';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { liveQuery } from 'dexie';
@@ -298,7 +299,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
       error: () => setGame(null),
     });
     const analysisSub = liveQuery(() => db.analyses.get(gameId)).subscribe({
-      next: (a) => setAnalysis(a ?? null),
+      next: (a) => setAnalysis(a ? upToDate(a) : null),
       error: () => setAnalysis(null),
     });
     return () => {
