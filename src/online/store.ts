@@ -20,7 +20,7 @@ import {
 } from './types';
 
 /** needsUsername: signed in with Google, but no Kibitz username chosen yet. */
-type Status = 'idle' | 'loading' | 'signedOut' | 'needsUsername' | 'signedIn';
+type Status = 'idle' | 'loading' | 'signedOut' | 'needsUsername' | 'recovery' | 'signedIn';
 
 interface OnlineState {
   status: Status;
@@ -42,6 +42,8 @@ interface OnlineState {
   signIn(username: string, password: string): Promise<void>;
   signInWithGoogle(): Promise<void>;
   signUpWithEmail(email: string, password: string): Promise<void>;
+  requestPasswordReset(email: string): Promise<void>;
+  setNewPassword(password: string): Promise<void>;
   claimUsername(username: string): Promise<void>;
   signOut(): Promise<void>;
   refresh(): Promise<void>;
@@ -76,6 +78,8 @@ function toOnlineError(e: unknown): OnlineError {
   if (/cannot add yourself/i.test(msg)) return new OnlineError('online.err.self');
   if (/only challenge friends/i.test(msg)) return new OnlineError('online.err.notFriend');
   if (/expired|no longer open|challenge not found/i.test(msg)) return new OnlineError('online.err.challengeGone');
+  if (/rate limit|security purposes|seconds/i.test(msg)) return new OnlineError('online.err.wait');
+  if (/should be different/i.test(msg)) return new OnlineError('online.err.samePassword');
   if (/too many/i.test(msg)) return new OnlineError('online.err.tooMany');
   if (/password/i.test(msg)) return new OnlineError('online.err.password');
   if (/fetch|network|failed to/i.test(msg)) return new OnlineError('online.err.network');
@@ -118,6 +122,8 @@ function appSettingsReady(): Promise<void> {
 }
 
 let stopUsernameWatch: (() => void) | null = null;
+
+const RESET_PARAM = 'reset';
 
 /**
  * The linked chess.com username lives on the account as well as in this browser, so a new
@@ -270,9 +276,12 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
       initPromise ??= (async () => {
         set({ status: 'loading' });
         void fetchGoogleEnabled().then((googleEnabled) => set({ googleEnabled }));
+        // The password-reset email links back to /online?reset=1 with a one-time session.
+        const recovering = new URLSearchParams(window.location.search).has(RESET_PARAM);
         const sb = supabase();
         const { data } = await sb.auth.getSession();
-        if (data.session) await enterSession(data.session.user.id);
+        if (data.session && recovering) set({ status: 'recovery' });
+        else if (data.session) await enterSession(data.session.user.id);
         else set({ status: 'signedOut' });
         sb.auth.onAuthStateChange((event, session) => {
           if (event === 'SIGNED_OUT' || !session) {
@@ -280,6 +289,8 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
             stopUsernameWatch?.();
             stopUsernameWatch = null;
             set({ status: 'signedOut', me: null, friendships: [], challenges: [], games: [], onlineIds: [] });
+          } else if (event === 'PASSWORD_RECOVERY') {
+            set({ status: 'recovery' });
           } else if (event === 'SIGNED_IN' && get().status === 'signedOut') {
             // Supabase asks not to call it from inside this callback.
             const id = session.user.id;
@@ -325,6 +336,20 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
       const { data, error } = await supabase().auth.signUp({ email: clean, password });
       if (error) throw toOnlineError(error);
       if (!data.session || !data.user) throw new OnlineError('online.err.generic');
+      await enterSession(data.user.id);
+    },
+
+    async requestPasswordReset(email) {
+      const { error } = await supabase().auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+        redirectTo: `${window.location.origin}/online?${RESET_PARAM}=1`,
+      });
+      if (error) throw toOnlineError(error);
+    },
+
+    async setNewPassword(password) {
+      const { data, error } = await supabase().auth.updateUser({ password });
+      if (error) throw toOnlineError(error);
+      window.history.replaceState(null, '', '/online');
       await enterSession(data.user.id);
     },
 

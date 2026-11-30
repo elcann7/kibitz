@@ -10,16 +10,18 @@ let client: SupabaseClient | null = null;
 export function supabase(): SupabaseClient {
   if (!URL || !KEY) throw new Error('Online play is not configured');
   client ??= createClient(URL, KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    // detectSessionInUrl: Google sign-in and the password-reset email come back with the
+    // session in the URL. Implicit flow, so a reset link also works when the mail app opens
+    // it in a different browser than the one that asked for it.
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' },
     realtime: { params: { eventsPerSecond: 20 } },
   });
   return client;
 }
 
 /**
- * Accounts are username + password only: no email is collected. Supabase Auth needs an email,
- * so each username maps to a fixed address on a reserved domain that never receives mail.
- * The catch: a forgotten password cannot be reset by email.
+ * Accounts made before email sign-up have no email: each username maps to a fixed address on
+ * a reserved domain that never receives mail (so those passwords cannot be reset by email).
  */
 export function usernameToEmail(username: string): string {
   return `${username.trim().toLowerCase()}@players.kibitz.invalid`;

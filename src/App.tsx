@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { AppShell } from './components/Layout/AppShell';
 import { TodayPage } from './pages/TodayPage';
 import { PlayPage } from './pages/PlayPage';
@@ -48,6 +48,7 @@ export function App() {
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <AppShell>
         <Routes>
           <Route path="/" element={<TodayPage />} />
@@ -77,3 +78,13 @@ export function App() {
 }
 
 export default App;
+
+/** A new page starts at the top (the browser kept the previous page's scroll position). */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  const navType = useNavigationType();
+  useEffect(() => {
+    if (navType !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, navType]);
+  return null;
+}

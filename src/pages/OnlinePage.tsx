@@ -41,6 +41,8 @@ export function OnlinePage() {
         <AuthCard />
       ) : status === 'needsUsername' ? (
         <UsernameCard />
+      ) : status === 'recovery' ? (
+        <NewPasswordCard />
       ) : (
         <p className="online-empty">
           <Loader2 size={16} className="games-spin" /> {t('online.loading')}
@@ -75,8 +77,25 @@ function AuthCard() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signup');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState<'google' | 'form' | null>(null);
+  const [busy, setBusy] = useState<'google' | 'form' | 'reset' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [resetSent, setResetSent] = useState(false);
+
+  const forgot = async () => {
+    setError(null);
+    setResetSent(false);
+    const email = identifier.trim();
+    if (!EMAIL_RE.test(email)) return setError(t('online.err.resetEmail'));
+    setBusy('reset');
+    try {
+      await useOnlineStore.getState().requestPasswordReset(email);
+      setResetSent(true);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const google = async () => {
     setError(null);
@@ -167,12 +186,73 @@ function AuthCard() {
             {error}
           </p>
         )}
+        {resetSent && (
+          <p className="online-ok" role="status">
+            {t('online.auth.resetSent')}
+          </p>
+        )}
         <button type="submit" className="btn btn-primary" disabled={busy !== null}>
           {busy === 'form' && <Loader2 size={15} className="games-spin" />}
           <span>{t(mode === 'signup' ? 'online.auth.create' : 'online.auth.signin')}</span>
         </button>
       </form>
+      {mode === 'signin' && (
+        <button type="button" className="online-link-btn" onClick={() => void forgot()} disabled={busy !== null}>
+          {busy === 'reset' ? t('online.auth.resetSending') : t('online.auth.forgot')}
+        </button>
+      )}
       <p className="online-auth__note">{t('online.auth.emailNote')}</p>
+    </section>
+  );
+}
+
+/** Opened from the password-reset email. */
+function NewPasswordCard() {
+  const { t } = useI18n();
+  const errorText = useErrorText();
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (password.length < 6) return setError(t('online.err.password'));
+    setBusy(true);
+    try {
+      await useOnlineStore.getState().setNewPassword(password);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="online-card online-auth">
+      <h2 className="online-card__title">{t('online.auth.newPasswordTitle')}</h2>
+      <form className="online-auth__form" onSubmit={(e) => void submit(e)}>
+        <label className="online-field">
+          <span>{t('online.auth.newPassword')}</span>
+          <input
+            className="input"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="new-password"
+            autoFocus
+          />
+        </label>
+        {error && (
+          <p className="online-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="btn btn-primary" disabled={busy}>
+          {busy && <Loader2 size={15} className="games-spin" />}
+          <span>{t('online.auth.savePassword')}</span>
+        </button>
+      </form>
     </section>
   );
 }

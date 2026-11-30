@@ -1,5 +1,11 @@
 # Changelog
 
+## Phone Feel & Password Reset (2026-11-30)
+
+- **Feels like an app on phones, not a shrunk desktop page:** form fields are 16 px on phones (iOS zoomed into the 14 px fields and stayed zoomed), body text is 15 px instead of 14 px, buttons no longer stay highlighted after a tap (hover colours only on devices with a mouse), no double-tap zoom delay on controls, a new page starts at the top, the browser bars take the app background colour.
+- **Password reset:** "Forgot your password?" sends a reset link to the account email; the link opens a "Set a new password" screen. Delivery to any address needs a custom SMTP sender in Supabase (Supabase's built-in sender only reaches the project team).
+- **Fix:** the Supabase client ignored sessions returned in the URL, which Google sign-in and reset links rely on.
+
 ## Email Sign-Up & No More Endless "Checking" (2026-11-30)
 
 - **Email accounts:** friends' accounts are created with an email (Gmail or any other) and a password, then a username is chosen; Google sign-in appears above it once enabled. Old username accounts sign in through the same form. An email that is already registered gets a clear message.

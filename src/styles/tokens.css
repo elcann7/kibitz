@@ -242,3 +242,14 @@
     --dur-badge: 0ms;
   }
 }
+
+/* Phones: a little larger text (14px body text read like a desktop page shrunk to fit). */
+@media (max-width: 767px) {
+  :root {
+    --text-body: 0.9375rem;
+    --leading-body: 1.45rem;
+    --text-sm: 0.84375rem;
+    --leading-sm: 1.2rem;
+    --text-mono: 0.84375rem;
+  }
+}

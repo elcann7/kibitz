@@ -4,6 +4,11 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 html,
 body,
 #root {
@@ -374,8 +379,10 @@ input[type='range']:disabled {
     box-shadow var(--dur-btn) var(--ease-out);
 }
 
-.btn:hover:not(:disabled) {
-  background-color: var(--btn-secondary-hover);
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background-color: var(--btn-secondary-hover);
+  }
 }
 
 .btn:active:not(:disabled) {
@@ -393,9 +400,11 @@ input[type='range']:disabled {
   box-shadow: 0 3px 0 var(--primary-edge);
 }
 
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--primary-hover);
-  border-color: var(--primary-hover);
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
 }
 
 .btn-primary:active:not(:disabled) {
@@ -410,8 +419,10 @@ input[type='range']:disabled {
   font-weight: 600;
 }
 
-.btn-ghost:hover:not(:disabled) {
-  background-color: var(--surface-2);
+@media (hover: hover) {
+  .btn-ghost:hover:not(:disabled) {
+    background-color: var(--surface-2);
+  }
 }
 
 .btn-ghost:active:not(:disabled) {
@@ -554,4 +565,27 @@ input[type='range']:disabled {
 
 ::-webkit-scrollbar-corner {
   background: transparent;
+}
+
+/* ---- Touch screens: behave like an app, not a shrunk desktop page ---- */
+@media (pointer: coarse), (max-width: 767px) {
+  /* iOS zooms into any field under 16px and stays zoomed in: fields stay at 16px. */
+  input,
+  textarea,
+  select,
+  .input,
+  .select {
+    /* !important: field-specific rules (input[type='text'], .input…) are more specific. */
+    font-size: 16px !important;
+  }
+
+  /* No double-tap zoom delay on controls. */
+  a,
+  button,
+  [role='button'],
+  [role='tab'],
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
 }
