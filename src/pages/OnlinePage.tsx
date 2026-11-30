@@ -39,6 +39,8 @@ export function OnlinePage() {
         <Lobby />
       ) : status === 'signedOut' ? (
         <AuthCard />
+      ) : status === 'needsUsername' ? (
+        <UsernameCard />
       ) : (
         <p className="online-empty">
           <Loader2 size={16} className="games-spin" /> {t('online.loading')}
@@ -49,10 +51,133 @@ export function OnlinePage() {
 }
 
 // ------------------------------------------------------------------ sign in / sign up
+/** Google's "G" mark, as Google's sign-in branding asks for. */
+function GoogleMark() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+    </svg>
+  );
+}
+
 function AuthCard() {
+  const googleEnabled = useOnlineStore((s) => s.googleEnabled);
+  return googleEnabled ? <GoogleAuthCard /> : <PasswordAuthCard initialMode="signup" allowSignup />;
+}
+
+/** New accounts come from Google; older username + password accounts can still sign in. */
+function GoogleAuthCard() {
   const { t } = useI18n();
   const errorText = useErrorText();
-  const [mode, setMode] = useState<'signin' | 'signup'>('signup');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [legacy, setLegacy] = useState(false);
+
+  if (legacy) return <PasswordAuthCard initialMode="signin" allowSignup={false} onBack={() => setLegacy(false)} />;
+
+  const google = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      await useOnlineStore.getState().signInWithGoogle();
+    } catch (err) {
+      setError(errorText(err));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="online-card online-auth">
+      <h2 className="online-card__title">{t('online.auth.googleTitle')}</h2>
+      <p className="online-auth__note">{t('online.auth.googleNote')}</p>
+      <button type="button" className="btn online-google-btn" onClick={() => void google()} disabled={busy}>
+        {busy ? <Loader2 size={16} className="games-spin" /> : <GoogleMark />}
+        <span>{t('online.auth.google')}</span>
+      </button>
+      {error && (
+        <p className="online-error" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="button" className="online-link-btn" onClick={() => setLegacy(true)}>
+        {t('online.auth.legacy')}
+      </button>
+    </section>
+  );
+}
+
+/** After the first Google sign-in: the name friends will find you by. */
+function UsernameCard() {
+  const { t } = useI18n();
+  const errorText = useErrorText();
+  const [username, setUsername] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!USERNAME_RE.test(username.trim())) return setError(t('online.err.username'));
+    setBusy(true);
+    try {
+      await useOnlineStore.getState().claimUsername(username.trim());
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="online-card online-auth">
+      <h2 className="online-card__title">{t('online.auth.pickTitle')}</h2>
+      <p className="online-auth__note">{t('online.auth.pickNote')}</p>
+      <form className="online-auth__form" onSubmit={(e) => void submit(e)}>
+        <label className="online-field">
+          <span>{t('online.auth.username')}</span>
+          <input
+            className="input"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={20}
+            autoFocus
+          />
+        </label>
+        {error && (
+          <p className="online-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="btn btn-primary" disabled={busy}>
+          {busy && <Loader2 size={15} className="games-spin" />}
+          <span>{t('online.auth.pick')}</span>
+        </button>
+      </form>
+      <button type="button" className="online-link-btn" onClick={() => void useOnlineStore.getState().signOut()}>
+        {t('online.signOut')}
+      </button>
+    </section>
+  );
+}
+
+function PasswordAuthCard({
+  initialMode,
+  allowSignup,
+  onBack,
+}: {
+  initialMode: 'signin' | 'signup';
+  allowSignup: boolean;
+  onBack?: () => void;
+}) {
+  const { t } = useI18n();
+  const errorText = useErrorText();
+  const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -77,6 +202,7 @@ function AuthCard() {
 
   return (
     <section className="online-card online-auth">
+      {allowSignup ? (
       <div className="play-segmented" role="tablist">
         {(['signup', 'signin'] as const).map((m) => (
           <button
@@ -94,6 +220,9 @@ function AuthCard() {
           </button>
         ))}
       </div>
+      ) : (
+        <h2 className="online-card__title">{t('online.auth.legacyTitle')}</h2>
+      )}
       <form className="online-auth__form" onSubmit={(e) => void submit(e)}>
         <label className="online-field">
           <span>{t('online.auth.username')}</span>
@@ -129,6 +258,11 @@ function AuthCard() {
       </form>
       <p className="online-auth__note">{t('online.auth.note')}</p>
       {mode === 'signup' && <p className="online-auth__note">{t('online.auth.noEmail')}</p>}
+      {onBack && (
+        <button type="button" className="online-link-btn" onClick={onBack}>
+          {t('online.auth.back')}
+        </button>
+      )}
     </section>
   );
 }

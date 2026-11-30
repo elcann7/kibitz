@@ -7,6 +7,9 @@ import { create } from 'zustand';
 import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
 import type { TranslationKey } from '../i18n';
 import { supabase, usernameToEmail } from './client';
+import { SUPABASE_KEY, SUPABASE_URL } from './config';
+import { useAppStore } from '../store/useAppStore';
+import { switchAndSyncAccount } from '../services/syncCoordinator';
 import {
   CHALLENGE_TTL_MS,
   type ChallengeRow,
@@ -16,10 +19,13 @@ import {
   type ProfileRow,
 } from './types';
 
-type Status = 'idle' | 'loading' | 'signedOut' | 'signedIn';
+/** needsUsername: signed in with Google, but no Kibitz username chosen yet. */
+type Status = 'idle' | 'loading' | 'signedOut' | 'needsUsername' | 'signedIn';
 
 interface OnlineState {
   status: Status;
+  /** Whether "Continue with Google" is switched on for this project. */
+  googleEnabled: boolean;
   me: ProfileRow | null;
   friendships: FriendshipRow[];
   challenges: ChallengeRow[];
@@ -34,6 +40,8 @@ interface OnlineState {
   init(): Promise<void>;
   signUp(username: string, password: string): Promise<void>;
   signIn(username: string, password: string): Promise<void>;
+  signInWithGoogle(): Promise<void>;
+  claimUsername(username: string): Promise<void>;
   signOut(): Promise<void>;
   refresh(): Promise<void>;
   sendFriendRequest(username: string): Promise<void>;
@@ -58,7 +66,8 @@ export class OnlineError extends Error {
 function toOnlineError(e: unknown): OnlineError {
   if (e instanceof OnlineError) return e;
   const msg = (e as { message?: string } | null)?.message ?? String(e);
-  if (/already registered|already exists|duplicate key/i.test(msg)) return new OnlineError('online.err.taken');
+  if (/already registered|already exists|duplicate key|username_taken/i.test(msg)) return new OnlineError('online.err.taken');
+  if (/bad_username/i.test(msg)) return new OnlineError('online.err.badUsername');
   if (/invalid login credentials/i.test(msg)) return new OnlineError('online.err.badLogin');
   if (/user not found/i.test(msg)) return new OnlineError('online.err.userNotFound');
   if (/cannot add yourself/i.test(msg)) return new OnlineError('online.err.self');
@@ -80,6 +89,56 @@ let userChannel: RealtimeChannel | null = null;
 let lobbyChannel: RealtimeChannel | null = null;
 let safetyPoll: number | null = null;
 let initPromise: Promise<void> | null = null;
+
+/** Reads the project's public auth settings (no session needed) to see if Google sign-in is on. */
+async function fetchGoogleEnabled(): Promise<boolean> {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY ?? '' } });
+    if (!res.ok) return false;
+    const json = (await res.json()) as { external?: { google?: boolean } };
+    return json.external?.google === true;
+  } catch {
+    return false;
+  }
+}
+
+function appSettingsReady(): Promise<void> {
+  if (useAppStore.getState().initialized) return Promise.resolve();
+  return new Promise((resolve) => {
+    const stop = useAppStore.subscribe((s) => {
+      if (s.initialized) {
+        stop();
+        resolve();
+      }
+    });
+  });
+}
+
+let stopUsernameWatch: (() => void) | null = null;
+
+/**
+ * The linked chess.com username lives on the account as well as in this browser, so a new
+ * device (or a browser that cleared its data) gets it back after signing in.
+ */
+async function syncChesscomUsername(userId: string): Promise<void> {
+  await appSettingsReady();
+  const sb = supabase();
+  const { data } = await sb.from('account_settings').select('chesscom_username').eq('id', userId).maybeSingle();
+  const remote = ((data as { chesscom_username: string | null } | null)?.chesscom_username ?? '').trim();
+  const local = useAppStore.getState().settings.username.trim();
+  if (!local && remote) {
+    await switchAndSyncAccount(remote);
+  } else if (local && local.toLowerCase() !== remote.toLowerCase()) {
+    await sb.rpc('set_chesscom_username', { p_username: local });
+  }
+  stopUsernameWatch?.();
+  stopUsernameWatch = useAppStore.subscribe((s, prev) => {
+    const next = s.settings.username.trim();
+    if (s.initialized && next && next !== prev.settings.username.trim()) {
+      void supabase().rpc('set_chesscom_username', { p_username: next });
+    }
+  });
+}
 
 function freshPending(rows: ChallengeRow[]): ChallengeRow[] {
   const cutoff = Date.now() - CHALLENGE_TTL_MS;
@@ -183,15 +242,18 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
   async function enterSession(userId: string) {
     const me = await loadProfile(userId);
     if (!me) {
-      set({ status: 'signedOut', me: null });
+      // A Google account that has not picked its Kibitz username yet.
+      set({ status: 'needsUsername', me: null });
       return;
     }
     set({ status: 'signedIn', me, names: { ...get().names, [me.id]: me.username } });
     subscribe(userId);
+    void syncChesscomUsername(userId).catch(() => {});
   }
 
   return {
     status: 'idle',
+    googleEnabled: false,
     me: null,
     friendships: [],
     challenges: [],
@@ -204,6 +266,7 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
     init() {
       initPromise ??= (async () => {
         set({ status: 'loading' });
+        void fetchGoogleEnabled().then((googleEnabled) => set({ googleEnabled }));
         const sb = supabase();
         const { data } = await sb.auth.getSession();
         if (data.session) await enterSession(data.session.user.id);
@@ -211,7 +274,13 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
         sb.auth.onAuthStateChange((event, session) => {
           if (event === 'SIGNED_OUT' || !session) {
             unsubscribe();
+            stopUsernameWatch?.();
+            stopUsernameWatch = null;
             set({ status: 'signedOut', me: null, friendships: [], challenges: [], games: [], onlineIds: [] });
+          } else if (event === 'SIGNED_IN' && get().status === 'signedOut') {
+            // Supabase asks not to call it from inside this callback.
+            const id = session.user.id;
+            window.setTimeout(() => void enterSession(id), 0);
           }
         });
       })();
@@ -235,6 +304,21 @@ export const useOnlineStore = create<OnlineState>((set, get) => {
         password,
       });
       if (error) throw toOnlineError(error);
+      await enterSession(data.user.id);
+    },
+
+    async signInWithGoogle() {
+      const { error } = await supabase().auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/online` },
+      });
+      if (error) throw toOnlineError(error);
+    },
+
+    async claimUsername(username) {
+      await rpc('claim_username', { p_username: username.trim() });
+      const { data } = await supabase().auth.getUser();
+      if (!data.user) throw new OnlineError('online.err.generic');
       await enterSession(data.user.id);
     },
 

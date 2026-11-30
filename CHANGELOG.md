@@ -1,5 +1,11 @@
 # Changelog
 
+## Google Sign-In & Account-Linked chess.com Username (2026-11-30)
+
+- **Google sign-in** for playing friends (shown once the Google provider is enabled in Supabase): after the first sign-in the player picks the username friends add them by (`claim_username`). Friends never see the email. Older username + password accounts can still sign in; new accounts are no longer created from a username and password alone.
+- **chess.com account follows the player:** the linked chess.com username is stored in a private `account_settings` row (only its owner can read it). Signing in on a new phone or after the browser cleared its data restores it and re-imports the games.
+- Migration `20261130000000_google_accounts.sql`: the sign-up trigger skips accounts without a username; `claim_username`, `set_chesscom_username`, `account_settings` with owner-only RLS.
+
 ## Phone Layout Audit & Stuck-Database Fix (2026-11-30)
 
 - **Games:** the source filter no longer spills out of its box on phones (rows scroll sideways, "All sources" is now "All"); the table header lines up with its columns again (the hidden date column kept its header).
