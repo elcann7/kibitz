@@ -132,7 +132,7 @@ export function GamesPage() {
 
   // First run with no username and no imported games: centred connect form (also reachable from Games)
   const shouldShowOnboarding =
-    initialized && loaded && ((!username.trim() && games.length === 0) || showConnectForm);
+    showConnectForm || (initialized && loaded && !username.trim() && games.length === 0);
 
   if (shouldShowOnboarding) {
     return (
@@ -302,7 +302,7 @@ export function GamesPage() {
           <table className="games-table">
             <thead>
               <tr>
-                <th>{t('games.col.date')}</th>
+                <th className="games-cell-date">{t('games.col.date')}</th>
                 <th>{t('games.col.color')}</th>
                 <th>{t('games.col.opponent')}</th>
                 <th>{t('games.col.result')}</th>

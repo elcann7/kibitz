@@ -153,7 +153,7 @@ export const az: Translations = {
   'games.syncing': 'Yoxlanılır…',
   'games.pastePgn': 'PGN yapışdır',
   'games.source.label': 'Mənbə',
-  'games.source.all': 'Bütün mənbələr',
+  'games.source.all': 'Hamısı',
   'games.source.chesscom': 'chess.com',
   'games.source.lichess': 'Lichess',
   'games.source.bot': 'Botlar',
@@ -653,6 +653,8 @@ export const az: Translations = {
   // Online play with friends
   'nav.online': 'Dostlar',
   'nav.more': 'Daha çox',
+  'db.stuck': 'Kibitz saxlanmış məlumatları aça bilmir. Adətən səbəb köhnə Kibitz vərəqinin açıq qalmasıdır. Digər Kibitz vərəqlərini bağla və səhifəni yenilə. Oyunların və hesabın itməyib.',
+  'db.reload': 'Yenilə',
   'online.title': 'Dostla oyna',
   'online.subtitle': 'Dostlarını username ilə əlavə et və onları oyuna çağır: adi başlanğıcdan və ya özün qurduğun mövqedən.',
   'online.notConfigured': 'Kibitz-in bu nüsxəsində onlayn oyun qurulmayıb.',

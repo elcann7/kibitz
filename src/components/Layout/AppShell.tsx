@@ -18,6 +18,7 @@ import {
   type NavIconProps,
 } from './NavIcons';
 import { onlineConfigured } from '../../online/config';
+import { DB_STUCK_EVENT } from '../../db';
 import './AppShell.css';
 
 interface NavItem {
@@ -51,6 +52,26 @@ const MOBILE_MORE = [...PRIMARY_NAV.filter((item) => !TAB_PATHS.has(item.to)), S
 
 function isUnder(pathname: string, to: string): boolean {
   return pathname === to || pathname.startsWith(`${to}/`);
+}
+
+/** Shown when the local database cannot open, so an empty Kibitz is not mistaken for lost data. */
+function DbNotice() {
+  const { t } = useI18n();
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const on = () => setStuck(true);
+    window.addEventListener(DB_STUCK_EVENT, on);
+    return () => window.removeEventListener(DB_STUCK_EVENT, on);
+  }, []);
+  if (!stuck) return null;
+  return (
+    <div className="db-notice" role="alert">
+      <p>{t('db.stuck')}</p>
+      <button type="button" className="btn btn-sm btn-primary" onClick={() => window.location.reload()}>
+        {t('db.reload')}
+      </button>
+    </div>
+  );
 }
 
 /** Phone navigation: four tabs and a "More" sheet (nine tabs did not fit a phone's width). */
@@ -349,7 +370,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main screen content */}
-      <main className="shell__main">{children}</main>
+      <main className="shell__main">
+        <DbNotice />
+        {children}
+      </main>
 
       {/* Mobile bottom tab bar */}
       <MobileTabbar />

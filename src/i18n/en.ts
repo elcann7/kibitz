@@ -151,7 +151,7 @@ export const en = {
   'games.syncing': 'Syncing…',
   'games.pastePgn': 'Paste PGN',
   'games.source.label': 'Source',
-  'games.source.all': 'All sources',
+  'games.source.all': 'All',
   'games.source.chesscom': 'chess.com',
   'games.source.lichess': 'Lichess',
   'games.source.bot': 'Bots',
@@ -651,6 +651,8 @@ export const en = {
   // Online play with friends
   'nav.online': 'Friends',
   'nav.more': 'More',
+  'db.stuck': 'Kibitz cannot open its saved data, usually because an older Kibitz tab is still open. Close the other Kibitz tabs and reload. Your games and account are not lost.',
+  'db.reload': 'Reload',
   'online.title': 'Play a friend',
   'online.subtitle': 'Add friends by username and challenge them to a game, from the normal start or a position you set up.',
   'online.notConfigured': 'Online play is not set up on this copy of Kibitz.',

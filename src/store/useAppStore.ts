@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import {
+  DB_STUCK_EVENT,
   clearEvalCache,
   createDefaultSettings,
   loadSettings,
@@ -74,6 +75,9 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
   syncError: null,
 
   hydrate: async () => {
+    // If the database is stuck (e.g. blocked by an old tab that the phone has frozen), say so
+    // instead of showing an empty Kibitz whose buttons do nothing.
+    const stuck = window.setTimeout(() => window.dispatchEvent(new Event(DB_STUCK_EVENT)), 6000);
     try {
       const loaded = await loadSettings();
       applyDomPreferences(loaded);
@@ -88,6 +92,8 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
       });
     } catch {
       set({ initialized: true });
+    } finally {
+      window.clearTimeout(stuck);
     }
   },
 

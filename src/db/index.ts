@@ -189,6 +189,21 @@ export interface LessonProgressRecord {
 
 export const db = new OutpostDB();
 
+/** Fired on window when the local database cannot open (see DbNotice). */
+export const DB_STUCK_EVENT = 'kibitz:db-stuck';
+
+// A Kibitz tab still running an older version keeps the old schema open and blocks the
+// upgrade in the new tab (games and the linked account then never load). The old tab
+// steps aside and reloads with the new code.
+db.on('versionchange', () => {
+  db.close();
+  window.location.reload();
+  return false;
+});
+db.on('blocked', () => {
+  window.dispatchEvent(new Event(DB_STUCK_EVENT));
+});
+
 export function detectSystemTheme(): ThemeMode {
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
     return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';

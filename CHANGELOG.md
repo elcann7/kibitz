@@ -1,5 +1,11 @@
 # Changelog
 
+## Phone Layout Audit & Stuck-Database Fix (2026-11-30)
+
+- **Games:** the source filter no longer spills out of its box on phones (rows scroll sideways, "All sources" is now "All"); the table header lines up with its columns again (the hidden date column kept its header).
+- **Stuck database:** an older Kibitz tab (often one a phone has frozen in the background) could block the database upgrade, so games and the linked chess.com account did not load and "Connect account" did nothing. Old tabs now reload when a newer version opens; if the data still cannot open, a notice explains it and offers Reload. "Connect account" always opens the form.
+- Checked automatically at 360, 390 and 430 px on every page: no wrapped buttons, no text outside its box, no sideways page scroll.
+
 ## Brilliant Sacrifices & Phone Navigation (2026-11-30)
 
 - **Brilliant moves:** a minor or major piece given up for less (e.g. `15...Bxh3! gxh3 Qxh3`, a bishop for two pawns) now counts as a sacrifice, so these moves can be Brilliant, as on chess.com. Games analysed earlier are relabelled on load (DB v10, stored engine scores reused).

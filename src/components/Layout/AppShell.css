@@ -280,6 +280,25 @@
   display: none;
 }
 
+.db-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-panel);
+  background-color: var(--surface);
+  font-size: var(--text-sm);
+}
+
+.db-notice p {
+  margin: 0;
+  flex: 1 1 220px;
+}
+
 /* Main workspace area */
 .shell__main {
   flex: 1;
