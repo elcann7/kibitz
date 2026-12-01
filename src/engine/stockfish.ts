@@ -2,7 +2,9 @@ import { Chess } from 'chess.js';
 import { db } from '../db';
 import { sideToMove } from './winprob';
 import { positionTimeCapMs } from './resources';
+import { fullEngineStore, getFullStockfishScriptUrl } from './fullEngineStore';
 import type { Color, EngineLine, PositionEval, Score } from './types';
+import type { EngineVariant } from '../types/models';
 
 export interface ParsedUciInfo {
   depth: number;
@@ -106,16 +108,25 @@ export function buildPositionEvalFromInfos(
 
   const pickBestDepthMap = (
     source: Map<number, Map<number, EngineLine>>,
+    requireAllPvs: boolean,
   ): { depth: number; map: Map<number, EngineLine> } | null => {
     const depths = [...source.keys()].sort((a, b) => b - a);
     for (const d of depths) {
       const m = source.get(d)!;
-      if (m.has(1)) return { depth: d, map: m };
+      if (!m.has(1)) continue;
+      if (requireAllPvs && m.size < multiPv) continue;
+      return { depth: d, map: m };
     }
     return null;
   };
 
-  const chosen = pickBestDepthMap(exactByDepth) ?? pickBestDepthMap(anyByDepth);
+  // Prefer the highest depth where all requested MultiPV lines finished exact,
+  // avoiding depth mismatches between lines[0] and lines[1] when cut by movetime.
+  const chosen =
+    (multiPv > 1 ? pickBestDepthMap(exactByDepth, true) : null) ??
+    pickBestDepthMap(exactByDepth, false) ??
+    (multiPv > 1 ? pickBestDepthMap(anyByDepth, true) : null) ??
+    pickBestDepthMap(anyByDepth, false);
 
   let finalDepth = requestedDepth;
   const lines: EngineLine[] = [];
@@ -184,6 +195,7 @@ export interface EvaluateOptions {
   multiPv?: number;
   useCache?: boolean;
   timeCapMs?: number;
+  variant?: EngineVariant;
   signal?: AbortSignal;
 }
 
@@ -201,25 +213,30 @@ interface QueuedTask {
   multiPv: number;
   useCache: boolean;
   timeCapMs?: number;
+  variant: EngineVariant;
   signal?: AbortSignal;
   resolve: (value: PositionEval) => void;
   reject: (err: unknown) => void;
 }
 
 const IDLE_TERMINATE_MS = 60_000;
-const HASH_MB = 64;
+const HASH_MB_LITE = 64;
+const HASH_MB_FULL = 128;
 /** Upper bound for one position during game analysis (ms). */
 export const POSITION_TIME_CAP_MS = 500;
 
 /**
  * Stockfish 19 Web Worker wrapper with UCI handshake, MultiPV 2, Dexie evalCache,
  * serial request queue, cancellation, and automatic idle termination.
+ * Supports both built-in Lite (~1.7 MB) and optional user-downloaded Full (~99 MB) builds.
  */
 export class StockfishEngine {
   private worker: Worker | null = null;
   private readyPromise: Promise<void> | null = null;
   private configuredThreads = 1;
   private configuredMultiPv = 2;
+  private configuredVariant: EngineVariant = 'lite';
+  private activeBlobUrl: string | null = null;
   private idleTimer: ReturnType<typeof setTimeout> | null = null;
   private queue: QueuedTask[] = [];
   private activeTask: QueuedTask | null = null;
@@ -231,7 +248,15 @@ export class StockfishEngine {
   }
 
   public evaluate(fen: string, options: EvaluateOptions): Promise<PositionEval> {
-    const { depth, threads = 1, multiPv = 2, useCache = true, timeCapMs, signal } = options;
+    const {
+      depth,
+      threads = 1,
+      multiPv = 2,
+      useCache = true,
+      timeCapMs,
+      variant = 'lite',
+      signal,
+    } = options;
 
     if (signal?.aborted) {
       return Promise.reject(new AbortError());
@@ -250,6 +275,7 @@ export class StockfishEngine {
         multiPv: Math.max(1, multiPv),
         useCache,
         timeCapMs,
+        variant,
         signal,
         resolve,
         reject,
@@ -283,6 +309,17 @@ export class StockfishEngine {
     }
   }
 
+  private releaseBlobUrl(): void {
+    if (this.activeBlobUrl) {
+      try {
+        URL.revokeObjectURL(this.activeBlobUrl);
+      } catch {
+        // Ignore revoke failures
+      }
+      this.activeBlobUrl = null;
+    }
+  }
+
   /** Drops a broken worker without failing queued tasks; the next task boots a fresh one. */
   private restartWorker(): void {
     this.lineListener = null;
@@ -291,6 +328,7 @@ export class StockfishEngine {
       this.worker.terminate();
       this.worker = null;
     }
+    this.releaseBlobUrl();
   }
 
   public terminate(): void {
@@ -315,6 +353,7 @@ export class StockfishEngine {
       this.worker.terminate();
       this.worker = null;
     }
+    this.releaseBlobUrl();
   }
 
   private clearIdleTimer(): void {
@@ -338,16 +377,44 @@ export class StockfishEngine {
     this.worker?.postMessage(command);
   }
 
-  private async ensureWorker(threads: number, multiPv: number): Promise<void> {
+  private async ensureWorker(
+    threads: number,
+    multiPv: number,
+    requestedVariant: EngineVariant,
+  ): Promise<EngineVariant> {
     this.clearIdleTimer();
     const targetThreads = isMultiThreadSupported() ? Math.max(1, threads) : 1;
 
+    // Resolve actual variant: only use 'full' if its cached WASM binary is actually available.
+    let blobUrlForFull: string | null = null;
+    let effectiveVariant: EngineVariant = requestedVariant;
+    if (requestedVariant === 'full') {
+      if (this.worker && this.configuredVariant === 'full') {
+        effectiveVariant = 'full';
+      } else {
+        blobUrlForFull = await fullEngineStore.createWasmBlobUrl();
+        if (!blobUrlForFull) {
+          effectiveVariant = 'lite';
+        }
+      }
+    }
+
+    // Switch worker cleanly when changing between Lite and Full builds.
+    if (this.worker && this.configuredVariant !== effectiveVariant) {
+      this.restartWorker();
+    }
+
     if (!this.worker) {
-      const scriptUrl = getStockfishScriptUrl();
+      const scriptUrl =
+        effectiveVariant === 'full' && blobUrlForFull
+          ? `${getFullStockfishScriptUrl()}#${encodeURIComponent(blobUrlForFull)}`
+          : getStockfishScriptUrl();
       const worker = new Worker(scriptUrl);
       this.worker = worker;
+      this.activeBlobUrl = effectiveVariant === 'full' ? blobUrlForFull : null;
       this.configuredThreads = targetThreads;
       this.configuredMultiPv = multiPv;
+      this.configuredVariant = effectiveVariant;
 
       worker.onmessage = (event: MessageEvent<unknown>) => {
         const raw = typeof event.data === 'string' ? event.data : String(event.data ?? '');
@@ -365,18 +432,27 @@ export class StockfishEngine {
         this.terminateWithReason(new Error(message));
       };
 
+      const hashMb = effectiveVariant === 'full' ? HASH_MB_FULL : HASH_MB_LITE;
       this.readyPromise = (async () => {
         await this.sendAndWait('uci', (l) => l === 'uciok');
         if (isMultiThreadSupported()) {
           this.send(`setoption name Threads value ${targetThreads}`);
         }
-        this.send(`setoption name Hash value ${HASH_MB}`);
+        this.send(`setoption name Hash value ${hashMb}`);
         this.send(`setoption name MultiPV value ${multiPv}`);
         await this.sendAndWait('isready', (l) => l === 'readyok');
       })();
 
       await this.readyPromise;
-      return;
+      return effectiveVariant;
+    }
+
+    if (blobUrlForFull) {
+      try {
+        URL.revokeObjectURL(blobUrlForFull);
+      } catch {
+        // Ignore
+      }
     }
 
     if (this.readyPromise) {
@@ -397,6 +473,7 @@ export class StockfishEngine {
     if (optionsChanged) {
       await this.sendAndWait('isready', (l) => l === 'readyok');
     }
+    return this.configuredVariant;
   }
 
   private sendAndWait(command: string, predicate: (line: string) => boolean): Promise<void> {
@@ -452,11 +529,13 @@ export class StockfishEngine {
   }
 
   private async runTask(task: QueuedTask): Promise<PositionEval> {
-    // 1. Check Dexie evalCache first
+    // 1. Check Dexie evalCache first (never satisfy a 'full' request from a 'lite' cache entry)
     if (task.useCache) {
       try {
         const cached = await db.evalCache.get(task.fen);
-        if (cached && cached.depth >= task.depth) {
+        const cachedVariant: EngineVariant = cached?.variant ?? 'lite';
+        const variantOk = task.variant === 'lite' || cachedVariant === 'full';
+        if (cached && variantOk && cached.depth >= task.depth) {
           const legalCount = new Chess(task.fen).moves().length;
           const expectedLines = Math.min(task.multiPv, legalCount);
           if (cached.eval.terminal || cached.eval.lines.length >= expectedLines) {
@@ -473,7 +552,7 @@ export class StockfishEngine {
     }
 
     // 2. Ensure worker is booted and configured
-    await this.ensureWorker(task.threads, task.multiPv);
+    const actualVariant = await this.ensureWorker(task.threads, task.multiPv, task.variant);
 
     if (task.signal?.aborted) {
       throw new AbortError();
@@ -483,7 +562,7 @@ export class StockfishEngine {
     const turn = sideToMove(task.fen);
     const infos: ParsedUciInfo[] = [];
 
-    const capMs = task.timeCapMs ?? positionTimeCapMs();
+    const capMs = task.timeCapMs ?? positionTimeCapMs(task.depth, actualVariant);
     let watchdog: ReturnType<typeof setTimeout> | null = null;
     const bestMove = await new Promise<string | null>((resolve, reject) => {
       if (!this.worker) {
@@ -520,8 +599,7 @@ export class StockfishEngine {
       };
 
       this.send(`position fen ${task.fen}`);
-      // Depth target with a per-position time cap: whichever comes first. Without the cap a
-      // sharp middlegame position could take seconds and a 70-ply game several minutes.
+      // Depth target with a depth-scaled per-position time cap: whichever comes first.
       this.send(`go depth ${task.depth} movetime ${capMs}`);
     });
 
@@ -537,20 +615,26 @@ export class StockfishEngine {
       bestMove,
     );
 
-    // 4. Write to Dexie evalCache (only store MultiPV >= 2 results or higher depth)
+    // 4. Write to Dexie evalCache (Full always outranks Lite; never let Lite overwrite Full)
     if (task.useCache) {
       try {
         const existing = await db.evalCache.get(task.fen);
+        const existingVariant: EngineVariant = existing?.variant ?? 'lite';
+        const upgradesVariant = actualVariant === 'full' && existingVariant === 'lite';
+        const downgradesVariant = actualVariant === 'lite' && existingVariant === 'full';
         const shouldStore =
           !existing ||
-          positionEval.depth > existing.depth ||
-          (positionEval.depth === existing.depth &&
-            positionEval.lines.length > existing.eval.lines.length);
+          upgradesVariant ||
+          (!downgradesVariant &&
+            (positionEval.depth > existing.depth ||
+              (positionEval.depth === existing.depth &&
+                positionEval.lines.length > existing.eval.lines.length)));
         if (shouldStore) {
           await db.evalCache.put({
             fen: task.fen,
             depth: positionEval.depth,
             eval: positionEval,
+            variant: actualVariant,
             updatedAt: Date.now(),
           });
         }

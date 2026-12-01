@@ -1,6 +1,14 @@
 import { db, loadSettings } from '../db';
+import type { EngineVariant } from '../types/models';
 import { analyseGame } from './analyseGame';
+import { fullEngineStore } from './fullEngineStore';
 import { analysisEngine } from './stockfish';
+
+export interface EnqueueOptions {
+  bypassCache?: boolean;
+  variant?: EngineVariant;
+  depth?: number;
+}
 
 export interface QueueSnapshot {
   activeGameId: string | null;
@@ -12,6 +20,7 @@ type QueueListener = (snapshot: QueueSnapshot) => void;
 
 class AnalysisQueueManager {
   private queue: string[] = [];
+  private optionsByGameId = new Map<string, EnqueueOptions>();
   private activeGameId: string | null = null;
   private activeAbort: AbortController | null = null;
   private progressByGameId: Record<string, number> = {};
@@ -69,8 +78,16 @@ class AnalysisQueueManager {
     }
   }
 
-  public async enqueue(gameId: string, priority = false): Promise<void> {
+  public async enqueue(
+    gameId: string,
+    priority = false,
+    options?: EnqueueOptions,
+  ): Promise<void> {
     if (this.activeGameId === gameId) return;
+
+    if (options) {
+      this.optionsByGameId.set(gameId, options);
+    }
 
     const existingIdx = this.queue.indexOf(gameId);
     if (existingIdx >= 0) {
@@ -122,6 +139,7 @@ class AnalysisQueueManager {
   }
 
   public async cancel(gameId: string): Promise<void> {
+    this.optionsByGameId.delete(gameId);
     const idx = this.queue.indexOf(gameId);
     if (idx >= 0) {
       this.queue.splice(idx, 1);
@@ -144,6 +162,7 @@ class AnalysisQueueManager {
     if (this.activeGameId) affectedIds.add(this.activeGameId);
 
     this.queue = [];
+    this.optionsByGameId.clear();
     if (this.activeAbort) {
       this.activeAbort.abort();
     }
@@ -177,6 +196,8 @@ class AnalysisQueueManager {
     try {
       while (this.queue.length > 0) {
         const gameId = this.queue.shift()!;
+        const itemOpts = this.optionsByGameId.get(gameId);
+        this.optionsByGameId.delete(gameId);
         const game = await db.games.get(gameId);
         if (!game) continue;
 
@@ -194,11 +215,24 @@ class AnalysisQueueManager {
 
         try {
           const settings = await loadSettings();
+          const requestedVariant: EngineVariant =
+            itemOpts?.variant ?? settings.engineVariant ?? 'lite';
+          const effectiveVariant: EngineVariant =
+            requestedVariant === 'full' && (await fullEngineStore.isInstalled())
+              ? 'full'
+              : 'lite';
+          const effectiveDepth =
+            itemOpts?.depth ??
+            (effectiveVariant === 'full'
+              ? Math.max(settings.engineDepth, 18)
+              : settings.engineDepth);
           let lastPersistedPct = -1;
 
           await analyseGame(game, {
-            depth: settings.engineDepth,
+            depth: effectiveDepth,
             threads: settings.engineThreads,
+            variant: effectiveVariant,
+            bypassCache: itemOpts?.bypassCache,
             signal: controller.signal,
             onProgress: (pct) => {
               this.progressByGameId[gameId] = pct;

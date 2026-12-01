@@ -18,6 +18,8 @@ export type PieceSet =
 
 export type EngineDepth = 14 | 16 | 18 | 20;
 
+export type EngineVariant = 'lite' | 'full';
+
 export type PlayerColor = 'white' | 'black';
 
 export type MoveClass = Classification;
@@ -107,6 +109,8 @@ export interface AnalysisRecord {
   createdAt: number;
   /** classifyPly() rules the labels were made with (missing = before versioning). */
   rulesVersion?: number;
+  /** Engine build used to compute this analysis ('lite' = fast default, 'full' = optional ~99 MB NNUE). */
+  engineVariant?: EngineVariant;
 }
 
 export interface EvalCacheRecord {
@@ -114,6 +118,8 @@ export interface EvalCacheRecord {
   depth: number;
   eval: PositionEval;
   updatedAt: number;
+  /** Engine build that produced this cached eval ('lite' when omitted in older records). */
+  variant?: EngineVariant;
 }
 
 export type PuzzleAttemptResult = 'solved' | 'assisted' | 'failed';
@@ -183,6 +189,8 @@ export interface SettingsRecord {
   soundVolume: number;
   engineDepth: EngineDepth;
   engineThreads: number;
+  /** 'lite' (Fast, built-in) or 'full' (Deep, optional ~99 MB Stockfish 19 Full download). */
+  engineVariant?: EngineVariant;
   autoAnalyse: boolean;
   puzzleRating: number;
   puzzleRd: number;

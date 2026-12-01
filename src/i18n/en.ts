@@ -218,6 +218,7 @@ export const en = {
   'review.notFound': 'Game not found.',
   'review.noGamesYet': 'Choose an analysed game from Games to start a review.',
   'review.analysingTitle': 'Analysing with Stockfish 19…',
+  'review.analysingTitleFull': 'Deep analysis with Stockfish 19 Full…',
   'review.analysingMeta': 'Depth {depth} · {progress}%',
   'review.notAnalysedYet': 'This game has not been analysed yet.',
   'review.startAnalysis': 'Analyse game',
@@ -255,6 +256,25 @@ export const en = {
   'review.scoresheet.black': 'Black',
   'review.shortcuts': '←/→ moves · Esc back · B best · R retry · F flip',
   'review.depthTag': 'Depth {depth}',
+  'review.engineTag.lite': 'Stockfish 19 Lite · Depth {depth}',
+  'review.engineTag.full': 'Stockfish 19 Full · Depth {depth}',
+
+  // Engine mode picker (Fast Lite vs Deep Full Stockfish 19)
+  'engine.mode.label': 'Analysis mode',
+  'engine.mode.fast': 'Fast analysis',
+  'engine.mode.fastDesc': 'Stockfish 19 Lite · ready in seconds',
+  'engine.mode.deep': 'Deep analysis',
+  'engine.mode.deepDescReady': 'Stockfish 19 Full · higher accuracy (offline)',
+  'engine.mode.deepDescDownload': 'Stockfish 19 Full (~99 MB) · higher accuracy',
+  'engine.mode.downloadPrompt': 'Deep analysis downloads the full Stockfish 19 engine (~99 MB) once and saves it in your browser.',
+  'engine.mode.downloadBtn': 'Download Stockfish 19 Full (~99 MB)',
+  'engine.mode.downloading': 'Downloading: {loaded} / {total} MB ({percent}%)',
+  'engine.mode.downloadError': 'Download failed ({error}). Please try again.',
+  'engine.mode.retryDownload': 'Retry download',
+  'engine.mode.cancelDownload': 'Cancel',
+  'engine.mode.installedTag': 'Installed ({size} MB)',
+  'engine.mode.removeBtn': 'Remove full engine',
+  'engine.mode.deepReanalyse': 'Re-analyse with Deep engine',
 
   // Analysis board (/analysis)
   'analysis.title': 'Analysis',

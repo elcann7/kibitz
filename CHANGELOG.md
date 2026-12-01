@@ -1,5 +1,17 @@
 # Changelog
 
+## Analysis Accuracy Fixes & Optional Full Stockfish 19 Deep Mode (2026-12-01)
+
+- **Classification & engine fixes:**
+  - Fixed false `Best` labels in decided positions (`+10` / `-10` where `winFromCp` clamps at `±1000 cp`); bumped `CLASSIFY_RULES_VERSION` to `11` so stored analyses relabel in the background.
+  - Replaced the flat 500 ms / 350 ms per-position time cap with depth- and variant-scaled time caps (`resources.ts`), including proper deep budgets for `recheckSacrifices`.
+  - Fixed MultiPV 2 selection (`buildPositionEvalFromInfos`) to prefer the highest depth where all requested MultiPV lines finished exact instead of mixing depth `D` line 1 with depth `D-1` line 2.
+  - Reconciled the Lichess Cloud → local engine boundary ply in Fast mode (and disabled mixed Cloud evals in Full mode) so `winBefore - winAfter` never subtracts two different engines; rejected 1-PV cloud responses when MultiPV 2 is requested.
+  - Stored actual achieved median depth (`analysis.depth`) and `engineVariant` on `AnalysisRecord`, segregated `evalCache` by engine variant (`lite` vs `full`), and bypassed `evalCache` on `Re-analyse`.
+- **Optional Full Stockfish 19 (~99 MB) & visible Fast / Deep mode picker:**
+  - Added on-demand downloader & persistent Browser Cache Storage manager (`src/engine/fullEngineStore.ts`) serving only the user's matching threading binary (`stockfish-19.wasm` or `stockfish-19-single.wasm`) with live MB/percent progress, cancel, and remove controls.
+  - Surfaced `AnalysisModePicker` directly on **Games**, **Review (not yet analysed)**, **Review Summary**, and **Settings** so users can pick Fast (`Stockfish 19 Lite`) or Deep (`Stockfish 19 Full`) without hunting inside Settings.
+
 ## Database Opens at Once (2026-11-30)
 
 - **Cause of "Kibitz cannot open its saved data" on phones:** database upgrades 8–10 re-labelled every stored analysis while the database was held closed. On a phone-speed CPU with 200 analysed games the database took 37 s to open (measured), the app showed the stuck notice and connecting chess.com timed out; a reload restarted the upgrade.

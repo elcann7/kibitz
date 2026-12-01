@@ -90,6 +90,32 @@ describe('classification', () => {
     expect(r.cls).not.toBe('brilliant');
   });
 
+  it('does not label a sloppy non-best move in a decided (+15 -> +10.5 or -11 -> -20) position as Best', () => {
+    const fen = '4k3/8/8/8/8/8/4Q3/4K2R w K - 0 40';
+    const rWin = classifyPly(
+      ply({
+        fenBefore: fen,
+        playedUci: 'h1h2',
+        moveNumber: 40,
+        before: pe(fen, [['e2e7', cp(1500)], ['h1h2', cp(1050)]]),
+        after: pe(play(fen, 'h1h2'), [['e8d8', cp(1050)]]),
+      }),
+    );
+    expect(rWin.cls).toBe('good');
+
+    const fenLost = '4k3/8/8/8/8/6q1/8/4K3 w - - 0 40';
+    const rLost = classifyPly(
+      ply({
+        fenBefore: fenLost,
+        playedUci: 'e1f1',
+        moveNumber: 40,
+        before: pe(fenLost, [['e1d1', cp(-1100)], ['e1f1', cp(-2000)]]),
+        after: pe(play(fenLost, 'e1f1'), [['g3f3', cp(-2000)]]),
+      }),
+    );
+    expect(rLost.cls).toBe('good');
+  });
+
   it('a move that mates is Best, not Great', () => {
     const fen = fenAfterPgn('1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6');
     const after = play(fen, 'h5f7');

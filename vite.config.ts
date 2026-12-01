@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { localFullStockfishPlugin } from './scripts/local-full-stockfish-plugin.mjs';
 
 const isolationHeaders = {
   'Cross-Origin-Opener-Policy': 'same-origin',
@@ -7,7 +8,7 @@ const isolationHeaders = {
 };
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), localFullStockfishPlugin()],
   server: {
     headers: isolationHeaders,
   },

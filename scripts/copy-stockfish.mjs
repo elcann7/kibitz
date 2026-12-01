@@ -12,6 +12,10 @@ const FILES = [
   'stockfish-19-lite.wasm',
   'stockfish-19-lite-single.js',
   'stockfish-19-lite-single.wasm',
+  // Full Stockfish 19 JS loaders (~61 KB total). The ~99 MB .wasm binaries are
+  // downloaded on demand by users who opt into Deep analysis and cached locally.
+  'stockfish-19.js',
+  'stockfish-19-single.js',
 ];
 
 fs.mkdirSync(outDir, { recursive: true });

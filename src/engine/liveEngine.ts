@@ -7,19 +7,23 @@ import {
 } from './stockfish';
 import { formatScore, positionWinWhite, sideToMove } from './winprob';
 import { effectiveThreads } from './resources';
+import { fullEngineStore, getFullStockfishScriptUrl } from './fullEngineStore';
 import type { Color, EngineLine, PositionEval, Score } from './types';
+import type { EngineVariant } from '../types/models';
 
 export const LIVE_MULTI_PV = 3;
 export const LIVE_MAX_DEPTH = 22;
 export const LIVE_MAX_TIME_MS = 8_000;
 export const LIVE_THROTTLE_MS = 200; // ~5 updates per second
-const LIVE_HASH_MB = 64;
+const LIVE_HASH_MB_LITE = 64;
+const LIVE_HASH_MB_FULL = 128;
 
 export interface LiveStartOptions {
   threads?: number;
   multiPv?: number;
   maxDepth?: number;
   maxTimeMs?: number;
+  variant?: EngineVariant;
   onUpdate: (evalSnap: PositionEval, isFinal: boolean) => void;
 }
 
@@ -194,6 +198,7 @@ interface PendingStart {
   multiPv: number;
   maxDepth: number;
   maxTimeMs: number;
+  variant: EngineVariant;
   expectedLines: number;
   onUpdate: (evalSnap: PositionEval, isFinal: boolean) => void;
 }
@@ -210,6 +215,9 @@ export class LiveStockfishEngine {
   private state: 'idle' | 'booting' | 'searching' | 'stopping' = 'idle';
   private configuredThreads = 1;
   private configuredMultiPv = LIVE_MULTI_PV;
+  private configuredVariant: EngineVariant = 'lite';
+  private activeBlobUrl: string | null = null;
+  private bootGeneration = 0;
   private requestCounter = 0;
   private active: ActiveSearch | null = null;
   private pending: PendingStart | null = null;
@@ -221,6 +229,7 @@ export class LiveStockfishEngine {
     const maxDepth = options.maxDepth ?? LIVE_MAX_DEPTH;
     const maxTimeMs = options.maxTimeMs ?? LIVE_MAX_TIME_MS;
     const threads = Math.max(1, options.threads ?? 1);
+    const variant: EngineVariant = options.variant ?? 'lite';
 
     // Terminal positions resolve immediately without sending to Stockfish
     const terminal = detectTerminalPosition(fen);
@@ -248,13 +257,19 @@ export class LiveStockfishEngine {
       multiPv,
       maxDepth,
       maxTimeMs,
+      variant,
       expectedLines: Math.max(1, Math.min(multiPv, legalCount)),
       onUpdate: options.onUpdate,
     };
 
-    if (!this.worker) {
+    // If switching between Lite and Full Stockfish, reboot the worker cleanly.
+    if (this.worker && this.configuredVariant !== variant) {
+      this.terminate();
+    }
+
+    if (!this.worker && this.state !== 'booting') {
       this.pending = nextPending;
-      this.bootWorker(threads, multiPv);
+      void this.bootWorker(threads, multiPv, variant);
       return;
     }
 
@@ -294,6 +309,7 @@ export class LiveStockfishEngine {
   }
 
   public terminate(): void {
+    this.bootGeneration += 1;
     this.pending = null;
     if (this.active) {
       this.clearSearchTimers(this.active);
@@ -304,6 +320,14 @@ export class LiveStockfishEngine {
     if (this.worker) {
       this.worker.terminate();
       this.worker = null;
+    }
+    if (this.activeBlobUrl) {
+      try {
+        URL.revokeObjectURL(this.activeBlobUrl);
+      } catch {
+        // Ignore
+      }
+      this.activeBlobUrl = null;
     }
   }
 
@@ -323,14 +347,44 @@ export class LiveStockfishEngine {
     }
   }
 
-  private bootWorker(threads: number, multiPv: number): void {
-    const targetThreads = isMultiThreadSupported() ? effectiveThreads(Math.max(1, threads)) : 1;
-    const worker = new Worker(getStockfishScriptUrl());
-    this.worker = worker;
+  private async bootWorker(
+    threads: number,
+    multiPv: number,
+    requestedVariant: EngineVariant,
+  ): Promise<void> {
+    const gen = ++this.bootGeneration;
     this.state = 'booting';
     this.initStage = 'uci';
+
+    let blobUrl: string | null = null;
+    let effectiveVariant: EngineVariant = requestedVariant;
+    if (requestedVariant === 'full') {
+      blobUrl = await fullEngineStore.createWasmBlobUrl();
+      if (!blobUrl) effectiveVariant = 'lite';
+    }
+
+    if (gen !== this.bootGeneration) {
+      if (blobUrl) {
+        try {
+          URL.revokeObjectURL(blobUrl);
+        } catch {
+          // Ignore
+        }
+      }
+      return;
+    }
+
+    const targetThreads = isMultiThreadSupported() ? effectiveThreads(Math.max(1, threads)) : 1;
+    const scriptUrl =
+      effectiveVariant === 'full' && blobUrl
+        ? `${getFullStockfishScriptUrl()}#${encodeURIComponent(blobUrl)}`
+        : getStockfishScriptUrl();
+    const worker = new Worker(scriptUrl);
+    this.worker = worker;
+    this.activeBlobUrl = effectiveVariant === 'full' ? blobUrl : null;
     this.configuredThreads = targetThreads;
     this.configuredMultiPv = multiPv;
+    this.configuredVariant = effectiveVariant;
 
     worker.onmessage = (event: MessageEvent<unknown>) => {
       if (this.worker !== worker) return;
@@ -356,7 +410,9 @@ export class LiveStockfishEngine {
         if (isMultiThreadSupported()) {
           this.send(`setoption name Threads value ${this.configuredThreads}`);
         }
-        this.send(`setoption name Hash value ${LIVE_HASH_MB}`);
+        const hashMb =
+          this.configuredVariant === 'full' ? LIVE_HASH_MB_FULL : LIVE_HASH_MB_LITE;
+        this.send(`setoption name Hash value ${hashMb}`);
         this.send(`setoption name MultiPV value ${this.configuredMultiPv}`);
         this.initStage = 'ready';
         this.send('isready');

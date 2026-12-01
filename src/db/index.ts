@@ -203,6 +203,7 @@ export function createDefaultSettings(): SettingsRecord {
     soundVolume: 0.4,
     engineDepth: 16,
     engineThreads: getDefaultThreadCount(),
+    engineVariant: 'lite',
     autoAnalyse: true,
     puzzleRating: 1200,
     puzzleRd: 350,

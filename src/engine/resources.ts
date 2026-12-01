@@ -8,7 +8,9 @@
  * - Positions already analysed deeply on the Lichess cloud (mostly openings)
  *   are fetched instead of computed.
  */
+import { Chess } from 'chess.js';
 import type { EngineLine, PositionEval, Score } from './types';
+import type { EngineVariant } from '../types/models';
 
 function isSmallDevice(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -25,9 +27,24 @@ export function effectiveThreads(setting: number): number {
   return Math.max(1, Math.min(setting, cores - 2));
 }
 
-/** Time cap for one position during game analysis (ms). */
-export function positionTimeCapMs(): number {
-  return isSmallDevice() ? 350 : 500;
+/**
+ * Time cap for one position during game analysis (ms), scaled by target depth and
+ * engine variant so choosing Depth 18/20 or Full Stockfish 19 actually reaches the
+ * requested depth instead of cutting off prematurely at 500 ms.
+ */
+export function positionTimeCapMs(depth = 16, variant: EngineVariant = 'lite'): number {
+  const small = isSmallDevice();
+  if (variant === 'full') {
+    if (depth >= 22) return small ? 7000 : 11000;
+    if (depth >= 20) return small ? 5500 : 8000;
+    if (depth >= 18) return small ? 3200 : 4800;
+    return small ? 1800 : 2600;
+  }
+  if (depth >= 22) return small ? 3000 : 4500;
+  if (depth >= 20) return small ? 2400 : 3800;
+  if (depth >= 18) return small ? 1400 : 2000;
+  if (depth >= 16) return small ? 650 : 950;
+  return small ? 350 : 500;
 }
 
 /** Resolves when the page is visible; rejects with AbortError if the signal fires while waiting. */
@@ -83,6 +100,13 @@ export async function cloudEval(fen: string, multiPv: number, signal?: AbortSign
       lines.push({ uci: moves[0], score, pv: moves });
     }
     if (lines.length === 0) return null;
+    if (multiPv > 1 && lines.length < multiPv) {
+      try {
+        if (new Chess(fen).moves().length >= multiPv) return null;
+      } catch {
+        // Ignore invalid FEN check and fall through
+      }
+    }
     return { fen, depth: data.depth ?? CLOUD_MIN_DEPTH, lines };
   } catch (err) {
     if (err instanceof DOMException && err.name === 'AbortError') throw err;

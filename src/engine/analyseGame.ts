@@ -8,11 +8,18 @@ import { CLASSIFY_RULES_VERSION } from './reclassify';
 import { analysisEngine, type StockfishEngine } from './stockfish';
 import { positionWinWhite } from './winprob';
 import type { Classification, PlyInput, PositionEval } from './types';
-import { CLOUD_MAX_PLY, cloudEval, effectiveThreads, waitUntilVisible } from './resources';
+import {
+  CLOUD_MAX_PLY,
+  cloudEval,
+  effectiveThreads,
+  positionTimeCapMs,
+  waitUntilVisible,
+} from './resources';
 import type {
   AnalysedMoveRecord,
   AnalysisRecord,
   ClassCountMap,
+  EngineVariant,
   GameRecord,
 } from '../types/models';
 
@@ -34,6 +41,8 @@ export function createEmptyClassCounts(): ClassCountMap {
 export interface AnalyseGameOptions {
   depth: number;
   threads: number;
+  variant?: EngineVariant;
+  bypassCache?: boolean;
   engine?: StockfishEngine;
   signal?: AbortSignal;
   onProgress?: (percent: number, donePositions: number, totalPositions: number) => void;
@@ -42,6 +51,12 @@ export interface AnalyseGameOptions {
 /** Extra depth for re-checking sacrifices (depth 16 often cannot see why a sacrifice works yet). */
 const SAC_RECHECK_EXTRA_DEPTH = 6;
 const SAC_RECHECK_MAX_DEPTH = 24;
+
+function medianDepth(values: readonly number[], fallback: number): number {
+  if (values.length === 0) return fallback;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? fallback;
+}
 
 /**
  * A sacrifice that scores slightly below the engine move at the normal depth is often the
@@ -54,8 +69,10 @@ async function recheckSacrifices(
   engine: StockfishEngine,
   options: AnalyseGameOptions,
 ): Promise<void> {
+  const variant: EngineVariant = options.variant ?? 'lite';
   const depth = Math.min(SAC_RECHECK_MAX_DEPTH, options.depth + SAC_RECHECK_EXTRA_DEPTH);
   if (depth <= options.depth) return;
+  const timeCapMs = positionTimeCapMs(depth, variant);
   for (let i = 0; i < plies.length; i += 1) {
     const ply = plies[i]!;
     const before = evals[i]!;
@@ -66,7 +83,15 @@ async function recheckSacrifices(
     if (quick.winBefore >= T.BRILLIANT_MAX_WIN_BEFORE) continue;
     if (!sacrificedPiece(ply.fenBefore, ply.uci, after.lines[0]?.pv ?? [])) continue;
     if (options.signal?.aborted) throw new DOMException('Analysis cancelled', 'AbortError');
-    const opts = { depth, threads: effectiveThreads(options.threads ?? 1), multiPv: 2, useCache: true, signal: options.signal };
+    const opts = {
+      depth,
+      threads: effectiveThreads(options.threads ?? 1),
+      multiPv: 2,
+      useCache: !options.bypassCache,
+      timeCapMs,
+      variant,
+      signal: options.signal,
+    };
     try {
       if (before.depth < depth) evals[i] = await engine.evaluate(before.fen, opts);
       if (after.depth < depth && !after.terminal) evals[i + 1] = await engine.evaluate(after.fen, opts);
@@ -87,14 +112,30 @@ export async function analyseGame(
   options: AnalyseGameOptions,
 ): Promise<AnalysisRecord> {
   const engine = options.engine ?? analysisEngine;
+  const variant: EngineVariant = options.variant ?? 'lite';
+  const useCache = !options.bypassCache;
   const parsed = parsePgnGame(game.pgn);
 
   const fens: string[] = [parsed.initialFen, ...parsed.plies.map((p) => p.fenAfter)];
   const totalPositions = fens.length;
   const evals: PositionEval[] = [];
+  const fromCloud: boolean[] = [];
+  const localDepths: number[] = [];
 
-  // Once a position is missing from the Lichess cloud, later ones almost never are.
-  let cloudOpen = true;
+  const evalLocal = (fen: string) =>
+    engine.evaluate(fen, {
+      depth: options.depth,
+      threads: effectiveThreads(options.threads ?? 1),
+      multiPv: 2,
+      useCache,
+      variant,
+      signal: options.signal,
+    });
+
+  // In Deep (Full Stockfish 19) mode, keep the entire game on one consistent engine.
+  // In Fast (Lite) mode, use Lichess cloud for early book positions and reconcile the
+  // boundary ply when leaving the cloud so two different engines are never subtracted.
+  let cloudOpen = variant === 'lite';
   for (let i = 0; i < totalPositions; i += 1) {
     if (options.signal?.aborted) {
       throw new DOMException('Analysis cancelled', 'AbortError');
@@ -103,18 +144,30 @@ export async function analyseGame(
     await waitUntilVisible(options.signal);
     const fen = fens[i]!;
     let pe: PositionEval | null = null;
+    let isCloud = false;
     if (cloudOpen && i <= CLOUD_MAX_PLY) {
       pe = await cloudEval(fen, 2, options.signal);
-      if (!pe) cloudOpen = false;
+      if (pe) {
+        isCloud = true;
+      } else {
+        cloudOpen = false;
+      }
     }
-    pe ??= await engine.evaluate(fen, {
-      depth: options.depth,
-      threads: effectiveThreads(options.threads ?? 1),
-      multiPv: 2,
-      useCache: true,
-      signal: options.signal,
-    });
+    if (!pe) {
+      // Leaving the cloud: re-evaluate the immediately preceding cloud position with the
+      // local engine so `winBefore - winAfter` at the boundary compares the same engine.
+      if (i > 0 && fromCloud[i - 1]) {
+        const prevFen = fens[i - 1]!;
+        const localPrev = await evalLocal(prevFen);
+        evals[i - 1] = localPrev;
+        fromCloud[i - 1] = false;
+        if (!localPrev.terminal && localPrev.depth > 0) localDepths.push(localPrev.depth);
+      }
+      pe = await evalLocal(fen);
+      if (!pe.terminal && pe.depth > 0) localDepths.push(pe.depth);
+    }
     evals.push(pe);
+    fromCloud.push(isCloud);
     const pct = Math.min(99, Math.round(((i + 1) / totalPositions) * 100));
     options.onProgress?.(pct, i + 1, totalPositions);
   }
@@ -177,9 +230,11 @@ export async function analyseGame(
     });
   }
 
+  const actualDepth = medianDepth(localDepths, options.depth);
+
   const analysis: AnalysisRecord = {
     gameId: game.id,
-    depth: options.depth,
+    depth: actualDepth,
     initialFen: parsed.initialFen,
     firstMover: parsed.firstMover,
     initialEval: evals[0]!,
@@ -193,6 +248,7 @@ export async function analyseGame(
     moves,
     createdAt: Date.now(),
     rulesVersion: CLASSIFY_RULES_VERSION,
+    engineVariant: variant,
   };
 
   const playerAcc = game.playerColor === 'white' ? acc.white : acc.black;

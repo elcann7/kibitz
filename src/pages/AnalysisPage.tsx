@@ -68,6 +68,7 @@ export function AnalysisPage() {
   const { t } = useI18n();
   const boardTheme = useAppStore((s) => s.settings.boardTheme);
   const engineThreads = useAppStore((s) => s.settings.engineThreads);
+  const engineVariant = useAppStore((s) => s.settings.engineVariant ?? 'lite');
 
   const [initialFen, setInitialFen] = useState<string>(START_FEN);
   const [moves, setMoves] = useState<AnalysisMove[]>([]);
@@ -122,6 +123,7 @@ export function AnalysisPage() {
       multiPv: LIVE_MULTI_PV,
       maxDepth: LIVE_MAX_DEPTH,
       maxTimeMs: LIVE_MAX_TIME_MS,
+      variant: engineVariant,
       onUpdate: (evalSnap, isFinal) => {
         setLiveState({ fen: targetFen, eval: evalSnap, done: isFinal });
       },
@@ -130,7 +132,7 @@ export function AnalysisPage() {
     return () => {
       liveEngineRef.current?.stop();
     };
-  }, [boardFen, engineEnabled, engineThreads]);
+  }, [boardFen, engineEnabled, engineThreads, engineVariant]);
 
   const liveEval: PositionEval | null =
     engineEnabled && liveState && liveState.fen === boardFen ? liveState.eval : null;

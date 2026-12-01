@@ -11,6 +11,7 @@ import { useI18n } from '../i18n/useI18n';
 import { exportDatabase, importDatabase } from '../db';
 import { playSound, type SoundEffect } from '../audio/sounds';
 import { PIECE_SETS } from '../data/pieceSets';
+import { AnalysisModePicker } from '../components/AnalysisModePicker';
 import { getPieceImageUrl, type PieceCode } from '../components/Board';
 import { computeDefaultTargetRating } from '../services/chesscom';
 import { switchAndSyncAccount } from '../services/syncCoordinator';
@@ -523,6 +524,8 @@ export function SettingsPage() {
         <h2 id="settings-engine" className="settings-section__title">
           {t('settings.section.engine')}
         </h2>
+
+        <AnalysisModePicker allowRemove />
 
         <div className="settings-row">
           <div className="settings-row__info">

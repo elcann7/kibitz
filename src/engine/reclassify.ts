@@ -15,7 +15,7 @@ function emptyCounts(): ClassCountMap {
  * Bump when classifyPly() rules change: stored analyses are then re-labelled in the
  * background (see reclassifyStored.ts), never inside a database upgrade.
  */
-export const CLASSIFY_RULES_VERSION = 10;
+export const CLASSIFY_RULES_VERSION = 11;
 
 export function needsReclassify(analysis: AnalysisRecord): boolean {
   return (analysis.rulesVersion ?? 0) < CLASSIFY_RULES_VERSION;

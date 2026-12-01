@@ -173,8 +173,8 @@ export function classifyPly(input: PlyInput): PlyResult {
   const byMate = classifyByMateDistance(bestLine?.score, input.after.lines[0]?.score, mover, playedIsBest);
   if (byMate) return result(byMate);
 
-  // 5. Best
-  if (playedIsBest || loss <= T.BEST) return result('best');
+  // 5. Best (exact engine move is always Best; a tiny loss is Best only when win% isn't clamped/decided)
+  if (playedIsBest) return result('best');
 
   // A move that lets the opponent force mate, when no forced mate existed, is never a small error,
   // even in a position that was already lost (win% saturates there).
@@ -182,15 +182,28 @@ export function classifyPly(input: PlyInput): PlyResult {
   const beforeMate = mateFor(bestLine?.score, mover);
   const allowsMate = afterMate !== null && afterMate < 0 && (beforeMate === null || beforeMate > 0);
 
-  // Decided-position guard: cap at Good.
+  // Decided-position guard: winFromCp clamps at ±1000 cp, so losing +15 → +10.5 or -11 → -20
+  // produces win% loss = 0. Never reward a non-best move in a decided position with Best.
   const decided =
     !allowsMate &&
     ((winBefore >= T.DECIDED_WIN && winAfter >= T.DECIDED_WIN_AFTER) ||
       (winBefore <= T.DECIDED_LOST && winAfter <= T.DECIDED_LOST));
 
-  // 5. Miss: the opponent just erred and the chance was not taken.
+  if (!decided && loss <= T.BEST) return result('best');
+
+  if (decided) {
+    const bScore = bestLine?.score;
+    const aScore = input.after.lines[0]?.score;
+    if (bScore?.type === 'cp' && aScore?.type === 'cp') {
+      const sign = mover === 'w' ? 1 : -1;
+      const cpDrop = bScore.value * sign - aScore.value * sign;
+      if (cpDrop <= 50) return result('excellent');
+    }
+    return result('good');
+  }
+
+  // 6. Miss: the opponent just erred and the chance was not taken.
   if (
-    !decided &&
     (input.prevClass === 'mistake' || input.prevClass === 'blunder') &&
     loss >= T.MISS_MIN_LOSS
   ) {
@@ -199,10 +212,10 @@ export function classifyPly(input: PlyInput): PlyResult {
     return result('miss');
   }
 
-  // 6. Loss bands
+  // 7. Loss bands
   if (allowsMate && loss <= T.INACCURACY) return result('mistake');
   if (loss <= T.EXCELLENT) return result('excellent');
-  if (loss <= T.GOOD || decided) return result('good');
+  if (loss <= T.GOOD) return result('good');
   if (loss <= T.INACCURACY) return result('inaccuracy');
   if (loss <= T.MISTAKE) return result('mistake');
   return result('blunder');

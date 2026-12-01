@@ -10,6 +10,7 @@ import { configureSounds } from '../audio/sounds';
 import type {
   BoardTheme,
   EngineDepth,
+  EngineVariant,
   Language,
   PieceSet,
   SettingsRecord,
@@ -54,6 +55,7 @@ interface AppStoreState {
   setBoardTheme: (boardTheme: BoardTheme) => Promise<void>;
   setPieceSet: (pieceSet: PieceSet) => Promise<void>;
   setEngineDepth: (depth: EngineDepth) => Promise<void>;
+  setEngineVariant: (variant: EngineVariant) => Promise<void>;
   toggleSidebarCollapsed: () => void;
   setSyncStatus: (state: SyncState, lastCheckedAt?: number | null, error?: string | null) => void;
   clearCache: () => Promise<number>;
@@ -147,6 +149,10 @@ export const useAppStore = create<AppStoreState>((set, get) => ({
 
   setEngineDepth: async (engineDepth) => {
     await get().updateSettings({ engineDepth });
+  },
+
+  setEngineVariant: async (engineVariant) => {
+    await get().updateSettings({ engineVariant });
   },
 
   toggleSidebarCollapsed: () => {

@@ -18,6 +18,7 @@ import { formatTimeControl } from '../services/pgn';
 import { formatShortDate } from '../utils/dates';
 import { useAppStore } from '../store/useAppStore';
 import { useI18n } from '../i18n/useI18n';
+import { AnalysisModePicker } from '../components/AnalysisModePicker';
 import { ConnectAccountForm } from '../components/ConnectAccountForm';
 import { PastePgnDialog } from '../components/PastePgnDialog';
 import type { GameRecord, TimeClass } from '../types/models';
@@ -212,6 +213,8 @@ export function GamesPage() {
           {syncErrorText}
         </div>
       )}
+
+      <AnalysisModePicker compact />
 
       <div className="games-toolbar">
         <div className="games-filters" role="tablist" aria-label={t('games.source.label')}>

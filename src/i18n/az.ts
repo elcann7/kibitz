@@ -220,6 +220,7 @@ export const az: Translations = {
   'review.notFound': 'Oyun tapılmadı.',
   'review.noGamesYet': 'Təhlilə başlamaq üçün Oyunlar bölməsindən təhlil olunmuş oyun seç.',
   'review.analysingTitle': 'Stockfish 19 ilə təhlil edilir…',
+  'review.analysingTitleFull': 'Stockfish 19 Full ilə dərin təhlil edilir…',
   'review.analysingMeta': 'Dərinlik {depth} · {progress}%',
   'review.notAnalysedYet': 'Bu oyun hələ təhlil edilməyib.',
   'review.startAnalysis': 'Oyunu təhlil et',
@@ -257,6 +258,25 @@ export const az: Translations = {
   'review.scoresheet.black': 'Qaralar',
   'review.shortcuts': '←/→ gedişlər · Esc qayıt · B ən yaxşı · R sına · F çevir',
   'review.depthTag': 'Dərinlik {depth}',
+  'review.engineTag.lite': 'Stockfish 19 Lite · Dərinlik {depth}',
+  'review.engineTag.full': 'Stockfish 19 Full · Dərinlik {depth}',
+
+  // Engine mode picker (Fast Lite vs Deep Full Stockfish 19)
+  'engine.mode.label': 'Analiz rejimi',
+  'engine.mode.fast': 'Tez analiz',
+  'engine.mode.fastDesc': 'Stockfish 19 Lite · saniyələr içində',
+  'engine.mode.deep': 'Dərin analiz',
+  'engine.mode.deepDescReady': 'Stockfish 19 Full · daha dəqiq (oflayn)',
+  'engine.mode.deepDescDownload': 'Stockfish 19 Full (~99 MB) · daha dəqiq',
+  'engine.mode.downloadPrompt': 'Dərin analiz üçün tam Stockfish 19 mühərriki (~99 MB) bir dəfə yüklənir və brauzerində saxlanılır.',
+  'engine.mode.downloadBtn': 'Stockfish 19 Full yüklə (~99 MB)',
+  'engine.mode.downloading': 'Yüklənir: {loaded} / {total} MB ({percent}%)',
+  'engine.mode.downloadError': 'Yükləmə alınmadı ({error}). Yenidən cəhd et.',
+  'engine.mode.retryDownload': 'Yenidən yüklə',
+  'engine.mode.cancelDownload': 'Ləğv et',
+  'engine.mode.installedTag': 'Yüklənib ({size} MB)',
+  'engine.mode.removeBtn': 'Tam mühərriki sil',
+  'engine.mode.deepReanalyse': 'Dərin analizlə yenidən yoxla',
 
   // Analysis board (/analysis)
   'analysis.title': 'Analiz',

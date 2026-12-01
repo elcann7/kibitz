@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { CLASS_LABEL } from '../../coach/explain';
 import { formatPlayerRating } from '../../data/bots';
 import { ClassBadge } from '../ClassBadge';
+import { AnalysisModePicker } from '../AnalysisModePicker';
+import { useAppStore } from '../../store/useAppStore';
 import { useI18n } from '../../i18n/useI18n';
 import type { Classification } from '../../engine/types';
 import type { AnalysisRecord, GameRecord } from '../../types/models';
@@ -40,8 +42,11 @@ export function ReviewSummary({
   onReanalyse,
 }: ReviewSummaryProps) {
   const { t } = useI18n();
+  const activeVariant = useAppStore((s) => s.settings.engineVariant ?? 'lite');
   const whiteRatingText = formatPlayerRating(game.whiteRating, game.whiteRatingLabel);
   const blackRatingText = formatPlayerRating(game.blackRating, game.blackRatingLabel);
+  const analysisVariant = analysis.engineVariant ?? 'lite';
+  const canUpgradeToDeep = activeVariant === 'full' && analysisVariant !== 'full';
 
   return (
     <div className="review-summary">
@@ -51,7 +56,10 @@ export function ReviewSummary({
           <span>{t('review.backToGames')}</span>
         </Link>
         <span className="review-summary__depth font-mono">
-          {t('review.depthTag', { depth: analysis.depth })}
+          {t(
+            analysisVariant === 'full' ? 'review.engineTag.full' : 'review.engineTag.lite',
+            { depth: analysis.depth },
+          )}
         </span>
       </div>
 
@@ -159,6 +167,10 @@ export function ReviewSummary({
         </table>
       </section>
 
+      <section className="review-summary__engine" aria-label={t('engine.mode.label')}>
+        <AnalysisModePicker />
+      </section>
+
       <div className="review-summary__actions">
         <button
           type="button"
@@ -171,7 +183,9 @@ export function ReviewSummary({
 
         <button type="button" className="btn" onClick={onReanalyse}>
           <RotateCw size={14} strokeWidth={1.5} />
-          <span>{t('review.reanalyse')}</span>
+          <span>
+            {canUpgradeToDeep ? t('engine.mode.deepReanalyse') : t('review.reanalyse')}
+          </span>
         </button>
       </div>
     </div>

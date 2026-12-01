@@ -51,6 +51,7 @@ import {
   type Square,
 } from '../components/Board';
 import { ClassBadge } from '../components/ClassBadge';
+import { AnalysisModePicker } from '../components/AnalysisModePicker';
 import { CoachBubble, type CoachBubbleTone } from '../components/CoachBubble';
 import { FigurineSan } from '../components/FigurineSan';
 import { EngineLinesPanel } from '../components/Review/EngineLinesPanel';
@@ -213,6 +214,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
   const boardTheme = useAppStore((s) => s.settings.boardTheme);
   const engineDepth = useAppStore((s) => s.settings.engineDepth);
   const engineThreads = useAppStore((s) => s.settings.engineThreads);
+  const engineVariant = useAppStore((s) => s.settings.engineVariant ?? 'lite');
 
   const [game, setGame] = useState<GameRecord | null | undefined>(undefined);
   const [analysis, setAnalysis] = useState<AnalysisRecord | null | undefined>(undefined);
@@ -503,6 +505,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
       multiPv: LIVE_MULTI_PV,
       maxDepth: LIVE_MAX_DEPTH,
       maxTimeMs: LIVE_MAX_TIME_MS,
+      variant: engineVariant,
       onUpdate: (evalSnap, isFinal) => {
         if (isBetterEval(evalSnap, evalByFenRef.current.get(targetFen))) {
           evalByFenRef.current.set(targetFen, evalSnap);
@@ -579,7 +582,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
     return () => {
       liveEngineRef.current?.stop();
     };
-  }, [analysis, boardFen, engineThreads, moves, shouldRunLiveEngine]);
+  }, [analysis, boardFen, engineThreads, engineVariant, moves, shouldRunLiveEngine]);
 
   const liveEval: PositionEval | null =
     shouldRunLiveEngine && liveState && liveState.fen === boardFen ? liveState.eval : null;
@@ -1163,15 +1166,21 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
 
   if (isActive || isQueued || game.status === 'analysing' || game.status === 'queued') {
     const pct = Math.max(0, Math.min(100, Math.round(liveProgress)));
+    const targetDepth =
+      engineVariant === 'full' ? Math.max(engineDepth, 18) : engineDepth;
     return (
       <div className="review-state">
         <div className="review-state__panel">
           <div className="review-state__title-row">
             <Loader2 size={18} strokeWidth={1.75} className="games-spin" />
-            <h1 className="review-state__title">{t('review.analysingTitle')}</h1>
+            <h1 className="review-state__title">
+              {engineVariant === 'full'
+                ? t('review.analysingTitleFull')
+                : t('review.analysingTitle')}
+            </h1>
           </div>
           <p className="review-state__meta font-mono">
-            {t('review.analysingMeta', { depth: engineDepth, progress: pct })}
+            {t('review.analysingMeta', { depth: targetDepth, progress: pct })}
           </p>
           <div className="review-progress-track" aria-hidden="true">
             <div className="review-progress-fill" style={{ width: `${pct}%` }} />
@@ -1202,6 +1211,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
             {game.whiteUsername} vs {game.blackUsername}
           </h1>
           <p className="review-state__text">{t('review.notAnalysedYet')}</p>
+          <AnalysisModePicker />
           <div className="review-state__actions">
             <button
               type="button"
@@ -1235,7 +1245,7 @@ function ReviewPageInner({ gameId }: { gameId: string | undefined }) {
           cancelRetry();
         }}
         onReanalyse={() => {
-          void analysisQueue.enqueue(game.id, true);
+          void analysisQueue.enqueue(game.id, true, { bypassCache: true });
         }}
       />
     );

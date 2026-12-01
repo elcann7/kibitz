@@ -51,6 +51,22 @@ describe('UCI info parsing (White POV conversion)', () => {
     expect(pe.lines[1]?.score).toEqual({ type: 'cp', value: 28 });
   });
 
+  it('prefers the highest depth with all MultiPV lines complete over an incomplete deeper ply', () => {
+    const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    const lines = [
+      parseUciInfoLine('info depth 14 multipv 1 score cp 25 pv e2e4 e7e5', 'w')!,
+      parseUciInfoLine('info depth 14 multipv 2 score cp 20 pv d2d4 d7d5', 'w')!,
+      // Depth 15 was interrupted by movetime after multipv 1 finished but before multipv 2
+      parseUciInfoLine('info depth 15 multipv 1 score cp 40 pv e2e4 c7c5', 'w')!,
+    ];
+
+    const pe = buildPositionEvalFromInfos(fen, 16, 2, lines, 'e2e4');
+    expect(pe.depth).toBe(14);
+    expect(pe.lines).toHaveLength(2);
+    expect(pe.lines[0]?.score).toEqual({ type: 'cp', value: 25 });
+    expect(pe.lines[1]?.score).toEqual({ type: 'cp', value: 20 });
+  });
+
   it('detects terminal positions without calling Stockfish', () => {
     // Fool's mate
     const mateFen = 'rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3';
